@@ -52,7 +52,7 @@ final class PhoneScreen: NSObject, ObservableObject {
     private func connectIfPossible() {
         guard device == nil, let found = ScreenDevices.phone() else { return }
         device = found
-        state = .starting
+        if case .failed = state {} else { state = .starting }
         sessionQueue.async { [self] in
             do {
                 let input = try AVCaptureDeviceInput(device: found)
@@ -105,8 +105,8 @@ final class PhoneScreen: NSObject, ObservableObject {
         frameSize = newSize
         DispatchQueue.main.async { [self] in
             guard device != nil else { return }
-            state = .live
             size = newSize
+            state = .live
         }
     }
 }

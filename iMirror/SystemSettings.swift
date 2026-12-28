@@ -1,0 +1,12 @@
+import AppKit
+
+enum SystemSettings: String {
+    case camera = "com.apple.settings.PrivacySecurity.extension?Privacy_Camera"
+    case bluetoothAccess = "com.apple.settings.PrivacySecurity.extension?Privacy_Bluetooth"
+    case bluetooth = "com.apple.BluetoothSettings"
+
+    func open() {
+        guard let address = URL(string: "x-apple.systempreferences:\(rawValue)") else { return }
+        NSWorkspace.shared.open(address)
+    }
+}

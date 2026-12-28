@@ -1,0 +1,54 @@
+import AppKit
+
+@MainActor
+enum MainMenu {
+    static func make(for stage: PhoneStage) -> NSMenu {
+        let bigger = item("Powiększ", #selector(PhoneStage.makeBigger), "+", for: stage)
+        let alsoBigger = item("Powiększ", #selector(PhoneStage.makeBigger), "=", for: stage)
+        alsoBigger.isHidden = true
+        alsoBigger.allowsKeyEquivalentWhenHidden = true
+        let window = submenu("Okno", [
+            item("Minimalizuj", #selector(NSWindow.performMiniaturize), "m"),
+            item("Zamknij", #selector(NSWindow.performClose), "w")
+        ])
+        let menu = NSMenu()
+        menu.items = [
+            submenu("iMirror", [
+                item("iMirror…", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+                .separator(),
+                item("Ukryj iMirror", #selector(NSApplication.hide), "h"),
+                item("Ukryj inne", #selector(NSApplication.hideOtherApplications), "h", [.command, .option]),
+                item("Pokaż wszystkie", #selector(NSApplication.unhideAllApplications)),
+                .separator(),
+                item("Zakończ iMirror", #selector(NSApplication.terminate), "q")
+            ]),
+            submenu("Widok", [
+                bigger,
+                alsoBigger,
+                item("Pomniejsz", #selector(PhoneStage.makeSmaller), "-", for: stage),
+                item("Wielkość rzeczywista", #selector(PhoneStage.showRealSize), "0", for: stage)
+            ]),
+            window
+        ]
+        NSApp.windowsMenu = window.submenu
+        return menu
+    }
+
+    private static func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {
+        let menu = NSMenu(title: title)
+        menu.items = items
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        item.submenu = menu
+        return item
+    }
+
+    private static func item(
+        _ title: String, _ action: Selector, _ key: String = "",
+        _ modifiers: NSEvent.ModifierFlags = .command, for target: AnyObject? = nil
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        item.keyEquivalentModifierMask = modifiers
+        item.target = target
+        return item
+    }
+}

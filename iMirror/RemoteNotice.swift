@@ -1,0 +1,73 @@
+import SwiftUI
+
+struct RemoteNotice: View {
+    @ObservedObject var screen: PhoneScreen
+    @ObservedObject var remote: PhoneRemote
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let content = Content(remote.state), isShown = screen.state == .live && remote.state != .ready
+        Button { content.settings?.open() } label: {
+            HStack(spacing: 7) {
+                Image(systemName: content.symbol)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(content.settings == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
+                    .symbolEffect(.pulse, options: .repeat(5), isActive: isShown && content.settings == nil)
+                Text(content.text)
+                    .font(.system(size: 12, weight: .medium))
+                if content.settings != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 13)
+            .frame(height: 30)
+            .background(BarBackground())
+            .clipShape(.capsule)
+            .overlay(Capsule().strokeBorder(.primary.opacity(0.14)))
+            .shadow(color: .black.opacity(0.22), radius: 7, y: 2)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.press)
+        .disabled(content.settings == nil)
+        .scaleEffect(isShown || reduceMotion ? 1 : 0.9)
+        .opacity(isShown ? 1 : 0)
+        .allowsHitTesting(isShown)
+        .animation(.spring(duration: 0.35, bounce: 0.2), value: isShown)
+        .animation(.easeInOut(duration: 0.2), value: content)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private extension RemoteNotice {
+    struct Content: Equatable {
+        let symbol: String
+        let text: String
+        var settings: SystemSettings?
+
+        init(_ state: PhoneRemote.State) {
+            switch state {
+            case .askingForBluetooth:
+                symbol = "hand.raised"
+                text = "Kliknij Pozwól w okienku o Bluetooth"
+            case .bluetoothDenied:
+                symbol = "exclamationmark.triangle.fill"
+                text = "Brak zgody na Bluetooth"
+                settings = .bluetoothAccess
+            case .bluetoothOff:
+                symbol = "exclamationmark.triangle.fill"
+                text = "Włącz Bluetooth na Macu"
+                settings = .bluetooth
+            case .notPaired:
+                symbol = "exclamationmark.triangle.fill"
+                text = "Sparuj iPhone'a z tym Makiem"
+                settings = .bluetooth
+            case .connecting, .ready:
+                symbol = "cursorarrow.rays"
+                text = "Łączę sterowanie…"
+            }
+        }
+    }
+}

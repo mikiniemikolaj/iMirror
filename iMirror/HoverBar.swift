@@ -1,0 +1,89 @@
+import SwiftUI
+
+struct HoverBar: View {
+    @ObservedObject var stage: PhoneStage
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 8) {
+            WindowButton(symbol: "xmark", label: "Zamknij", color: Color(red: 1, green: 0.37, blue: 0.34), action: stage.close)
+            WindowButton(symbol: "minus", label: "Minimalizuj", color: Color(red: 1, green: 0.74, blue: 0.18), action: stage.minimize)
+            Capsule()
+                .fill(.primary.opacity(0.15))
+                .frame(width: 1, height: 18)
+                .padding(.horizontal, 4)
+            IconButton(symbol: "minus.magnifyingglass", label: "Pomniejsz", action: stage.makeSmaller)
+            IconButton(symbol: "plus.magnifyingglass", label: "Powiększ", action: stage.makeBigger)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 38)
+        .background(BarBackground())
+        .clipShape(.capsule)
+        .overlay(Capsule().strokeBorder(.primary.opacity(0.14)))
+        .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
+        .scaleEffect(stage.isBarShown || reduceMotion ? 1 : 0.9, anchor: .bottom)
+        .offset(y: stage.isBarShown || reduceMotion ? 0 : 10)
+        .opacity(stage.isBarShown ? 1 : 0)
+        .allowsHitTesting(stage.isBarShown)
+        .animation(stage.isBarShown ? .spring(duration: 0.35, bounce: 0.25) : .easeIn(duration: 0.18), value: stage.isBarShown)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct WindowButton: View {
+    let symbol: String
+    let label: String
+    let color: Color
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 8, weight: .heavy))
+                .foregroundStyle(.black.opacity(isHovered ? 0.6 : 0))
+                .frame(width: 15, height: 15)
+                .background(color, in: .circle)
+                .padding(5)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.press)
+        .onHover { isHovered = $0 }
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct IconButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.primary.opacity(0.75))
+                .frame(width: 26, height: 26)
+                .background(.primary.opacity(isHovered ? 0.18 : 0.08), in: .circle)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.press)
+        .onHover { isHovered = $0 }
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+struct BarBackground: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .popover
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+}
