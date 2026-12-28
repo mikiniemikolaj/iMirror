@@ -23,6 +23,11 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         remote.connect()
+        screen.wake()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        remote.stop()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

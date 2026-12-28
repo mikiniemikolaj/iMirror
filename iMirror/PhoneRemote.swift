@@ -14,7 +14,7 @@ final class PhoneRemote: NSObject, ObservableObject {
 
     private static let settle = 0.1
     private static let hold = 0.12
-    private static let pause = 0.05
+    private static let pause = 0.25
 
     private let link = PhoneLink()
     private var bluetooth: CBCentralManager?
@@ -25,6 +25,11 @@ final class PhoneRemote: NSObject, ObservableObject {
     func start() {
         link.onChange = { [weak self] in self?.follow($0) }
         bluetooth = CBCentralManager(delegate: self, queue: .main)
+    }
+
+    func stop() {
+        retry?.invalidate()
+        link.close()
     }
 
     func connect() {

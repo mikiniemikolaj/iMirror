@@ -69,6 +69,7 @@ final class PhoneStage: NSObject, ObservableObject {
         watchPointer()
         NotificationCenter.default.addObserver(self, selector: #selector(windowMoved), name: NSWindow.didMoveNotification, object: window)
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appActivated), name: NSWorkspace.didActivateApplicationNotification, object: nil)
     }
 
     func reveal() {
@@ -108,6 +109,7 @@ final class PhoneStage: NSObject, ObservableObject {
 
     private func show(isLive: Bool, isWide: Bool) {
         phone.showPicture(isLive)
+        if isLive { window.orderFrontRegardless() }
         phone.setWide(isWide)
         message.isHidden = false
         NSAnimationContext.runAnimationGroup { context in
@@ -120,6 +122,13 @@ final class PhoneStage: NSObject, ObservableObject {
         var next = target
         next.turn = isWide ? 1 : 0
         settle(to: fit(next), spring: Spring(duration: 0.6, bounce: 0.1))
+    }
+
+    @objc private func appActivated(_ notification: Notification) {
+        let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        guard app?.bundleIdentifier == MirrorWindow.receiver else { return }
+        window.orderFrontRegardless()
+        screen.look()
     }
 
     private func hideMessageIfLive() {

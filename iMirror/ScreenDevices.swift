@@ -2,6 +2,8 @@ import AVFoundation
 import CoreMediaIO
 
 enum ScreenDevices {
+    private static let search = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .muxed, position: .unspecified)
+
     static func allow() {
         var address = CMIOObjectPropertyAddress(
             mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyAllowScreenCaptureDevices),
@@ -13,7 +15,6 @@ enum ScreenDevices {
     }
 
     static func phone() -> AVCaptureDevice? {
-        AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .muxed, position: .unspecified)
-            .devices.first { $0.modelID == "iOS Device" }
+        search.devices.first { $0.modelID == "iOS Device" }
     }
 }

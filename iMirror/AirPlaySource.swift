@@ -1,0 +1,134 @@
+import AppKit
+import ScreenCaptureKit
+
+final class AirPlaySource: NSObject, PictureSource {
+    var onStatus: ((PictureStatus) -> Void)?
+    var onFrame: ((CMSampleBuffer) -> Void)?
+
+    private static let patience = 3.0
+
+    private let frameQueue = DispatchQueue(label: "pl.michal.iMirror.airplay", qos: .userInteractive)
+    private var window: MirrorWindow?
+    private var stream: SCStream?
+    private var hasAsked = false
+    private var isStarting = false
+    private var attempt = 0
+    private var firstFrame = false
+    private var status = PictureStatus.none
+
+    func look() {
+        let found = MirrorWindow.current()
+        let old = window
+        window = found
+        guard let found else { return leave() }
+        guard CGPreflightScreenCaptureAccess() else { return ask() }
+        guard found.isShown else { return pause() }
+        if stream == nil {
+            open(found)
+        } else if found.number != old?.number {
+            stop()
+            open(found)
+        } else if found.frame.size != old?.frame.size {
+            stream?.updateConfiguration(Self.setup(for: found)) { _ in }
+        }
+    }
+
+    func leave() {
+        window = nil
+        stop()
+        change(to: .none)
+    }
+
+    private func ask() {
+        guard !hasAsked else { return }
+        hasAsked = true
+        change(to: .asking(.recording))
+        CGRequestScreenCaptureAccess()
+    }
+
+    private func pause() {
+        guard stream != nil || status == .none else { return }
+        stop()
+        change(to: .paused)
+    }
+
+    private func open(_ window: MirrorWindow) {
+        guard !isStarting else { return }
+        isStarting = true
+        attempt += 1
+        change(to: .starting)
+        let current = attempt
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.patience) { [weak self] in
+            guard let self, current == attempt, status == .starting else { return }
+            attempt += 1
+            isStarting = false
+            stop()
+        }
+        Task { @MainActor in
+            defer { if current == attempt { isStarting = false } }
+            do {
+                let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+                guard current == attempt, let target = content.windows.first(where: { $0.windowID == window.number }) else { return }
+                let stream = SCStream(filter: SCContentFilter(desktopIndependentWindow: target), configuration: Self.setup(for: window), delegate: self)
+                try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: frameQueue)
+                self.stream = stream
+                frameQueue.sync { firstFrame = false }
+                try await stream.startCapture()
+            } catch {
+                guard current == attempt else { return }
+                stop()
+                change(to: .failed(error.localizedDescription))
+            }
+        }
+    }
+
+    private func stop() {
+        guard let stream else { return }
+        self.stream = nil
+        stream.stopCapture { _ in }
+    }
+
+    private func change(to newStatus: PictureStatus) {
+        guard newStatus != status else { return }
+        status = newStatus
+        onStatus?(newStatus)
+    }
+
+    private static func setup(for window: MirrorWindow) -> SCStreamConfiguration {
+        let picture = window.picture
+        let scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
+        let setup = SCStreamConfiguration()
+        setup.sourceRect = picture
+        setup.width = Int((picture.width * scale).rounded())
+        setup.height = Int((picture.height * scale).rounded())
+        setup.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+        setup.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+        setup.queueDepth = 5
+        setup.showsCursor = false
+        setup.ignoreShadowsSingleWindow = true
+        setup.ignoreGlobalClipSingleWindow = true
+        return setup
+    }
+}
+
+extension AirPlaySource: SCStreamOutput, SCStreamDelegate {
+    func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard let info = (CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]])?.first,
+              info[.status] as? Int == SCFrameStatus.complete.rawValue else { return }
+        onFrame?(buffer)
+        guard !firstFrame else { return }
+        firstFrame = true
+        DispatchQueue.main.async { [self] in
+            if stream === self.stream { change(to: .live) }
+        }
+    }
+
+    func stream(_ stream: SCStream, didStopWithError error: any Error) {
+        DispatchQueue.main.async { [self] in
+            guard stream === self.stream else { return }
+            self.stream = nil
+            window = nil
+            change(to: .none)
+        }
+    }
+}

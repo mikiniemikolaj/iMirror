@@ -11,7 +11,7 @@ final class PhoneWindow: NSWindow {
         isReleasedWhenClosed = false
         animationBehavior = .none
         tabbingMode = .disallowed
-        collectionBehavior = [.managed, .fullScreenNone]
+        collectionBehavior = [.managed, .canJoinAllApplications, .fullScreenNone]
     }
 
     override var canBecomeKey: Bool { true }

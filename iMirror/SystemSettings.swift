@@ -2,6 +2,7 @@ import AppKit
 
 enum SystemSettings: String {
     case camera = "com.apple.settings.PrivacySecurity.extension?Privacy_Camera"
+    case recording = "com.apple.settings.PrivacySecurity.extension?Privacy_ScreenCapture"
     case bluetoothAccess = "com.apple.settings.PrivacySecurity.extension?Privacy_Bluetooth"
     case bluetooth = "com.apple.BluetoothSettings"
 
