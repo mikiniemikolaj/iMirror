@@ -17,11 +17,14 @@ protocol PictureSource: AnyObject {
     var onFound: (() -> Void)? { get set }
     var isRecorded: Bool { get set }
     var isMuted: Bool { get set }
+    var isLeaving: Bool { get }
     func look()
     func leave()
     func dismiss()
 }
 
 extension PictureSource {
+    var isLeaving: Bool { false }
+
     func dismiss() { leave() }
 }

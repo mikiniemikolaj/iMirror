@@ -15,12 +15,18 @@ final class AirPlaySource: NSObject, PictureSource {
         let hasSound: Bool
     }
 
+    var isLeaving: Bool { spare.isLeaving }
+
     private static let patience = 3.0
+    private static let entrance = 1.0
+    private static let cable = 5.0
 
     private let frameQueue = DispatchQueue(label: "pl.michal.iMirror.airplay", qos: .userInteractive)
     private let soundQueue = DispatchQueue(label: "pl.michal.iMirror.sound", qos: .userInteractive)
+    private let spare = SpareScreen()
     private var window: MirrorWindow?
     private var need: Need?
+    private var begun: Date?
     private var stream: SCStream?
     private var hasAsked = false
     private var isStarting = false
@@ -29,11 +35,13 @@ final class AirPlaySource: NSObject, PictureSource {
     private var status = PictureStatus.none
 
     func look() {
+        prepare()
         let found = MirrorWindow.current()
         let old = window, oldNeed = need
         window = found
         need = found.map { Need(size: $0.frame.size, isFine: isRecorded || Self.isSharp, hasSound: isRecorded) }
-        guard let found else { return leave() }
+        guard let found else { return drop() }
+        guard !found.isBlank else { return }
         guard CGPreflightScreenCaptureAccess() else { return ask() }
         guard found.isShown else { return pause() }
         if stream == nil {
@@ -47,11 +55,22 @@ final class AirPlaySource: NSObject, PictureSource {
     }
 
     func dismiss() {
-        drop()
+        MirrorWindow.close()
+        depart { MirrorWindow.current() == nil }
     }
 
-    func leave() {
+    func leave() { depart { true } }
+
+    private func depart(after isDone: @escaping () -> Bool) {
+        begun = nil
         drop()
+        spare.lower(after: isDone)
+    }
+
+    private func prepare() {
+        let start = begun ?? Date()
+        begun = start
+        if -start.timeIntervalSinceNow > (ScreenDevices.hasCable ? Self.cable : Self.entrance) { spare.raise() }
     }
 
     private func drop() {

@@ -11,6 +11,7 @@ final class PhoneScreen: ObservableObject {
     var isMuted = false { didSet { sources.forEach { $0.isMuted = isMuted } } }
     var isRecorded = false { didSet { if isRecorded != oldValue { sources.forEach { $0.isRecorded = isRecorded } } } }
     var frame: CMSampleBuffer? { lock.withLock { latest } }
+    var isLeaving: Bool { sources.contains(where: \.isLeaving) }
 
     private let sources: [PictureSource] = [CableSource(), AirPlaySource()]
     private lazy var statuses = sources.map { _ in PictureStatus.none }

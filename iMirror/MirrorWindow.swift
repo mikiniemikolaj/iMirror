@@ -11,19 +11,28 @@ struct MirrorWindow: Equatable {
     private static let edge: CGFloat = 8
     private static let smallest: CGFloat = 300
     private static let menuHeight: CGFloat = 60
+    private static let blank = CGSize(width: 640, height: 392)
 
     var picture: CGRect {
         CGRect(x: Self.edge, y: Self.bar, width: frame.width - 2 * Self.edge, height: frame.height - Self.bar - Self.edge)
     }
 
+    var isBlank: Bool { frame.size == Self.blank }
+
+    private static var app: NSRunningApplication? { NSRunningApplication.runningApplications(withBundleIdentifier: receiver).first }
+
     static func current() -> MirrorWindow? {
-        guard let owner = NSRunningApplication.runningApplications(withBundleIdentifier: receiver).first?.processIdentifier,
+        guard let owner = app?.processIdentifier,
               let list = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[CFString: Any]] else { return nil }
         return list.compactMap { MirrorWindow($0, owner: owner) }.max { $0.frame.height * $0.frame.width < $1.frame.height * $1.frame.width }
     }
 
+    static func close() {
+        if current() != nil { app?.terminate() }
+    }
+
     static func bringBack() {
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: receiver).first else { return }
+        guard let app else { return }
         NSApp.yieldActivation(to: app)
         app.activate(from: .current)
     }

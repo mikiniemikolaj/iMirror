@@ -42,8 +42,12 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         screen.wake()
     }
 
-    func applicationWillTerminate(_ notification: Notification) {
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         leavePhone()
+        guard screen.isLeaving else { return .terminateNow }
+        stage.vanish()
+        finish()
+        return .terminateLater
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -77,6 +81,11 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         screen.stop(endsMirroring: starter.isReady)
         remote.stop()
         sound.play()
+    }
+
+    private func finish() {
+        guard screen.isLeaving else { return NSApp.reply(toApplicationShouldTerminate: true) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [self] in finish() }
     }
 
     private func rest() {

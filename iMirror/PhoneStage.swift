@@ -128,6 +128,7 @@ final class PhoneStage: NSObject, ObservableObject {
     @objc func toggleMovie(_ sender: Any?) { shots.toggleMovie() }
 
     func close() { window.performClose(nil) }
+    func vanish() { window.orderOut(nil) }
 
     func minimize() { window.performMiniaturize(nil) }
 
