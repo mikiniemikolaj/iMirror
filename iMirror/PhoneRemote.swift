@@ -14,6 +14,9 @@ final class PhoneRemote: NSObject, ObservableObject {
     @Published private(set) var state = State.askingForBluetooth
 
     private static let rest = 0.05
+    private static let beat = 0.04
+    private static let press = 0.25
+    private static let power: UInt16 = 0x30
 
     private let link = PhoneLink()
     private lazy var touch = PhoneTouch(link: link)
@@ -72,6 +75,23 @@ final class PhoneRemote: NSObject, ObservableObject {
     func turn(isWide: Bool) {
         touch.turn(isWide: isWide)
         swipe.turn(isWide: isWide)
+    }
+
+    func push(_ button: PhoneButton) {
+        guard state == .ready else { return }
+        hovering?.cancel()
+        switch button {
+        case .home: swipe.goHome()
+        case .apps: swipe.showApps()
+        case .lock: hold(Self.power)
+        }
+    }
+
+    private func hold(_ usage: UInt16) {
+        let down = HIDPayload.media(usage), up = HIDPayload.media()
+        for (time, data) in [(0, down), (Self.beat, down), (Self.press, up), (Self.press + Self.beat, up)] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + time) { [link] in link.send(.media, data) }
+        }
     }
 
     private func follow(_ status: PhoneLink.Status) {

@@ -114,6 +114,10 @@ enum HIDPayload {
             + [UInt8(bitPattern: wheel), UInt8(bitPattern: pan)])
     }
 
+    static func media(_ usage: UInt16 = 0) -> Data {
+        Data(usage.littleEndianBytes)
+    }
+
     private static func axis(_ value: CGFloat) -> UInt16 {
         UInt16((min(max(value, 0), 1) * 32767).rounded())
     }

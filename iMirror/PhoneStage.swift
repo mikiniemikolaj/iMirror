@@ -7,7 +7,7 @@ final class PhoneStage: NSObject, ObservableObject {
     @Published private(set) var isBarShown = false
 
     private static let zoomStep: CGFloat = 1.12
-    private static let barSize = CGSize(width: 220, height: 40)
+    private static let barSize = CGSize(width: 330, height: 40)
     private static let noticeSize = CGSize(width: 300, height: 34)
     private static let margin = CGSize(width: 46, height: 62)
     private static let topRoom: CGFloat = 52
@@ -82,6 +82,14 @@ final class PhoneStage: NSObject, ObservableObject {
         window.deminiaturize(nil)
         window.makeKeyAndOrderFront(nil)
     }
+
+    func push(_ button: PhoneButton) { remote.push(button) }
+
+    @objc func goHome() { push(.home) }
+
+    @objc func showApps() { push(.apps) }
+
+    @objc func lockPhone() { push(.lock) }
 
     func close() { window.performClose(nil) }
 
@@ -239,7 +247,8 @@ extension PhoneStage {
 
     private func apply() {
         let frame = pose.frame
-        room = frame.insetBy(dx: -Self.margin.width, dy: -Self.margin.height).integral
+        let side = max(Self.margin.width, (Self.barSize.width - frame.width) / 2)
+        room = frame.insetBy(dx: -side, dy: -Self.margin.height).integral
         let middle = CGPoint(x: frame.midX, y: frame.midY)
         isApplying = true
         CATransaction.begin()

@@ -8,10 +8,11 @@ struct HoverBar: View {
         HStack(spacing: 8) {
             WindowButton(symbol: "xmark", label: "Zamknij", color: Color(red: 1, green: 0.37, blue: 0.34), action: stage.close)
             WindowButton(symbol: "minus", label: "Minimalizuj", color: Color(red: 1, green: 0.74, blue: 0.18), action: stage.minimize)
-            Capsule()
-                .fill(.primary.opacity(0.15))
-                .frame(width: 1, height: 18)
-                .padding(.horizontal, 4)
+            line
+            ForEach(PhoneButton.allCases, id: \.self) { button in
+                IconButton(symbol: button.symbol, label: button.title) { stage.push(button) }
+            }
+            line
             IconButton(symbol: "minus.magnifyingglass", label: "Pomniejsz", action: stage.makeSmaller)
             IconButton(symbol: "plus.magnifyingglass", label: "Powiększ", action: stage.makeBigger)
         }
@@ -27,6 +28,13 @@ struct HoverBar: View {
         .allowsHitTesting(stage.isBarShown)
         .animation(stage.isBarShown ? .spring(duration: 0.35, bounce: 0.25) : .easeIn(duration: 0.18), value: stage.isBarShown)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var line: some View {
+        Capsule()
+            .fill(.primary.opacity(0.15))
+            .frame(width: 1, height: 18)
+            .padding(.horizontal, 4)
     }
 }
 

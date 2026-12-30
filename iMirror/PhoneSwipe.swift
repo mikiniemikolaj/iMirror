@@ -62,6 +62,28 @@ final class PhoneSwipe {
         if !event.phase.isDisjoint(with: [.ended, .cancelled]) { end() }
     }
 
+    func goHome() {
+        pull(to: 0.45, over: 0.18, resting: 0)
+    }
+
+    func showApps() {
+        pull(to: 0.56, over: 0.28, resting: 0.55)
+    }
+
+    private func pull(to end: Double, over time: Double, resting: Double) {
+        stopWheel()
+        self.end()
+        let from = 1 - Self.brink / size.height, steps = Int(time * 60)
+        touch.press(at: CGPoint(x: 0.5, y: from))
+        for step in 1...steps {
+            let part = Double(step) / Double(steps)
+            DispatchQueue.main.asyncAfter(deadline: .now() + time * part) { [touch] in
+                touch.drag(to: CGPoint(x: 0.5, y: from + (end - from) * part))
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + time + resting + 0.002) { [touch] in touch.release() }
+    }
+
     private func trail(from point: CGPoint, by delta: CGVector) {
         trailing?.cancel()
         if trailing == nil {
