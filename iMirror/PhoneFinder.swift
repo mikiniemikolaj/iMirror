@@ -1,4 +1,6 @@
+import CoreBluetooth
 import Foundation
+import IOBluetooth
 
 enum PhoneFinder {
     struct Found: Hashable {
@@ -6,7 +8,15 @@ enum PhoneFinder {
         let name: String
     }
 
-    static func paired() -> [Found] {
+    private static let kind = "Mobile Phone"
+    private static let maker = "0x004C"
+
+    static func paired() async -> [Found] {
+        let devices = await Task.detached { devices() }.value
+        return await MainActor.run { devices.filter(\.isPhone).map(\.found) }
+    }
+
+    private static func devices() -> [Device] {
         let profiler = Process()
         let output = Pipe()
         profiler.executableURL = URL(filePath: "/usr/sbin/system_profiler")
@@ -16,7 +26,18 @@ enum PhoneFinder {
         let data = output.fileHandleForReading.readDataToEndOfFile()
         profiler.waitUntilExit()
         guard let report = try? JSONDecoder().decode(Report.self, from: data) else { return [] }
-        return report.sections.flatMap(\.phones)
+        return report.sections.flatMap(\.devices)
+    }
+
+    private struct Device {
+        let found: Found
+        let kind: String?
+
+        @MainActor var isPhone: Bool {
+            if kind == PhoneFinder.kind { return true }
+            guard CBManager.authorization == .allowedAlways, let device = IOBluetoothDevice(addressString: found.address) else { return false }
+            return Int(device.deviceClassMajor) == kBluetoothDeviceClassMajorPhone
+        }
     }
 
     private struct Report: Decodable {
@@ -28,14 +49,14 @@ enum PhoneFinder {
     }
 
     private struct Section: Decodable {
-        let connected: [[String: Device]]?
-        let remembered: [[String: Device]]?
+        let connected: [[String: Details]]?
+        let remembered: [[String: Details]]?
 
-        var phones: [Found] {
+        var devices: [Device] {
             ((connected ?? []) + (remembered ?? [])).flatMap { named in
-                named.compactMap { name, device in
-                    guard device.isPhone, let address = device.address else { return nil }
-                    return Found(address: address, name: name == address ? "iPhone" : name)
+                named.compactMap { name, details in
+                    guard details.maker == maker, let address = details.address else { return nil }
+                    return Device(found: Found(address: address, name: name == address ? "iPhone" : name), kind: details.kind)
                 }
             }
         }
@@ -46,12 +67,10 @@ enum PhoneFinder {
         }
     }
 
-    private struct Device: Decodable {
+    private struct Details: Decodable {
         let address: String?
         let kind: String?
         let maker: String?
-
-        var isPhone: Bool { kind == "Mobile Phone" && maker == "0x004C" }
 
         enum CodingKeys: String, CodingKey {
             case address = "device_address"

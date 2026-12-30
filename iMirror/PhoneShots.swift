@@ -178,6 +178,7 @@ final class PhoneShots: ObservableObject {
         let folder = URL.picturesDirectory.appending(path: "iMirror", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let clock = DateFormatter()
+        clock.locale = Locale(identifier: "en_US_POSIX")
         clock.dateFormat = "yyyy-MM-dd 'o' HH.mm.ss"
         let name = "iPhone " + clock.string(from: Date())
         let places = sequence(first: 1) { $0 + 1 }.lazy.map { folder.appending(path: ($0 == 1 ? name : "\(name) \($0)") + "." + kind) }

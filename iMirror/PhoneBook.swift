@@ -27,7 +27,7 @@ final class PhoneBook: ObservableObject {
 
     func look() async {
         let search = search ?? Task {
-            meet(await Task.detached { PhoneFinder.paired() }.value)
+            meet(await PhoneFinder.paired())
             self.search = nil
         }
         self.search = search
