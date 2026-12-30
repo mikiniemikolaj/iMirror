@@ -13,7 +13,7 @@ struct GuidePage {
 
     var isOptional: Bool { next == "Pomiń" }
 
-    init(_ step: PhoneGuide.Step) {
+    init(_ step: PhoneGuide.Step, isChoice: Bool = false) {
         switch step {
         case .welcome:
             symbol = "iphone.gen3.radiowaves.left.and.right"
@@ -25,6 +25,11 @@ struct GuidePage {
             title = "Zgoda na Bluetooth"
             detail = "iMirror przedstawia się iPhone'owi jako mysz i\u{00A0}klawiatura. Kliknij Pozwól, gdy macOS o\u{00A0}to zapyta."
             settings = .bluetoothAccess
+        case .pairing where isChoice:
+            symbol = "iphone.gen3"
+            title = "Wybierz iPhone'a"
+            detail = "Te iPhone'y są już sparowane z\u{00A0}tym Makiem."
+            action = "Sparuj innego iPhone'a"
         case .pairing:
             symbol = "link"
             title = "Sparuj iPhone'a"

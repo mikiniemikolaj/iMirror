@@ -11,6 +11,8 @@ struct HoverBar: View {
             WindowButton(symbol: "xmark", label: "Zamknij", color: Color(red: 1, green: 0.37, blue: 0.34), action: stage.close)
             WindowButton(symbol: "minus", label: "Minimalizuj", color: Color(red: 1, green: 0.74, blue: 0.18), action: stage.minimize)
             line
+            IconButton(symbol: "iphone.gen3", label: "Twoje iPhone'y") { stage.isListShown ? stage.hidePhones() : stage.showPhones() }
+            line
             ForEach(PhoneButton.allCases, id: \.self) { button in
                 IconButton(symbol: button.symbol, label: button.title) { stage.push(button) }
             }

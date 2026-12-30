@@ -70,7 +70,7 @@ final class PhoneLink: NSObject {
     }
 
     @objc func connectionComplete(_ device: IOBluetoothDevice, status result: IOReturn) {
-        guard status == .connecting, control == nil else { return }
+        guard status == .connecting, control == nil, device == phone else { return }
         guard result == kIOReturnSuccess, phone?.isConnected() == true else { return close() }
         open(Self.controlPort)
     }

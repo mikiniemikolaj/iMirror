@@ -10,7 +10,13 @@ enum PictureStatus: Equatable {
     case failed(String)
 }
 
+struct PictureOwner: Equatable {
+    let name: String
+    var cable: String?
+}
+
 protocol PictureSource: AnyObject {
+    var owner: PictureOwner? { get }
     var onStatus: ((PictureStatus) -> Void)? { get set }
     var onFrame: ((CMSampleBuffer) -> Void)? { get set }
     var onSound: ((CMSampleBuffer) -> Void)? { get set }

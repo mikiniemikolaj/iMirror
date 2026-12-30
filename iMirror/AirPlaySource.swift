@@ -6,6 +6,8 @@ final class AirPlaySource: NSObject, PictureSource {
     var onFrame: ((CMSampleBuffer) -> Void)?
     var onSound: ((CMSampleBuffer) -> Void)?
     var onFound: (() -> Void)?
+    var hasCable: () -> Bool = { false }
+    var owner: PictureOwner? { window.map { PictureOwner(name: $0.title) } }
     var isMuted = false
     var isRecorded = false { didSet { if window != nil { look() } } }
 
@@ -70,7 +72,7 @@ final class AirPlaySource: NSObject, PictureSource {
     private func prepare() {
         let start = begun ?? Date()
         begun = start
-        if -start.timeIntervalSinceNow > (ScreenDevices.hasCable ? Self.cable : Self.entrance) { spare.raise() }
+        if -start.timeIntervalSinceNow > (hasCable() ? Self.cable : Self.entrance) { spare.raise() }
     }
 
     private func drop() {

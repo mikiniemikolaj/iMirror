@@ -7,6 +7,7 @@ struct StatusPanel: View {
     @ObservedObject var sound: PhoneSound
     @ObservedObject var shots: PhoneShots
     @ObservedObject var starter: MirrorStarter
+    @ObservedObject var book: PhoneBook
     let open: () -> Void
     @State private var startsAtLogin = LoginItem.isOn
 
@@ -28,6 +29,7 @@ struct StatusPanel: View {
                 }
             }
             VStack(spacing: 7) {
+                if let phone = book.phone { choice(of: phone) }
                 row("Obraz", summary.picture)
                 row("Sterowanie", summary.control)
             }
@@ -95,6 +97,28 @@ struct StatusPanel: View {
             .toggleStyle(.switch)
             .controlSize(.mini)
             .font(.system(size: 11.5))
+    }
+
+    private func choice(of phone: Phone) -> some View {
+        Button {
+            open()
+            stage.showPhones()
+        } label: {
+            HStack(spacing: 5) {
+                Text(phone.label)
+                    .fontWeight(.medium)
+                Spacer()
+                Text("Zmień")
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .foregroundStyle(.secondary, .secondary)
+            .lineLimit(1)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.press)
+        .font(.system(size: 12))
+        .help("Wybierz albo dodaj iPhone'a")
     }
 
     private func row(_ name: String, _ part: StatusSummary.Part) -> some View {

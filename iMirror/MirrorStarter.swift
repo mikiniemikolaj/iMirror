@@ -27,13 +27,12 @@ final class MirrorStarter: ObservableObject {
     }
 
     @Published private(set) var state = State.idle
-    @Published private(set) var isLearned = MirrorStarter.places != nil
+    @Published private(set) var isLearned = false
     @Published var isOn = UserDefaults.standard.object(forKey: MirrorStarter.choice) as? Bool ?? true {
         didSet { UserDefaults.standard.set(isOn, forKey: Self.choice) }
     }
 
     private static let choice = "startsMirroring"
-    private static let memory = "mirroringPlaces"
     private static let middle = 0.5
     private static let paces = [1, 1.6]
     private static let pages = 4
@@ -60,14 +59,17 @@ final class MirrorStarter: ObservableObject {
 
     private let screen: PhoneScreen
     private let remote: PhoneRemote
+    private let book: PhoneBook
     private var work: Task<Void, Never>?
     private var deadline = Date.distantPast
     private var house: [Float] = []
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote) {
+    init(screen: PhoneScreen, remote: PhoneRemote, book: PhoneBook) {
         self.screen = screen
         self.remote = remote
+        self.book = book
+        book.chosen.map { $0?.places != nil }.removeDuplicates().sink { [weak self] in self?.isLearned = $0 }.store(in: &links)
         screen.$state.combineLatest(remote.$state)
             .debounce(for: .seconds(Self.calm), scheduler: DispatchQueue.main)
             .sink { [weak self] picture, control in self?.follow(picture, control) }
@@ -79,6 +81,7 @@ final class MirrorStarter: ObservableObject {
 
     func arm() {
         deadline = Date() + Self.chance
+        follow(screen.state, remote.state)
     }
 
     func stop() {
@@ -90,12 +93,11 @@ final class MirrorStarter: ObservableObject {
 
     func forget() {
         stop()
-        Self.places = nil
-        isLearned = false
+        places = nil
     }
 
     func start() {
-        guard var places = Self.places, remote.state == .ready, screen.state == .none else { return }
+        guard var places, remote.state == .ready, screen.state == .none else { return }
         house = []
         run(.starting) { [self] in
             remote.wakePhone()
@@ -125,7 +127,7 @@ final class MirrorStarter: ObservableObject {
                 }
             }
             let isLive = isFound ? try await wait(6) { self.screen.state == .live } : false
-            if isLive { Self.places = places }
+            if isLive { self.places = places }
             if isFound { try await pause(Self.waking) }
             try await closeControls()
             return isLive ? .idle : .failed
@@ -162,8 +164,7 @@ final class MirrorStarter: ObservableObject {
             try await closeControls()
             guard let first, let last else { return .unseen }
             let rows = Self.drops.map { last.place.y + $0 }, isAbove = last.place.y < button.place.y - Self.above
-            Self.places = Places(button: button.place, page: page, opening: button.time, listing: first.time, rows: isAbove ? rows : rows.reversed())
-            isLearned = true
+            places = Places(button: button.place, page: page, opening: button.time, listing: first.time, rows: isAbove ? rows : rows.reversed())
             return .idle
         }
     }
@@ -173,7 +174,7 @@ final class MirrorStarter: ObservableObject {
             deadline = .distantPast
             if state == .failed { state = .idle }
         }
-        guard isOn, Date() < deadline, picture == .none, control == .ready, !ScreenDevices.hasCable, !hasPicture else { return }
+        guard isOn, Date() < deadline, picture == .none, control == .ready, !screen.hasCable, !hasPicture else { return }
         deadline = .distantPast
         start()
     }
@@ -299,11 +300,11 @@ final class MirrorStarter: ObservableObject {
         Host.current().localizedName.flatMap { PhoneReader.place(of: $0, besides: known, in: frame) }
     }
 
-    private static var places: Places? {
+    private var places: Places? {
         get {
-            guard let saved = UserDefaults.standard.array(forKey: memory) as? [Double], saved.count > 5 else { return nil }
+            guard let saved = book.phone?.places, saved.count > 5 else { return nil }
             return Places(button: CGPoint(x: saved[0], y: saved[1]), page: Int(saved[2]), opening: saved[3], listing: saved[4], rows: Array(saved[5...]))
         }
-        set { UserDefaults.standard.set(newValue.map { [$0.button.x, $0.button.y, Double($0.page), $0.opening, $0.listing] + $0.rows }, forKey: memory) }
+        set { book.change { $0.places = newValue.map { [$0.button.x, $0.button.y, Double($0.page), $0.opening, $0.listing] + $0.rows } } }
     }
 }

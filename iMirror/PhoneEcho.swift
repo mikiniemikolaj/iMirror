@@ -8,6 +8,7 @@ final class PhoneEcho {
         let picture: [UInt8]
     }
 
+    var onAnswer: (() -> Void)?
     private(set) var heardAt = Date.distantPast
 
     private static let distance = 60.0
@@ -67,6 +68,7 @@ final class PhoneEcho {
         heardAt = Date()
         misses = 0
         onSilence(false)
+        onAnswer?()
     }
 
     private func giveUp(_ id: UUID) {

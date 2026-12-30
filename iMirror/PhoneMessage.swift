@@ -1,9 +1,11 @@
 import SwiftUI
 
 struct PhoneMessage: View {
+    let stage: PhoneStage
     @ObservedObject var screen: PhoneScreen
     @ObservedObject var remote: PhoneRemote
     @ObservedObject var starter: MirrorStarter
+    @ObservedObject var book: PhoneBook
     @State private var content = Content(.none)
 
     var body: some View {
@@ -30,13 +32,55 @@ struct PhoneMessage: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 30 * scale)
             .frame(width: place.size.width, height: place.size.height)
+            .overlay(alignment: .top) {
+                if let phone = book.phone {
+                    name(of: phone, size: max(12, 14.5 * scale))
+                        .padding(.top, 74 * scale)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.3), value: book.phone?.label)
         }
         .environment(\.colorScheme, .dark)
         .onReceive(screen.$state.combineLatest(remote.$state, starter.$state, starter.$isLearned)) { picture, control, start, isLearned in
-            guard picture != .live else { return }
-            let next = Content(picture, start: start, canStart: isLearned && control == .ready)
-            if next != content { withAnimation(.easeInOut(duration: 0.3)) { content = next } }
+            show(Content(picture, start: start, canStart: isLearned && control == .ready, choice: choice), instead: picture)
         }
+        .onChange(of: choice) { _, choice in
+            show(Content(screen.state, start: starter.state, canStart: starter.isLearned && remote.state == .ready, choice: choice), instead: screen.state)
+        }
+    }
+
+    private var choice: Choice {
+        if book.phone != nil { return .made }
+        return book.phones.isEmpty && book.others.isEmpty ? .empty : .open
+    }
+
+    private func show(_ next: Content, instead picture: PictureStatus) {
+        guard picture != .live, next != content else { return }
+        withAnimation(.easeInOut(duration: 0.3)) { content = next }
+    }
+
+    private func name(of phone: Phone, size: CGFloat) -> some View {
+        Button(action: stage.showPhones) {
+            HStack(spacing: size * 0.4) {
+                Image(systemName: "iphone.gen3")
+                Text(phone.label)
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: size * 0.7, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            .font(.system(size: size, weight: .medium))
+            .foregroundStyle(.white)
+            .padding(.horizontal, size)
+            .padding(.vertical, size * 0.5)
+            .background(.white.opacity(0.12), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.press)
+        .frame(maxWidth: size * 18)
+        .accessibilityLabel("Wybrany iPhone: \(phone.label)")
+        .accessibilityHint("Pokazuje listę Twoich iPhone'ów")
     }
 
     private func symbol(size: CGFloat) -> some View {
@@ -50,7 +94,7 @@ struct PhoneMessage: View {
     }
 
     private func button(_ action: Action, size: CGFloat) -> some View {
-        Button { action == .start ? starter.start() : action.run() } label: {
+        Button { run(action) } label: {
             Text(action.title)
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(.black)
@@ -64,25 +108,37 @@ struct PhoneMessage: View {
 }
 
 private extension PhoneMessage {
+    enum Choice {
+        case made
+        case open
+        case empty
+    }
+
     enum Action: Hashable {
         case settings(SystemSettings)
         case bringBack
         case start
+        case choose
+        case add
 
         var title: String {
             switch self {
             case .settings: "Otwórz ustawienia"
             case .bringBack: "Wróć do iPhone'a"
             case .start: "Połącz"
+            case .choose: "Wybierz"
+            case .add: "Dodaj iPhone'a"
             }
         }
+    }
 
-        func run() {
-            switch self {
-            case .settings(let page): page.open()
-            case .bringBack: MirrorWindow.bringBack()
-            case .start: break
-            }
+    func run(_ action: Action) {
+        switch action {
+        case .settings(let page): page.open()
+        case .bringBack: MirrorWindow.bringBack()
+        case .start: starter.start()
+        case .choose: stage.showPhones()
+        case .add: stage.addPhone(nil)
         }
     }
 
@@ -95,8 +151,18 @@ private extension PhoneMessage {
 
         private static let macName = Host.current().localizedName.map { "„\($0)”" } ?? "tego Maca"
 
-        init(_ state: PictureStatus, start: MirrorStarter.State = .idle, canStart: Bool = false) {
+        init(_ state: PictureStatus, start: MirrorStarter.State = .idle, canStart: Bool = false, choice: Choice = .made) {
             switch state {
+            case .none where choice == .empty:
+                symbol = "plus"
+                title = "Dodaj swojego iPhone'a"
+                detail = "Wystarczy raz sparować go z\u{00A0}tym Makiem, a\u{00A0}iMirror go zapamięta."
+                action = .add
+            case .none where choice == .open:
+                symbol = "iphone.gen3"
+                title = "Wybierz iPhone'a"
+                detail = "iMirror połączy się z\u{00A0}tym, którego wskażesz."
+                action = .choose
             case .none where start == .starting:
                 symbol = "iphone.gen3.radiowaves.left.and.right"
                 title = "Łączę się z iPhone'em"

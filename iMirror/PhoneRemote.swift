@@ -14,6 +14,18 @@ final class PhoneRemote: NSObject, ObservableObject {
 
     @Published private(set) var state = State.off
     @Published private(set) var isIgnored = false
+    @Published private(set) var isAway = false
+    var onAnswer: (() -> Void)?
+    var address: String? {
+        didSet {
+            guard address != oldValue, isOn else { return }
+            keys.release()
+            link.close()
+            failures = 0
+            isAway = false
+            connect()
+        }
+    }
 
     private static let greeting = 4.0
     private static let rest = 0.05
@@ -42,6 +54,7 @@ final class PhoneRemote: NSObject, ObservableObject {
             let isIgnored = isSilent && !isGreeting
             if self.isIgnored != isIgnored { self.isIgnored = isIgnored }
         }
+        echo?.onAnswer = { [weak self] in self?.onAnswer?() }
     }
 
     var isGreeting: Bool { -openedAt.timeIntervalSinceNow < Self.greeting }
@@ -60,18 +73,14 @@ final class PhoneRemote: NSObject, ObservableObject {
         retry?.invalidate()
         keys.release()
         link.close()
+        isAway = false
         state = .off
     }
 
     func connect() {
         retry?.invalidate()
         guard isOn, bluetooth?.state == .poweredOn else { return }
-        DispatchQueue.global(qos: .userInitiated).async { [link] in
-            let address = PhoneFinder.address()
-            DispatchQueue.main.async { [self] in
-                if isOn { link.connect(to: address) }
-            }
-        }
+        link.connect(to: address)
     }
 
     func hover(at point: CGPoint) {
@@ -179,10 +188,12 @@ final class PhoneRemote: NSObject, ObservableObject {
             state = .connecting
         case .open:
             failures = 0
+            isAway = false
             openedAt = Date()
             state = .ready
         case .closed:
             forget()
+            if state == .connecting { isAway = true }
             state = .connecting
             connectLater()
         case .notPaired:

@@ -7,10 +7,13 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let screen = PhoneScreen()
     private let remote = PhoneRemote()
     private let sound = PhoneSound()
+    private let book = PhoneBook()
     private lazy var shots = PhoneShots(screen: screen)
-    private lazy var starter = MirrorStarter(screen: screen, remote: remote)
-    private lazy var guide = PhoneGuide(screen: screen, remote: remote, starter: starter)
-    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide, starter: starter)
+    private lazy var starter = MirrorStarter(screen: screen, remote: remote, book: book)
+    private lazy var guide = PhoneGuide(screen: screen, remote: remote, starter: starter, book: book)
+    private lazy var stage = PhoneStage(
+        screen: screen, remote: remote, sound: sound, shots: shots, guide: guide, starter: starter, book: book
+    )
     private var icon: StatusIcon?
     private var links: Set<AnyCancellable> = []
 
@@ -32,7 +35,10 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         sound.$isMuted.sink { [screen] in screen.isMuted = $0 }.store(in: &links)
         guide.$step.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.startRemote() }.store(in: &links)
         stage.onClose = { [weak self] in self?.rest() }
-        icon = StatusIcon(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots, starter: starter) { [weak self] in self?.open() }
+        watchPhones()
+        icon = StatusIcon(
+            screen: screen, remote: remote, stage: stage, sound: sound, shots: shots, starter: starter, book: book
+        ) { [weak self] in self?.open() }
         if LoginItem.didLaunchApp { NSApp.setActivationPolicy(.accessory) } else { open() }
     }
 
@@ -57,6 +63,40 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    private func watchPhones() {
+        screen.isWelcome = { [book, weak screen] in book.welcomes($0, instead: screen?.owner) }
+        screen.$owner.compactMap { $0 }.sink { [book] in book.follow($0) }.store(in: &links)
+        screen.$state.combineLatest(remote.$state)
+            .filter { $0 == .live || $1 == .ready }
+            .sink { [book] _ in book.change { $0.usedAt = Date() } }
+            .store(in: &links)
+        remote.$state.filter { $0 == .notPaired }.sink { [book] _ in Task { await book.look() } }.store(in: &links)
+        remote.onAnswer = { [book, screen] in
+            if let owner = screen.owner { book.tie(to: owner, isSure: true) }
+        }
+        book.chosen.map { $0?.address }.removeDuplicates().sink { [remote] in remote.address = $0 }.store(in: &links)
+        stage.onChoose = { [weak self] in self?.choose($0) }
+        stage.onRemove = { [weak self] in self?.remove($0) }
+        guide.onChoose = { [weak self] in self?.choose($0) }
+    }
+
+    private func choose(_ id: Phone.ID) {
+        if id != book.current { leaveCurrent() }
+        book.choose(id)
+        if stage.isOpen { starter.arm() }
+    }
+
+    private func remove(_ id: Phone.ID) {
+        if id == book.current { leaveCurrent() }
+        book.remove(id)
+    }
+
+    private func leaveCurrent() {
+        guard stage.isOpen else { return }
+        starter.stop()
+        screen.restart()
     }
 
     private func open() {

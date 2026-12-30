@@ -5,6 +5,8 @@ final class PhoneScreen: ObservableObject {
     @Published private(set) var state = PictureStatus.none
     @Published private(set) var size = CGSize(width: 1206, height: 2622)
     @Published private(set) var isWired = false
+    @Published private(set) var owner: PictureOwner?
+    @Published private(set) var guests: [PictureOwner] = []
 
     let feed = FrameFeed()
     let sound = FrameFeed()
@@ -13,11 +15,18 @@ final class PhoneScreen: ObservableObject {
     var frame: CMSampleBuffer? { lock.withLock { latest } }
     var isLeaving: Bool { sources.contains(where: \.isLeaving) }
 
-    private let sources: [PictureSource] = [CableSource(), AirPlaySource()]
+    var isWelcome: (PictureOwner) -> Bool = { _ in true } { didSet { cable.isWelcome = isWelcome } }
+    var hasCable: Bool { ScreenDevices.owners.contains(where: isWelcome) }
+
+    private let cable = CableSource()
+    private let airPlay = AirPlaySource()
+    private lazy var sources: [PictureSource] = [cable, airPlay]
     private lazy var statuses = sources.map { _ in PictureStatus.none }
     private var search: Timer?
     private var isReturning = false
     private var isOn = false
+    private var visit = 0
+    private static let farewell = 3.0
     private let lock = NSLock()
     private var frameSize = CGSize.zero
     private var latest: CMSampleBuffer?
@@ -28,6 +37,7 @@ final class PhoneScreen: ObservableObject {
     func start() {
         isOn = true
         ScreenDevices.allow()
+        airPlay.hasCable = { [weak self] in self?.hasCable == true }
         for (index, source) in sources.enumerated() {
             source.onFrame = { [weak self] in self?.receive($0, from: index) }
             source.onFound = { [weak self] in self?.look() }
@@ -41,16 +51,31 @@ final class PhoneScreen: ObservableObject {
 
     func stop(endsMirroring: Bool = false) {
         isOn = false
+        visit += 1
         search?.invalidate()
         sources.forEach { endsMirroring ? $0.dismiss() : $0.leave() }
     }
 
+    func restart() {
+        stop(endsMirroring: true)
+        start(in: visit, until: Date() + Self.farewell)
+    }
+
+    private func start(in visit: Int, until end: Date) {
+        guard visit == self.visit else { return }
+        guard Date() < end, isLeaving || MirrorWindow.current() != nil else { return start() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.start(in: visit, until: end) }
+    }
+
     func look() {
         guard isOn else { return }
+        let others = ScreenDevices.owners.filter { !isWelcome($0) }
+        if others != guests { guests = others }
         for (index, source) in sources.enumerated() {
             source.look()
             if statuses[index] == .live { break }
         }
+        noticeOwner()
     }
 
     func wake() {
@@ -65,14 +90,20 @@ final class PhoneScreen: ObservableObject {
         let live = statuses.firstIndex { $0 == .live }
         lock.withLock { last = live ?? .max }
         if live == index { sources.dropFirst(index + 1).forEach { $0.dismiss() } }
-        let hasCable = live.map { sources[$0] is CableSource } ?? false
-        if hasCable != isWired { isWired = hasCable }
+        let isCable = live.map { sources[$0] === cable } ?? false
+        if isCable != isWired { isWired = isCable }
+        noticeOwner()
         let shown = active ?? statuses.firstIndex { $0 != .none }
         state = shown.map { statuses[$0] } ?? .none
         if state != .live { lock.withLock { latest = nil } }
         guard state == .live, isReturning else { return }
         isReturning = false
         NSApp.activate()
+    }
+
+    private func noticeOwner() {
+        let now = statuses.firstIndex { $0 == .live }.flatMap { sources[$0].owner }
+        if now != owner { owner = now }
     }
 
     private func receive(_ frame: CMSampleBuffer, from index: Int) {

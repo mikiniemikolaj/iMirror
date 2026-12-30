@@ -25,6 +25,9 @@ enum MainMenu {
                 item("Zakończ iMirror", #selector(NSApplication.terminate), "q")
             ]),
             submenu("iPhone", [
+                item("Twoje iPhone'y", #selector(PhoneStage.showPhones), "3", for: stage),
+                item("Dodaj iPhone'a…", #selector(PhoneStage.addPhone), for: stage),
+                .separator(),
                 item(PhoneButton.home.title, #selector(PhoneStage.goHome), PhoneButton.home.key, for: stage),
                 item(PhoneButton.apps.title, #selector(PhoneStage.showApps), PhoneButton.apps.key, for: stage),
                 item(PhoneButton.lock.title, #selector(PhoneStage.lockPhone), PhoneButton.lock.key, for: stage),

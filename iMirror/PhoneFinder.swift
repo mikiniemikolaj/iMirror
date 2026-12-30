@@ -1,17 +1,22 @@
 import Foundation
 
 enum PhoneFinder {
-    static func address() -> String? {
+    struct Found: Hashable {
+        let address: String
+        let name: String
+    }
+
+    static func paired() -> [Found] {
         let profiler = Process()
         let output = Pipe()
         profiler.executableURL = URL(filePath: "/usr/sbin/system_profiler")
         profiler.arguments = ["SPBluetoothDataType", "-json"]
         profiler.standardOutput = output
-        guard (try? profiler.run()) != nil else { return nil }
+        guard (try? profiler.run()) != nil else { return [] }
         let data = output.fileHandleForReading.readDataToEndOfFile()
         profiler.waitUntilExit()
-        guard let report = try? JSONDecoder().decode(Report.self, from: data) else { return nil }
-        return report.sections.flatMap(\.devices).first(where: \.isPhone)?.address
+        guard let report = try? JSONDecoder().decode(Report.self, from: data) else { return [] }
+        return report.sections.flatMap(\.phones)
     }
 
     private struct Report: Decodable {
@@ -26,9 +31,13 @@ enum PhoneFinder {
         let connected: [[String: Device]]?
         let remembered: [[String: Device]]?
 
-        var devices: [Device] {
-            let named = (connected ?? []) + (remembered ?? [])
-            return named.flatMap { Array($0.values) }
+        var phones: [Found] {
+            ((connected ?? []) + (remembered ?? [])).flatMap { named in
+                named.compactMap { name, device in
+                    guard device.isPhone, let address = device.address else { return nil }
+                    return Found(address: address, name: name == address ? "iPhone" : name)
+                }
+            }
         }
 
         enum CodingKeys: String, CodingKey {

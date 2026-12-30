@@ -6,11 +6,14 @@ import SwiftUI
 final class PhoneStage: NSObject, ObservableObject {
     @Published private(set) var isBarShown = false
     @Published private(set) var isOpen = false
+    @Published private(set) var isListShown = false
 
     var onClose: (() -> Void)?
+    var onChoose: ((Phone.ID) -> Void)?
+    var onRemove: ((Phone.ID) -> Void)?
 
     private static let zoomStep: CGFloat = 1.12
-    private static let barSize = CGSize(width: 380, height: 40)
+    private static let barSize = CGSize(width: 424, height: 40)
     private static let noticeSize = CGSize(width: 300, height: 34)
     private static let margin = CGSize(width: 46, height: 62)
     private static let topRoom: CGFloat = 52
@@ -18,6 +21,8 @@ final class PhoneStage: NSObject, ObservableObject {
     private static let visiblePart: CGFloat = 90
     private static let previewShare: CGFloat = 0.23
     private static let memory = "phonePlace"
+    private static let escape: UInt16 = 53
+    private static let edits = ["x": #selector(NSText.cut), "c": #selector(NSText.copy(_:)), "v": #selector(NSText.paste), "a": #selector(NSText.selectAll)]
 
     private let screen: PhoneScreen
     private let remote: PhoneRemote
@@ -25,14 +30,16 @@ final class PhoneStage: NSObject, ObservableObject {
     private let shots: PhoneShots
     private let guide: PhoneGuide
     private let starter: MirrorStarter
+    private let book: PhoneBook
     private let phone: PhoneView
     private let window: PhoneWindow
-    private lazy var message = host(PhoneMessage(screen: screen, remote: remote, starter: starter))
+    private lazy var message = host(PhoneMessage(stage: self, screen: screen, remote: remote, starter: starter, book: book))
     private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide))
     private lazy var bar = host(HoverBar(stage: self, sound: sound, shots: shots))
     private lazy var badge = host(MovieBadge(stage: self, shots: shots))
     private lazy var preview = host(ShotPreview(shots: shots))
-    private lazy var lesson = host(GuideView(guide: guide, remote: remote, screen: screen, starter: starter))
+    private lazy var lesson = host(GuideView(guide: guide, remote: remote, screen: screen, starter: starter, book: book))
+    private lazy var list = host(PhoneList(stage: self, book: book, screen: screen, remote: remote))
 
     private var pose = PhonePose.zero
     private var target = PhonePose.zero
@@ -47,18 +54,20 @@ final class PhoneStage: NSObject, ObservableObject {
     private var barHiding: Task<Void, Never>?
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide, starter: MirrorStarter) {
+    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide, starter: MirrorStarter, book: PhoneBook) {
         self.screen = screen
         self.remote = remote
         self.sound = sound
         self.shots = shots
         self.guide = guide
         self.starter = starter
+        self.book = book
         phone = PhoneView(feed: screen.feed)
         window = PhoneWindow(content: phone)
         super.init()
-        [message, preview, lesson, notice, badge, bar].forEach(phone.addSubview)
+        [message, preview, lesson, list, notice, badge, bar].forEach(phone.addSubview)
         lesson.isHidden = true
+        list.isHidden = true
         shots.onPicture = { [weak phone] in phone?.flash() }
         phone.onTouch = { [weak remote, weak starter] touch, point in
             guard let remote, remote.state == .ready, starter?.isBusy == false else { return false }
@@ -120,8 +129,35 @@ final class PhoneStage: NSObject, ObservableObject {
 
     @objc func toggleSound(_ sender: Any?) { sound.toggle() }
 
-    @objc func showGuide(_ sender: Any?) { guide.begin() }
-    @objc func findMirroring(_ sender: Any?) { guide.learnAgain() }
+    @objc func showGuide(_ sender: Any?) {
+        hidePhones()
+        guide.begin()
+    }
+
+    @objc func findMirroring(_ sender: Any?) {
+        hidePhones()
+        guide.learnAgain()
+    }
+
+    @objc func showPhones() {
+        reveal()
+        isListShown = true
+    }
+
+    func hidePhones() { isListShown = false }
+
+    @objc func addPhone(_ sender: Any?) {
+        reveal()
+        hidePhones()
+        if let found = sender as? PhoneFinder.Found { guide.add(found) } else { guide.add() }
+    }
+
+    func choose(_ id: Phone.ID) {
+        hidePhones()
+        onChoose?(id)
+    }
+
+    func remove(_ id: Phone.ID) { onRemove?(id) }
 
     @objc func takePicture(_ sender: Any?) { shots.takePicture() }
 
@@ -156,7 +192,7 @@ final class PhoneStage: NSObject, ObservableObject {
             .removeDuplicates()
             .sink { [weak self] in self?.show(isLive: $0[0], isWide: $0[1]) }
             .store(in: &links)
-        for (view, isShown) in [(preview, shots.$last.map { $0 != nil }.eraseToAnyPublisher()), (lesson, guide.$step.map { $0 != nil }.eraseToAnyPublisher())] {
+        for (view, isShown) in [(preview, shots.$last.map { $0 != nil }.eraseToAnyPublisher()), (lesson, guide.$step.map { $0 != nil }.eraseToAnyPublisher()), (list, $isListShown.eraseToAnyPublisher())] {
             isShown
                 .map { $0 ? Just(true).eraseToAnyPublisher() : Just(false).delay(for: .seconds(0.5), scheduler: DispatchQueue.main).eraseToAnyPublisher() }
                 .switchToLatest()
@@ -302,6 +338,7 @@ extension PhoneStage {
         let glass = CGSize(width: PhoneShape.screen.width * pose.scale, height: PhoneShape.screen.height * pose.scale)
         place(message, size: glass, middle: middle)
         place(lesson, size: glass, middle: middle)
+        place(list, size: pose.turn.rounded() == 0 ? glass : CGSize(width: glass.height, height: glass.width), middle: middle)
         let inset = (PhoneShape.edge + 10) * pose.scale
         let length = max(frame.width, frame.height) * Self.previewShare
         let corner = CGRect(x: frame.minX + inset, y: frame.minY + inset, width: length, height: length)
@@ -394,10 +431,17 @@ extension PhoneStage {
 
     private func type(_ event: NSEvent) -> Bool {
         guard event.window === window else { return false }
+        if window.firstResponder is NSText { return edit(event) }
+        if isListShown, event.keyCode == Self.escape { hidePhones() }
         let isShortcut = event.type == .keyDown && event.modifierFlags.contains(.command)
         if isShortcut, NSApp.mainMenu?.performKeyEquivalent(with: event) == true { return true }
-        if screen.state == .live { remote.type(event) }
+        if screen.state == .live, !isListShown, guide.step == nil { remote.type(event) }
         return true
+    }
+
+    private func edit(_ event: NSEvent) -> Bool {
+        guard event.type == .keyDown, event.modifierFlags.contains(.command), let action = Self.edits[event.charactersIgnoringModifiers ?? ""] else { return false }
+        return NSApp.sendAction(action, to: nil, from: nil)
     }
 
     @objc private func windowLostKeys() { remote.stopTyping() }

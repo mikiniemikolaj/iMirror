@@ -5,6 +5,8 @@ final class CableSource: NSObject, PictureSource {
     var onFrame: ((CMSampleBuffer) -> Void)?
     var onSound: ((CMSampleBuffer) -> Void)?
     var onFound: (() -> Void)?
+    var isWelcome: (PictureOwner) -> Bool = { _ in true }
+    var owner: PictureOwner? { device.map(ScreenDevices.owner) }
     var isRecorded = false
     var isMuted = false { didSet { sessionQueue.async { [speaker, isMuted] in speaker.volume = isMuted ? 0 : 1 } } }
 
@@ -37,7 +39,7 @@ final class CableSource: NSObject, PictureSource {
 
     func look() {
         guard device == nil else { return }
-        guard let found = ScreenDevices.phone() else { return change(to: .none) }
+        guard let found = ScreenDevices.phones.first(where: { isWelcome(ScreenDevices.owner(of: $0)) }) else { return change(to: .none) }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: open(found)
         case .notDetermined: ask(for: .video) { [weak self] in self?.look() }

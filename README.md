@@ -17,6 +17,7 @@
 - **Obraz bez kabla:** pokazuje ekran iPhone'a w oknie w kształcie telefonu, do 60 klatek na sekundę. Okno obraca się razem z telefonem i płynnie zmienia wielkość.
 - **Obraz po kablu:** gdy podłączysz iPhone'a do Maca, iMirror sam przełącza się na kabel, bo wtedy obraz jest najszybszy.
 - **Samodzielne łączenie:** po otwarciu iMirror sam włącza Screen Mirroring na odblokowanym iPhonie. Okno Apple nie pojawia się na ekranie, widać tylko iMirror.
+- **Kilka iPhone'ów:** iMirror zapamiętuje Twoje telefony i pokazuje, które są w pobliżu. Listę otworzysz skrótem <kbd>⌘</kbd> <kbd>3</kbd> albo z paska nad oknem, a kliknięcie łączy z wybranym.
 - **Sterowanie:** kliknięcie to dotknięcie. Możesz też przytrzymać, przeciągnąć i przewijać gładzikiem albo kółkiem myszy.
 - **Pisanie:** klawiatura Maca pisze na iPhonie, także po polsku.
 - **Szybkie przyciski:** ekran początkowy, przełącznik aplikacji i blokada.
@@ -31,6 +32,7 @@
 |---|---|
 | <kbd>⌘</kbd> <kbd>1</kbd> | ekran początkowy |
 | <kbd>⌘</kbd> <kbd>2</kbd> | przełącznik aplikacji |
+| <kbd>⌘</kbd> <kbd>3</kbd> | Twoje iPhone'y |
 | <kbd>⌘</kbd> <kbd>L</kbd> | zablokuj ekran |
 | <kbd>⌘</kbd> <kbd>S</kbd> | zrzut ekranu |
 | <kbd>⌘</kbd> <kbd>R</kbd> | zacznij i zakończ nagrywanie |

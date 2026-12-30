@@ -5,41 +5,28 @@ struct GuideView: View {
     @ObservedObject var remote: PhoneRemote
     @ObservedObject var screen: PhoneScreen
     @ObservedObject var starter: MirrorStarter
+    @ObservedObject var book: PhoneBook
 
     var body: some View {
-        GeometryReader { place in
-            let scale = max(place.size.width / PhoneShape.screen.width, 0.6)
-            ZStack {
-                if let step = guide.step {
-                    background
-                    page(GuidePage(step), step: step, scale: scale)
-                        .id(step)
-                        .transition(.asymmetric(insertion: .offset(x: 26).combined(with: .opacity), removal: .offset(x: -26).combined(with: .opacity)))
-                    VStack {
-                        progress(step, scale: scale)
-                            .padding(.top, 68 * scale)
-                        Spacer()
-                    }
+        GlassPage(isShown: guide.step != nil) { scale in
+            if let step = guide.step {
+                page(GuidePage(step, isChoice: !guide.choices.isEmpty), step: step, scale: scale)
+                    .id(step)
+                    .transition(.asymmetric(insertion: .offset(x: 26).combined(with: .opacity), removal: .offset(x: -26).combined(with: .opacity)))
+                VStack {
+                    progress(step, scale: scale)
+                        .padding(.top, 68 * scale)
+                    Spacer()
                 }
             }
-            .animation(.spring(duration: 0.45, bounce: 0.12), value: guide.step)
-            .frame(width: place.size.width, height: place.size.height)
-            .clipShape(.rect(cornerRadius: PhoneShape.screenRadius * place.size.width / PhoneShape.screen.width, style: .continuous))
         }
-        .environment(\.colorScheme, .dark)
-    }
-
-    private var background: some View {
-        LinearGradient(
-            colors: [Color(red: 0.13, green: 0.15, blue: 0.36), Color(red: 0.07, green: 0.06, blue: 0.16), .black],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        .animation(.spring(duration: 0.45, bounce: 0.12), value: guide.step)
+        .animation(.spring(duration: 0.35, bounce: 0.12), value: guide.choices)
     }
 
     private func progress(_ step: PhoneGuide.Step, scale: CGFloat) -> some View {
         HStack(spacing: 5 * scale) {
-            ForEach(PhoneGuide.Step.allCases, id: \.self) { item in
+            ForEach(guide.steps, id: \.self) { item in
                 Capsule()
                     .fill(.white.opacity(item.rawValue <= step.rawValue ? 0.9 : 0.22))
                     .frame(width: (item == step ? 24 : 10) * scale, height: 4 * scale)
@@ -64,27 +51,26 @@ struct GuideView: View {
                 .lineSpacing(2)
                 .padding(.top, 9 * scale)
             if !page.steps.isEmpty { list(page.steps, scale: scale).padding(.top, 22 * scale) }
+            if !guide.choices.isEmpty { choices(scale: scale).padding(.top, 22 * scale) }
             Spacer()
             if let settings = page.settings, !guide.isDone(step) {
-                button("Otwórz ustawienia Maca", isMain: page.isOptional, scale: scale) { settings.open() }
+                GlassButton(title: "Otwórz ustawienia Maca", isMain: page.isOptional || guide.isAdding, scale: scale) { settings.open() }
                     .padding(.bottom, 10 * scale)
             }
             if let action = page.action, !guide.isDone(step) {
-                button(starter.state == .learning ? "Szukam przycisku…" : action, isMain: true, scale: scale, action: guide.learn)
-                    .disabled(starter.isBusy || screen.state != .live || remote.state != .ready)
+                GlassButton(title: starter.state == .learning ? "Szukam przycisku…" : action, scale: scale, action: step == .pairing ? guide.pairAnother : guide.learn)
+                    .disabled(step == .starting && (starter.isBusy || screen.state != .live || remote.state != .ready))
                     .padding(.bottom, 10 * scale)
             }
-            button(guide.isDone(step) && page.isOptional ? "Dalej" : page.next, isMain: !page.isOptional || guide.isDone(step), scale: scale, action: guide.next)
-            Button(step == .welcome ? "Pomiń przewodnik" : "Wstecz", action: step == .welcome ? guide.end : guide.back)
-                .buttonStyle(.press)
-                .font(.system(size: 13.5 * scale, weight: .medium))
-                .foregroundStyle(.white.opacity(0.6))
+            if !guide.isAdding, guide.choices.isEmpty {
+                GlassButton(title: guide.isDone(step) && page.isOptional ? "Dalej" : page.next, isMain: !page.isOptional || guide.isDone(step), scale: scale, action: guide.next)
+            }
+            GlassLink(title: step == .welcome ? "Pomiń przewodnik" : guide.isAdding ? "Anuluj" : "Wstecz", scale: scale, action: step == .welcome ? guide.end : guide.back)
                 .opacity(step == .ready ? 0 : 1)
                 .padding(.top, 14 * scale)
                 .padding(.bottom, 40 * scale)
         }
         .multilineTextAlignment(.center)
-        .foregroundStyle(.white)
         .padding(.horizontal, 28 * scale)
     }
 
@@ -118,16 +104,11 @@ struct GuideView: View {
         .background(.white.opacity(0.08), in: .rect(cornerRadius: 20 * scale, style: .continuous))
     }
 
-    private func button(_ title: String, isMain: Bool, scale: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 16 * scale, weight: .semibold))
-                .foregroundStyle(isMain ? .black : .white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 46 * scale)
-                .background(isMain ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.13)), in: .capsule)
-                .contentShape(.capsule)
+    private func choices(scale: CGFloat) -> some View {
+        VStack(spacing: 10 * scale) {
+            ForEach(Array(guide.choices.enumerated()), id: \.element) { index, phone in
+                NewPhoneCard(phone: phone, number: book.phones.count + index, scale: scale) { guide.take(phone) }
+            }
         }
-        .buttonStyle(.press)
     }
 }

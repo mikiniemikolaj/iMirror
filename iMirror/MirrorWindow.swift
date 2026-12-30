@@ -6,6 +6,7 @@ struct MirrorWindow: Equatable {
     let number: CGWindowID
     let frame: CGRect
     let isShown: Bool
+    let title: String
 
     private static let bar: CGFloat = 38
     private static let edge: CGFloat = 8
@@ -44,6 +45,7 @@ struct MirrorWindow: Equatable {
               frame.height > Self.menuHeight else { return nil }
         self.number = number
         self.frame = frame
+        title = info[kCGWindowName] as? String ?? ""
         isShown = info[kCGWindowIsOnscreen] as? Bool == true && max(frame.width, frame.height) > Self.smallest
     }
 }
