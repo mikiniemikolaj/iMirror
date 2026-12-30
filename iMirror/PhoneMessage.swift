@@ -171,6 +171,7 @@ private extension PhoneMessage {
         var isWaiting = false
 
         private static let macName = Host.current().localizedName.map { "„\($0)”" } ?? "tego Maca"
+        private static var names: SettingNames { .phone }
 
         init(_ state: PictureStatus, start: MirrorStarter.State = .idle, canStart: Bool = false, choice: Choice = .made) {
             switch state {
@@ -187,7 +188,7 @@ private extension PhoneMessage {
             case .none where start == .starting:
                 symbol = "iphone.gen3.radiowaves.left.and.right"
                 title = "Łączę się z iPhone'em"
-                detail = "Włączam Screen Mirroring. Przez kilka sekund nie dotykaj iPhone'a."
+                detail = "Włączam \(Self.names.mirroring). Przez kilka sekund nie dotykaj iPhone'a."
                 isWaiting = true
             case .none where start == .choosing(.others):
                 symbol = "hand.tap"
@@ -203,17 +204,22 @@ private extension PhoneMessage {
             case .none where start == .failed:
                 symbol = "iphone.gen3.slash"
                 title = "Nie udało się połączyć"
-                detail = "Odblokuj iPhone'a i\u{00A0}sprawdź, czy ma włączony AssistiveTouch. Możesz też włączyć Screen Mirroring w\u{00A0}Control Center albo podłączyć kabel."
+                detail = "Odblokuj iPhone'a i\u{00A0}sprawdź, czy ma włączony AssistiveTouch. Możesz też włączyć \(Self.names.mirroring) w\u{00A0}\(Self.names.controls) albo podłączyć kabel."
                 action = canStart ? .start : nil
             case .none where canStart:
                 symbol = "iphone.gen3"
                 title = "iPhone jest w\u{00A0}pobliżu"
                 detail = "Odblokuj go i\u{00A0}kliknij Połącz, a\u{00A0}iMirror włączy obraz."
                 action = .start
+            case .none where !AirPlayReceiver.hasWindow:
+                symbol = "cable.connector"
+                title = "Podłącz iPhone'a"
+                detail = "Podłącz go kablem i\u{00A0}odblokuj. Obraz bez kabla działa od macOS 27.3."
+                isWaiting = true
             case .none:
                 symbol = "rectangle.on.rectangle"
                 title = "Pokaż ekran iPhone'a"
-                detail = "Na iPhonie otwórz Control Center, stuknij Screen Mirroring i\u{00A0}wybierz \(Self.macName). Możesz też podłączyć go kablem."
+                detail = "Na iPhonie otwórz \(Self.names.controls), stuknij \(Self.names.mirroring) i\u{00A0}wybierz \(Self.macName). Możesz też podłączyć go kablem."
                 isWaiting = true
             case .asking(.recording), .blocked(.recording):
                 symbol = "rectangle.dashed.badge.record"
@@ -223,7 +229,7 @@ private extension PhoneMessage {
             case .asking:
                 symbol = "camera"
                 title = "Zgoda na aparat"
-                detail = "Kliknij Pozwól w\u{00A0}okienku o\u{00A0}dostępie do aparatu. macOS traktuje ekran iPhone'a jak aparat."
+                detail = "Kliknij \(SettingNames.mac.allow) w\u{00A0}okienku o\u{00A0}dostępie do aparatu. macOS traktuje ekran iPhone'a jak aparat."
                 isWaiting = true
             case .blocked:
                 symbol = "camera"

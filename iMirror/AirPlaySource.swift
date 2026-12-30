@@ -39,12 +39,16 @@ final class AirPlaySource: NSObject, PictureSource {
     private var status = PictureStatus.none
 
     func look() {
+        guard AirPlayReceiver.hasWindow else { return }
         prepare()
         let found = MirrorWindow.current()
         let old = window, oldNeed = need
         window = found
         need = found.map { Need(size: $0.frame.size, length: shape.pixels.height / (isRecorded || Self.isSharp ? 1 : 2), hasSound: isRecorded) }
-        guard let found else { return drop() }
+        guard let found else {
+            spare.showAlert()
+            return drop()
+        }
         guard !found.isBlank else { return }
         guard CGPreflightScreenCaptureAccess() else { return ask() }
         guard found.isShown else { return pause() }
@@ -72,6 +76,7 @@ final class AirPlaySource: NSObject, PictureSource {
     }
 
     private func prepare() {
+        if begun == nil { AirPlayReceiver.leaveFullScreen() }
         let start = begun ?? Date()
         begun = start
         if -start.timeIntervalSinceNow > (hasCable() ? Self.cable : Self.entrance) { spare.raise() }

@@ -28,6 +28,15 @@
 - **Aktualizacje:** gdy na GitHubie pojawi się nowa wersja, iMirror pokaże to w oknie i na górnym pasku. Jedno kliknięcie ją instaluje.
 - **Przewodnik:** przy pierwszym uruchomieniu prowadzi krok po kroku. Wrócisz do niego w menu **iMirror → Przewodnik**.
 
+## Wymagania
+
+| | macOS 27.3 i nowszy | macOS 14.2–27.2 |
+|---|---|---|
+| Obraz po kablu, sterowanie, pisanie, zrzuty i nagrania | tak | tak |
+| Obraz bez kabla i samodzielne łączenie | tak | nie |
+
+iPhone musi mieć AssistiveTouch z obsługą myszy, czyli iOS 13.4 lub nowszy. Na prawdziwych urządzeniach iMirror był sprawdzany tylko na MacBooku Air z macOS 27.3 i iPhonie 16 Pro z iOS 27.2.
+
 ## Skróty
 
 | Skrót | Co robi |
@@ -45,16 +54,20 @@ Pozostałe skróty z <kbd>⌘</kbd>, na przykład kopiowanie i wklejanie, trafia
 
 ## Pierwsze uruchomienie
 
-Przewodnik w aplikacji pokaże te same kroki:
+Przewodnik w aplikacji pokaże te same kroki, z nazwami po polsku albo po angielsku:
 
 1. Sparuj iPhone'a z Makiem przez Bluetooth.
-2. Na iPhonie włącz **AssistiveTouch** w **Settings → Accessibility → Touch**.
+2. Na iPhonie włącz **AssistiveTouch** w **Settings → Accessibility → Touch** (Ustawienia → Dostępność → Dotyk).
 3. Zezwól iMirror na Bluetooth i nagrywanie ekranu na Macu.
-4. Na iPhonie otwórz **Control Center**, stuknij **Screen Mirroring** i wybierz Maca.
+4. Na iPhonie otwórz **Control Center** (Centrum sterowania), stuknij **Screen Mirroring** (Klonowanie ekranu) i wybierz Maca. Jeśli Mac pokaże kod, wpisz go na iPhonie.
 5. Kliknij **Znajdź przycisk**, a następnym razem iMirror włączy obraz sam.
 6. Zrób na iPhonie dwa skróty, żeby AssistiveTouch włączał się tylko na czas połączenia. Opis jest niżej.
 
 Te kroki robisz tylko raz. Jeśli pominiesz piąty, Screen Mirroring włączasz na iPhonie za każdym razem. Gdy przestawisz przyciski w Control Center, wybierz w menu iMirror **Okno → Znajdź przycisk Screen Mirroring**. Bez szóstego AssistiveTouch musi być ciągle włączony.
+
+Na liście nie ma Twojego Maca? W ustawieniach Maca, w **AirDrop & Continuity** (AirDrop i Continuity), włącz **AirPlay Receiver** (Odbiornik AirPlay) i wybierz **Anyone on the Same Network** (Każdy w tej samej sieci).
+
+Na macOS starszym niż 27.3 zamiast kroków 4 i 5 podłącz iPhone'a kablem i stuknij na nim **Trust** (Zaufaj).
 
 ### Skróty, które włączają i wyłączają AssistiveTouch
 
@@ -86,7 +99,7 @@ Z internetem łączy się wyłącznie po to, żeby sprawdzić na GitHubie, czy j
 
 ## Instalacja ze źródeł
 
-Potrzebujesz macOS 14.2 lub nowszego i Xcode 27. iMirror był sprawdzany tylko na macOS 27 z iPhone'em 16 Pro i iOS 27.
+Potrzebujesz Xcode 27.
 
 1. Pobierz repozytorium i otwórz `iMirror.xcodeproj`.
 2. Uruchom aplikację przez **Product → Run** (<kbd>⌘</kbd> <kbd>R</kbd>).
@@ -100,7 +113,7 @@ ditto /tmp/imirror-build/Build/Products/Release/iMirror.app /Applications/iMirro
 ## Jak to działa
 
 - **Obraz bez kabla** przychodzi przez AirPlay. Odbiera go macOS, a iMirror przechwytuje systemowe okno przez ScreenCaptureKit i rysuje je w swoim.
-- **Niewidoczny ekran** sprawia, że okna Apple nie widać. Gdy iMirror jest otwarty, tworzy na Macu dodatkowy ekran, na którym to okno się otwiera, a przy zamykaniu go usuwa. Działa to od macOS 27.3. Skrót <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>3</kbd> zapisuje wtedy także zrzut tego ekranu.
+- **Niewidoczny ekran** sprawia, że okna Apple nie widać. Gdy iMirror jest otwarty, tworzy na Macu dodatkowy ekran, na którym to okno się otwiera, a przy zamykaniu go usuwa. Na ten czas wyłącza też pełny ekran AirPlay, a potem przywraca Twoje ustawienie. Skrót <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>3</kbd> zapisuje wtedy także zrzut tego ekranu.
 - **Obraz po kablu** daje wbudowane w macOS przechwytywanie ekranu iPhone'a, to samo, z którego korzysta QuickTime Player. iPhone pokazuje wtedy godzinę 9:41.
 - **Samodzielne łączenie** działa tak, jak zrobiłby to człowiek: iMirror otwiera na iPhonie Control Center i stuka Screen Mirroring. iOS nie daje aplikacjom innego sposobu.
 - **Sieć lokalna** jest potrzebna tylko do sprawdzenia, jakie odbiorniki AirPlay są w pobliżu. iMirror niczego do nich nie wysyła. Bez tej zgody Maca na liście wybierasz sam.

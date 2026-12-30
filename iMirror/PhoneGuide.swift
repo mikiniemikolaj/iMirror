@@ -17,8 +17,10 @@ final class PhoneGuide: ObservableObject {
     }
 
     @Published private(set) var step: Step?
-    @Published private(set) var steps = Step.allCases
+    @Published private(set) var steps = PhoneGuide.all
     @Published private(set) var isAdding = false
+    @Published private(set) var isMacMissing = false
+    @Published private(set) var names = SettingNames.phone { didSet { SettingNames.phone = names } }
     @Published private var isPairing = false
 
     var onChoose: ((Phone.ID) -> Void)?
@@ -26,6 +28,7 @@ final class PhoneGuide: ObservableObject {
     private static let memory = "isGuideDone"
     private static let place = "guideStep"
     private static let once: [Step] = [.welcome, .bluetooth, .recording]
+    private static let all = Step.allCases.filter { AirPlayReceiver.hasWindow || $0 != .recording && $0 != .starting }
     private static let rest = 2.0
 
     private let screen: PhoneScreen
@@ -54,14 +57,14 @@ final class PhoneGuide: ObservableObject {
 
     func begin(at step: Step = .welcome) {
         isAdding = false
-        steps = Step.allCases
+        steps = Self.all
         open(at: step)
     }
 
     var choices: [PhoneFinder.Found] { step == .pairing && !isPairing && !isDone(.pairing) ? book.others : [] }
 
     func add() {
-        steps = Step.allCases.filter { !Self.once.contains($0) || $0 == .recording && !isDone($0) }
+        steps = Self.all.filter { !Self.once.contains($0) || $0 == .recording && !isDone($0) }
         isAdding = true
         isPairing = false
         known = nil
@@ -84,6 +87,8 @@ final class PhoneGuide: ObservableObject {
     }
 
     func pairAnother() { isPairing = true }
+    func missMac() { isMacMissing = true }
+    func switchNames() { names = names.other }
 
     private func open(at step: Step) {
         go(to: step)
@@ -143,6 +148,7 @@ final class PhoneGuide: ObservableObject {
     private func go(to step: Step) {
         self.step = step
         arrived = Date()
+        isMacMissing = false
         UserDefaults.standard.set(step.rawValue, forKey: Self.place)
         if step == .recording, !isDone(step) { CGRequestScreenCaptureAccess() }
         guard step == .starting else { return }
@@ -168,6 +174,6 @@ final class PhoneGuide: ObservableObject {
     private func follow(isReady: Bool) {
         guard isReady, step == nil else { return }
         UserDefaults.standard.set(true, forKey: Self.memory)
-        if book.phone != nil, book.phone?.knowsStarting != true, !isDone(.starting) { begin(at: .starting) }
+        if Self.all.contains(.starting), book.phone != nil, book.phone?.knowsStarting != true, !isDone(.starting) { begin(at: .starting) }
     }
 }

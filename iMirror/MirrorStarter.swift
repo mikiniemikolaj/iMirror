@@ -78,7 +78,7 @@ final class MirrorStarter: ObservableObject {
         self.screen = screen
         self.remote = remote
         self.book = book
-        book.chosen.map { $0?.places != nil }.removeDuplicates().sink { [weak self] in self?.isLearned = $0 }.store(in: &links)
+        book.chosen.map { $0?.places != nil }.removeDuplicates().sink { [weak self] in self?.isLearned = $0 && AirPlayReceiver.hasWindow }.store(in: &links)
         screen.$state.combineLatest(remote.$state)
             .debounce(for: .seconds(Self.calm), scheduler: DispatchQueue.main)
             .sink { [weak self] picture, control in self?.follow(picture, control) }
@@ -106,7 +106,7 @@ final class MirrorStarter: ObservableObject {
     }
 
     func start() {
-        guard var places, remote.state == .ready, screen.state == .none else { return }
+        guard AirPlayReceiver.hasWindow, var places, remote.state == .ready, screen.state == .none else { return }
         house = []
         run(.starting) { [self] in
             remote.wakePhone()
@@ -137,7 +137,7 @@ final class MirrorStarter: ObservableObject {
     }
 
     func learn() {
-        guard remote.state == .ready, screen.state == .live else { return }
+        guard AirPlayReceiver.hasWindow, remote.state == .ready, screen.state == .live else { return }
         run(.learning) { [self] in
             guard try await hasPointer() else { return .ignored }
             var page = 0, searches = 0, button: Sighting?
@@ -178,7 +178,7 @@ final class MirrorStarter: ObservableObject {
             deadline = .distantPast
             if state == .failed { state = .idle }
         }
-        guard isOn, Date() < deadline, picture == .none, control == .ready, !screen.hasCable, !hasPicture else { return }
+        guard isOn, isLearned, Date() < deadline, picture == .none, control == .ready, !screen.hasCable, !hasPicture else { return }
         deadline = .distantPast
         start()
     }

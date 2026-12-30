@@ -53,8 +53,8 @@ struct StatusSummary: Equatable {
         switch (isPictureOn, isControlOn) {
         case (true, true): "Obraz i sterowanie działają"
         case (true, false): isIgnored ? "Włącz AssistiveTouch na iPhonie" : "Sterowanie jeszcze się łączy"
-        case (false, true): "Włącz Screen Mirroring na iPhonie"
-        case (false, false): isOff ? "Otwórz iMirror, żeby się połączyć" : "Odblokuj iPhone'a i włącz Screen Mirroring"
+        case (false, true): AirPlayReceiver.hasWindow ? "Włącz \(SettingNames.phone.mirroring) na iPhonie" : "Podłącz iPhone'a kablem"
+        case (false, false): isOff ? "Otwórz iMirror, żeby się połączyć" : AirPlayReceiver.hasWindow ? "Odblokuj iPhone'a i włącz \(SettingNames.phone.mirroring)" : "Podłącz iPhone'a kablem i odblokuj go"
         }
     }
 }

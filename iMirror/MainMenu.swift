@@ -7,6 +7,8 @@ enum MainMenu {
         let alsoBigger = item("Powiększ", #selector(PhoneStage.makeBigger), "=", for: stage)
         alsoBigger.isHidden = true
         alsoBigger.allowsKeyEquivalentWhenHidden = true
+        let starting = item("Znajdź przycisk \(SettingNames.phone.mirroring)", #selector(PhoneStage.findMirroring), for: stage)
+        starting.isHidden = !AirPlayReceiver.hasWindow
         let window = submenu("Okno", [
             item("Minimalizuj", #selector(NSWindow.performMiniaturize), "m"),
             item("Zamknij", #selector(NSWindow.performClose), "w")
@@ -19,7 +21,7 @@ enum MainMenu {
                 item("Sprawdzaj aktualizacje automatycznie", #selector(PhoneStage.toggleUpdates), for: stage),
                 .separator(),
                 item("Przewodnik", #selector(PhoneStage.showGuide), for: stage),
-                item("Znajdź przycisk Screen Mirroring", #selector(PhoneStage.findMirroring), for: stage),
+                starting,
                 .separator(),
                 item("Ukryj iMirror", #selector(NSApplication.hide), "h"),
                 item("Ukryj inne", #selector(NSApplication.hideOtherApplications), "h", [.command, .option]),

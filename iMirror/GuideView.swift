@@ -12,7 +12,7 @@ struct GuideView: View {
     var body: some View {
         GlassPage(isShown: guide.step != nil, shape: screen.shape) { scale in
             if let step = guide.step {
-                page(GuidePage(step, isChoice: !guide.choices.isEmpty), step: step, scale: scale)
+                page(GuidePage(step, isChoice: !guide.choices.isEmpty, isMacMissing: guide.isMacMissing, names: guide.names), step: step, scale: scale)
                     .id(step)
                     .transition(.asymmetric(insertion: .offset(x: 26).combined(with: .opacity), removal: .offset(x: -26).combined(with: .opacity)))
                 VStack {
@@ -48,7 +48,10 @@ struct GuideView: View {
             .layoutPriority(1)
             Spacer(minLength: 14 * scale)
             if let settings = page.settings, !guide.isDone(step) {
-                GlassButton(title: "Otwórz ustawienia Maca", isMain: page.isOptional || guide.isAdding, scale: scale) { settings.open() }
+                GlassButton(title: page.settingsTitle, isMain: page.isOptional || guide.isAdding && step != .mirroring, scale: scale) {
+                    if step == .mirroring { guide.missMac() }
+                    settings.open()
+                }
                     .padding(.bottom, 10 * scale)
             }
             if let action = page.action, !guide.isDone(step) {
@@ -85,7 +88,12 @@ struct GuideView: View {
                 .foregroundStyle(.white.opacity(0.68))
                 .lineSpacing(2)
                 .padding(.top, 9 * scale)
-            if !page.steps.isEmpty { list(page.steps, scale: scale).padding(.top, 22 * scale) }
+            if !page.steps.isEmpty {
+                list(page.steps, scale: scale)
+                    .padding(.top, 22 * scale)
+                GlassLink(title: guide.names.isPolish ? "Mam iPhone'a po angielsku" : "Mam iPhone'a po polsku", scale: scale, action: guide.switchNames)
+                    .padding(.top, 13 * scale)
+            }
             if !guide.choices.isEmpty { choices(scale: scale).padding(.top, 22 * scale) }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -96,8 +104,8 @@ struct GuideView: View {
         if guide.isDone(step) { return "Od teraz wystarczy odblokować iPhone'a i\u{00A0}otworzyć iMirror, a\u{00A0}obraz włączy się sam." }
         if screen.state != .live || remote.state != .ready { return "Najpierw włącz obraz z\u{00A0}iPhone'a, a\u{00A0}potem wróć do tego kroku." }
         return switch starter.state {
-        case .ignored: "iPhone nie reaguje na mysz. Włącz na nim AssistiveTouch: Settings, Accessibility, Touch, a\u{00A0}potem spróbuj\u{00A0}ponownie."
-        case .unseen: "Nie widzę przycisku Screen Mirroring. Dodaj go na pierwszej stronie Control Center i\u{00A0}spróbuj\u{00A0}ponownie."
+        case .ignored: "iPhone nie reaguje na mysz. Włącz na nim AssistiveTouch: \(guide.names.settings), \(guide.names.accessibility), \(guide.names.touch), a\u{00A0}potem spróbuj\u{00A0}ponownie."
+        case .unseen: "Nie widzę przycisku \(guide.names.mirroring). Dodaj go na pierwszej stronie \(guide.names.controls) i\u{00A0}spróbuj\u{00A0}ponownie."
         default: page.detail
         }
     }

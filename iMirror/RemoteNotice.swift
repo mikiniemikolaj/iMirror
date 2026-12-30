@@ -72,7 +72,7 @@ private extension RemoteNotice {
                 opensGuide = true
             case .askingForBluetooth:
                 symbol = "hand.raised"
-                text = "Kliknij Pozwól w okienku o Bluetooth"
+                text = "Kliknij \(SettingNames.mac.allow) w okienku o Bluetooth"
             case .bluetoothDenied:
                 symbol = "exclamationmark.triangle.fill"
                 text = "Brak zgody na Bluetooth"

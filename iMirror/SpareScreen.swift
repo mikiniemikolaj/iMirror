@@ -1,10 +1,6 @@
 import AppKit
 
 final class SpareScreen: NSObject {
-    private static let settings = "com.apple.airplay" as CFString
-    private static let choice = "AirPlayReceiverPreferredDisplayUUID" as CFString
-    private static let fullScreen = "AirPlayReceiverTakeoverModeEnabled" as CFString
-    private static let system = OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0)
     private static let side: UInt32 = 2590
     private static let pixel = 0.25
     private static let rate = 120.0
@@ -43,22 +39,31 @@ final class SpareScreen: NSObject {
             let made = Self.make()
             DispatchQueue.main.async { [self] in
                 isRising = false
-                if !isLeaving { use(made) }
+                if isLeaving { AirPlayReceiver.restoreFullScreen() } else { use(made) }
                 isLeaving = false
             }
         }
     }
 
+    func showAlert() {
+        guard let display, MirrorWindow.hasAlert(in: CGDisplayBounds(display.displayID)) else { return }
+        drop()
+        quiet = Date() + Self.rest
+    }
+
     func lower(after isDone: @escaping () -> Bool) {
-        guard display != nil || isRising else { return }
+        guard display != nil || isRising || AirPlayReceiver.isBorrowed else { return }
         visit += 1
         isLeaving = true
         wait(for: isDone, until: Date() + Self.farewell, visit: visit)
     }
 
     private func wait(for isDone: @escaping () -> Bool, until end: Date, visit: Int) {
-        guard visit == self.visit, display != nil else { return }
-        guard !isDone(), Date() < end else { return drop() }
+        guard visit == self.visit, display != nil || AirPlayReceiver.isBorrowed else { return }
+        guard isRising || !isDone() && Date() < end else {
+            AirPlayReceiver.restoreFullScreen()
+            return drop()
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.wait(for: isDone, until: end, visit: visit) }
     }
 
@@ -69,15 +74,15 @@ final class SpareScreen: NSObject {
         }
         display = made
         corner = Self.corner(besides: made)
-        former = Self.preferred == name ? nil : Self.preferred
-        Self.preferred = name
+        former = AirPlayReceiver.screen == name ? nil : AirPlayReceiver.screen
+        AirPlayReceiver.screen = name
     }
 
     private func drop() {
         isLeaving = false
         guard display != nil else { return }
         display = nil
-        Self.preferred = former
+        AirPlayReceiver.screen = former
     }
 
     private func returnPointer() {
@@ -111,16 +116,8 @@ final class SpareScreen: NSObject {
     }
 
     private static var isPossible: Bool {
-        ProcessInfo.processInfo.isOperatingSystemAtLeast(system) && NSClassFromString("CGVirtualDisplay") != nil
-            && CFPreferencesCopyAppValue(fullScreen, settings) as? Bool == false && corner() != nil && CGDisplayIsAsleep(CGMainDisplayID()) == 0
-    }
-
-    private static var preferred: String? {
-        get { CFPreferencesCopyAppValue(choice, settings) as? String }
-        set {
-            CFPreferencesSetAppValue(choice, newValue as CFString?, settings)
-            CFPreferencesAppSynchronize(settings)
-        }
+        AirPlayReceiver.hasWindow && !AirPlayReceiver.isFullScreen && NSClassFromString("CGVirtualDisplay") != nil
+            && corner() != nil && CGDisplayIsAsleep(CGMainDisplayID()) == 0
     }
 
     private static func make() -> CGVirtualDisplay? {
