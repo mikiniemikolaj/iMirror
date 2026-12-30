@@ -8,6 +8,7 @@ struct StatusPanel: View {
     @ObservedObject var shots: PhoneShots
     @ObservedObject var starter: MirrorStarter
     @ObservedObject var book: PhoneBook
+    @ObservedObject var update: AppUpdate
     let open: () -> Void
     @State private var startsAtLogin = LoginItem.isOn
 
@@ -36,6 +37,7 @@ struct StatusPanel: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background(.primary.opacity(0.05), in: .rect(cornerRadius: 12, style: .continuous))
+            if update.release != nil { news }
             Button(action: open) {
                 Text(stage.isOpen ? "Pokaż iPhone'a" : "Otwórz iMirror")
                     .font(.system(size: 13, weight: .semibold))
@@ -66,6 +68,36 @@ struct StatusPanel: View {
             startsAtLogin = LoginItem.isOn
         }
         .onAppear { startsAtLogin = LoginItem.isOn }
+    }
+
+    private var news: some View {
+        Button(action: update.act) {
+            HStack(spacing: 8) {
+                if update.isBusy {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: update.state.symbol)
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                Text([update.state.title, update.state == .available ? update.release?.version.description : nil].compactMap { $0 }.joined(separator: " "))
+                    .fontWeight(.medium)
+                Spacer(minLength: 0)
+                if let action = update.action {
+                    Text(action.title)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.tint)
+                }
+            }
+            .font(.system(size: 12))
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .padding(.horizontal, 12)
+            .frame(height: 36)
+            .background(.tint.opacity(0.12), in: .rect(cornerRadius: 12, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.press)
+        .disabled(update.action == nil)
     }
 
     private var tools: some View {

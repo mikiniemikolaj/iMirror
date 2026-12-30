@@ -8,11 +8,12 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let remote = PhoneRemote()
     private let sound = PhoneSound()
     private let book = PhoneBook()
+    private let update = AppUpdate()
     private lazy var shots = PhoneShots(screen: screen)
     private lazy var starter = MirrorStarter(screen: screen, remote: remote, book: book)
     private lazy var guide = PhoneGuide(screen: screen, remote: remote, starter: starter, book: book)
     private lazy var stage = PhoneStage(
-        screen: screen, remote: remote, sound: sound, shots: shots, guide: guide, starter: starter, book: book
+        screen: screen, remote: remote, sound: sound, shots: shots, guide: guide, starter: starter, book: book, update: update
     )
     private var icon: StatusIcon?
     private var links: Set<AnyCancellable> = []
@@ -37,9 +38,12 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         stage.onClose = { [weak self] in self?.rest() }
         watchPhones()
         icon = StatusIcon(
-            screen: screen, remote: remote, stage: stage, sound: sound, shots: shots, starter: starter, book: book
+            screen: screen, remote: remote, stage: stage, sound: sound, shots: shots, starter: starter, book: book, update: update
         ) { [weak self] in self?.open() }
-        if LoginItem.didLaunchApp { NSApp.setActivationPolicy(.accessory) } else { open() }
+        update.isMovieOn = { [shots] in shots.started != nil }
+        update.isWindowOpen = { [stage] in stage.isOpen }
+        update.start()
+        if LoginItem.didLaunchApp || UserDefaults.standard.bool(forKey: AppInstaller.quietly) { NSApp.setActivationPolicy(.accessory) } else { open() }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {

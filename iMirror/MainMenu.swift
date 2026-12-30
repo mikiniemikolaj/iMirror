@@ -15,6 +15,9 @@ enum MainMenu {
         menu.items = [
             submenu("iMirror", [
                 item("iMirror…", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+                item("Sprawdź aktualizacje…", #selector(PhoneStage.checkForUpdates), for: stage),
+                item("Sprawdzaj aktualizacje automatycznie", #selector(PhoneStage.toggleUpdates), for: stage),
+                .separator(),
                 item("Przewodnik", #selector(PhoneStage.showGuide), for: stage),
                 item("Znajdź przycisk Screen Mirroring", #selector(PhoneStage.findMirroring), for: stage),
                 .separator(),

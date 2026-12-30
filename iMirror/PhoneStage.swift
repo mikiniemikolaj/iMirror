@@ -31,15 +31,17 @@ final class PhoneStage: NSObject, ObservableObject {
     private let guide: PhoneGuide
     private let starter: MirrorStarter
     private let book: PhoneBook
+    private let update: AppUpdate
     private let phone: PhoneView
     private let window: PhoneWindow
-    private lazy var message = host(PhoneMessage(stage: self, screen: screen, remote: remote, starter: starter, book: book))
+    private lazy var message = host(PhoneMessage(stage: self, screen: screen, remote: remote, starter: starter, book: book, update: update))
     private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide))
     private lazy var bar = host(HoverBar(stage: self, sound: sound, shots: shots))
     private lazy var badge = host(MovieBadge(stage: self, shots: shots))
     private lazy var preview = host(ShotPreview(shots: shots))
     private lazy var lesson = host(GuideView(guide: guide, remote: remote, screen: screen, starter: starter, book: book))
     private lazy var list = host(PhoneList(stage: self, book: book, screen: screen, remote: remote))
+    private lazy var news = host(UpdateNotice(update: update, stage: self, guide: guide))
 
     private var pose = PhonePose.zero
     private var target = PhonePose.zero
@@ -54,7 +56,7 @@ final class PhoneStage: NSObject, ObservableObject {
     private var barHiding: Task<Void, Never>?
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide, starter: MirrorStarter, book: PhoneBook) {
+    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide, starter: MirrorStarter, book: PhoneBook, update: AppUpdate) {
         self.screen = screen
         self.remote = remote
         self.sound = sound
@@ -62,12 +64,12 @@ final class PhoneStage: NSObject, ObservableObject {
         self.guide = guide
         self.starter = starter
         self.book = book
+        self.update = update
         phone = PhoneView(feed: screen.feed)
         window = PhoneWindow(content: phone)
         super.init()
-        [message, preview, lesson, list, notice, badge, bar].forEach(phone.addSubview)
-        lesson.isHidden = true
-        list.isHidden = true
+        [message, preview, lesson, list, notice, badge, bar, news].forEach(phone.addSubview)
+        [lesson, list, news].forEach { $0.isHidden = true }
         shots.onPicture = { [weak phone] in phone?.flash() }
         phone.onTouch = { [weak remote, weak starter] touch, point in
             guard let remote, remote.state == .ready, starter?.isBusy == false else { return false }
@@ -163,6 +165,14 @@ final class PhoneStage: NSObject, ObservableObject {
 
     @objc func toggleMovie(_ sender: Any?) { shots.toggleMovie() }
 
+    @objc func checkForUpdates(_ sender: Any?) {
+        reveal()
+        hidePhones()
+        update.check()
+    }
+
+    @objc func toggleUpdates(_ sender: Any?) { update.isOn.toggle() }
+
     func close() { window.performClose(nil) }
     func vanish() { window.orderOut(nil) }
 
@@ -192,7 +202,8 @@ final class PhoneStage: NSObject, ObservableObject {
             .removeDuplicates()
             .sink { [weak self] in self?.show(isLive: $0[0], isWide: $0[1]) }
             .store(in: &links)
-        for (view, isShown) in [(preview, shots.$last.map { $0 != nil }.eraseToAnyPublisher()), (lesson, guide.$step.map { $0 != nil }.eraseToAnyPublisher()), (list, $isListShown.eraseToAnyPublisher())] {
+        let hasNews = update.$isShown.combineLatest($isListShown, guide.$step).map { $0 && !$1 && $2 == nil }
+        for (view, isShown) in [(preview, shots.$last.map { $0 != nil }.eraseToAnyPublisher()), (lesson, guide.$step.map { $0 != nil }.eraseToAnyPublisher()), (list, $isListShown.eraseToAnyPublisher()), (news, hasNews.eraseToAnyPublisher())] {
             isShown
                 .map { $0 ? Just(true).eraseToAnyPublisher() : Just(false).delay(for: .seconds(0.5), scheduler: DispatchQueue.main).eraseToAnyPublisher() }
                 .switchToLatest()
@@ -345,6 +356,9 @@ extension PhoneStage {
         place(bar, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 8 + Self.barSize.height / 2))
         place(badge, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 6 + Self.barSize.height / 2))
         place(preview, size: corner.size, middle: CGPoint(x: corner.midX, y: corner.midY))
+        let width = min(frame.width - 2 * inset, UpdateNotice.size.width), height = UpdateNotice.size.height
+        let drop = pose.turn.rounded() == 0 ? PhoneMessage.top * pose.scale : inset
+        place(news, size: CGSize(width: width, height: height), middle: CGPoint(x: middle.x, y: frame.maxY - drop - height / 2))
         place(notice, size: Self.noticeSize, middle: CGPoint(x: middle.x, y: frame.minY - 9 - Self.noticeSize.height / 2))
         CATransaction.commit()
         isApplying = false
@@ -489,6 +503,10 @@ extension PhoneStage: NSMenuItemValidation {
         case #selector(toggleMovie):
             item.title = shots.started == nil ? "Nagrywaj ekran" : "Zakończ nagrywanie"
             return screen.state == .live
+        case #selector(checkForUpdates):
+            return !update.isBusy && guide.step == nil
+        case #selector(toggleUpdates):
+            item.state = update.isOn ? .on : .off
         case #selector(takePicture):
             return screen.state == .live
         default:

@@ -6,7 +6,10 @@ struct PhoneMessage: View {
     @ObservedObject var remote: PhoneRemote
     @ObservedObject var starter: MirrorStarter
     @ObservedObject var book: PhoneBook
+    @ObservedObject var update: AppUpdate
     @State private var content = Content(.none)
+
+    static let top: CGFloat = 72
 
     var body: some View {
         GeometryReader { place in
@@ -35,7 +38,8 @@ struct PhoneMessage: View {
             .overlay(alignment: .top) {
                 if let phone = book.phone {
                     name(of: phone, size: max(12, 14.5 * scale))
-                        .padding(.top, 74 * scale)
+                        .padding(.top, Self.top * scale + (update.isShown ? UpdateNotice.size.height : 0))
+                        .animation(.spring(duration: 0.45, bounce: 0.25), value: update.isShown)
                         .transition(.opacity)
                 }
             }

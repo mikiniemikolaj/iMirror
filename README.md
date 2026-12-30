@@ -24,6 +24,7 @@
 - **Dźwięk:** iPhone gra przez Maca, a jednym kliknięciem go wyciszysz.
 - **Zrzuty i nagrania:** zapisują się w folderze Obrazy/iMirror. Miniaturę od razu przeciągniesz do innej aplikacji.
 - **Górny pasek:** ikona pokazuje stan połączenia i otwiera iMirror jednym kliknięciem.
+- **Aktualizacje:** gdy na GitHubie pojawi się nowa wersja, iMirror pokaże to w oknie i na górnym pasku. Jedno kliknięcie ją instaluje.
 - **Przewodnik:** przy pierwszym uruchomieniu prowadzi krok po kroku. Wrócisz do niego w menu **iMirror → Przewodnik**.
 
 ## Skróty
@@ -78,7 +79,9 @@ Kopia przez **Duplicate** ma wyłączoną automatyzację, dlatego drugi skrót l
 
 ## Prywatność
 
-Obraz i dźwięk z iPhone'a zostają na Macu. iMirror niczego nie wysyła do internetu i zapisuje tylko te zrzuty i nagrania, które sam zrobisz.
+Obraz i dźwięk z iPhone'a zostają na Macu. iMirror zapisuje tylko te zrzuty i nagrania, które sam zrobisz.
+
+Z internetem łączy się wyłącznie po to, żeby sprawdzić na GitHubie, czy jest nowa wersja, i ją pobrać. Automatyczne sprawdzanie wyłączysz w menu **iMirror → Sprawdzaj aktualizacje automatycznie**.
 
 ## Instalacja ze źródeł
 
@@ -100,6 +103,7 @@ ditto /tmp/imirror-build/Build/Products/Release/iMirror.app /Applications/iMirro
 - **Obraz po kablu** daje wbudowane w macOS przechwytywanie ekranu iPhone'a, to samo, z którego korzysta QuickTime Player. iPhone pokazuje wtedy godzinę 9:41.
 - **Samodzielne łączenie** działa tak, jak zrobiłby to człowiek: iMirror otwiera na iPhonie Control Center i stuka Screen Mirroring. iOS nie daje aplikacjom innego sposobu.
 - **Sterowanie** działa przez Bluetooth. Mac przedstawia się iPhone'owi jako mysz i klawiatura, a dotknięcia wykonuje AssistiveTouch.
+- **Aktualizacja** pobiera plik DMG z najnowszego wydania na GitHubie. iMirror instaluje go tylko wtedy, gdy zgadza się suma kontrolna i gdy podpisał go ten sam autor. Kopia zbudowana ze źródeł otwiera zamiast tego stronę wydania.
 - **Wyciszanie** korzysta z Core Audio process taps, czyli wbudowanej w macOS funkcji przechwytywania dźwięku wybranej aplikacji.
 
 iMirror nie korzysta z iPhone Mirroring od Apple i nie zmienia żadnych zabezpieczeń systemu.
