@@ -103,10 +103,16 @@ final class MirrorStarter: ObservableObject {
             var isFound = false
             for pace in Self.paces where !isFound {
                 try await goHome(at: pace)
+                var back = Self.pages - 1, spare = Self.spare
+                while remote.isGreeting {
+                    remote.openControls(at: pace)
+                    try await pause(Self.opening)
+                    (back, spare) = (0, 0)
+                }
                 remote.openControls(at: pace)
-                try await pause(max(Self.opening, places.opening + Self.spare) * pace)
-                for turn in 1..<Self.pages + places.page {
-                    remote.turnControls(isForward: turn >= Self.pages)
+                try await pause(max(Self.opening, places.opening + spare) * pace)
+                for turn in 0..<back + places.page {
+                    remote.turnControls(isForward: turn >= back)
                     try await pause(Self.turning * pace)
                 }
                 try await pause(Self.settling * pace)

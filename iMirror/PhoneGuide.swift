@@ -12,6 +12,7 @@ final class PhoneGuide: ObservableObject {
         case recording
         case mirroring
         case starting
+        case shortcuts
         case ready
     }
 
@@ -94,6 +95,7 @@ final class PhoneGuide: ObservableObject {
         case .recording: CGPreflightScreenCaptureAccess()
         case .mirroring: screen.state == .live
         case .starting: starter.isLearned
+        case .shortcuts: false
         case .ready: true
         }
     }

@@ -53,6 +53,11 @@ struct GuidePage {
             detail = "iMirror może sam włączać obraz po otwarciu. Musi tylko raz znaleźć przycisk Screen Mirroring: na\u{00A0}chwilę otworzy na iPhonie Control\u{00A0}Center."
             action = "Znajdź przycisk"
             next = "Pomiń"
+        case .shortcuts:
+            symbol = "square.2.layers.3d"
+            title = "Dwa skróty na iPhonie"
+            detail = "Dzięki nim AssistiveTouch włącza się tylko na czas połączenia z\u{00A0}iMirror."
+            steps = ["Otwórz **Shortcuts**, stuknij **+**, a\u{00A0}potem **Edit**", "Stuknij **Automation** i\u{00A0}wybierz **Bluetooth**", "Zamiast **Any Device** wybierz **\(Self.macName)**", "Dodaj akcję **Set AssistiveTouch**", "Drugi skrót zrób tak samo, ale z\u{00A0}**Disconnected** i\u{00A0}**Off**"]
         case .ready:
             symbol = "checkmark"
             title = "Gotowe"

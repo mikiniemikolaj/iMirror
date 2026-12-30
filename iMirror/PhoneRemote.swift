@@ -15,6 +15,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     @Published private(set) var state = State.off
     @Published private(set) var isIgnored = false
 
+    private static let greeting = 4.0
     private static let rest = 0.05
     private static let beat = 0.04
     private static let press = 0.25
@@ -31,14 +32,19 @@ final class PhoneRemote: NSObject, ObservableObject {
     private var bluetooth: CBCentralManager?
     private var retry: Timer?
     private var failures = 0
+    private var openedAt = Date.distantPast
     private var isOn = false
     private var isWaving = false
 
     func watch(_ screen: PhoneScreen) {
-        echo = PhoneEcho(screen: screen) { [weak self] in
-            if self?.isIgnored != $0 { self?.isIgnored = $0 }
+        echo = PhoneEcho(screen: screen) { [weak self] isSilent in
+            guard let self else { return }
+            let isIgnored = isSilent && !isGreeting
+            if self.isIgnored != isIgnored { self.isIgnored = isIgnored }
         }
     }
+
+    var isGreeting: Bool { -openedAt.timeIntervalSinceNow < Self.greeting }
 
     func start() {
         guard !isOn else { return }
@@ -173,6 +179,7 @@ final class PhoneRemote: NSObject, ObservableObject {
             state = .connecting
         case .open:
             failures = 0
+            openedAt = Date()
             state = .ready
         case .closed:
             forget()
