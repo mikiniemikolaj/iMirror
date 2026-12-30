@@ -47,6 +47,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
+        update.refresh()
         guard stage.isOpen else { return }
         remote.connect()
         screen.wake()

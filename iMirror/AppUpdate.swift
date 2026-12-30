@@ -46,13 +46,15 @@ final class AppUpdate: ObservableObject {
     private static let lastVersion = "lastVersion"
     private static let hiddenVersion = "hiddenVersion"
     private static let hiddenAt = "hiddenAt"
-    private static let pause = Duration.seconds(6 * 3600)
-    private static let retry = Duration.seconds(15 * 60)
+    private static let pause = Duration.seconds(15 * 60)
+    private static let retry = Duration.seconds(60)
+    private static let rest = 5 * 60.0
     private static let reading = Duration.seconds(5)
     private static let silence = 24 * 3600.0
 
     private let installer = AppInstaller()
     private var search: Task<Void, Never>?
+    private var lookedAt = Date.distantPast
     private var hiding: Task<Void, Never>?
 
     let version = AppVersion.current?.description ?? ""
@@ -70,13 +72,12 @@ final class AppUpdate: ObservableObject {
 
     func start() {
         greet()
-        search?.cancel()
-        guard isOn else { return }
-        search = Task { [weak self] in
-            while !Task.isCancelled, let hasLooked = await self?.look() {
-                try? await Task.sleep(for: hasLooked ? Self.pause : Self.retry)
-            }
-        }
+        watch()
+    }
+
+    func refresh() {
+        guard isOn, -lookedAt.timeIntervalSinceNow > Self.rest else { return }
+        watch()
     }
 
     func check() {
@@ -131,11 +132,22 @@ final class AppUpdate: ObservableObject {
         }
     }
 
-    private func look() async -> Bool {
-        guard !isBusy else { return true }
+    private func watch() {
+        search?.cancel()
+        guard isOn else { return }
+        search = Task { [weak self] in
+            while !Task.isCancelled, let pause = await self?.look() {
+                try? await Task.sleep(for: pause)
+            }
+        }
+    }
+
+    private func look() async -> Duration {
+        guard !isBusy else { return Self.pause }
+        lookedAt = Date()
         do {
             let newest = try await newest()
-            guard !isBusy else { return true }
+            guard !isBusy else { return Self.pause }
             release = newest
             if let newest {
                 state = .available
@@ -144,9 +156,11 @@ final class AppUpdate: ObservableObject {
                 state = .idle
                 isShown = false
             }
-            return true
+            return Self.pause
+        } catch URLError.badServerResponse, URLError.cannotParseResponse {
+            return Self.pause
         } catch {
-            return false
+            return Self.retry
         }
     }
 
