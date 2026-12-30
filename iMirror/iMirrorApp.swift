@@ -8,8 +8,9 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let remote = PhoneRemote()
     private let sound = PhoneSound()
     private lazy var shots = PhoneShots(screen: screen)
-    private lazy var guide = PhoneGuide(screen: screen, remote: remote)
-    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide)
+    private lazy var starter = MirrorStarter(screen: screen, remote: remote)
+    private lazy var guide = PhoneGuide(screen: screen, remote: remote, starter: starter)
+    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide, starter: starter)
     private var icon: StatusIcon?
     private var links: Set<AnyCancellable> = []
 
@@ -31,7 +32,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         sound.$isMuted.sink { [screen] in screen.isMuted = $0 }.store(in: &links)
         guide.$step.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.startRemote() }.store(in: &links)
         stage.onClose = { [weak self] in self?.rest() }
-        icon = StatusIcon(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots) { [weak self] in self?.open() }
+        icon = StatusIcon(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots, starter: starter) { [weak self] in self?.open() }
         if LoginItem.didLaunchApp { NSApp.setActivationPolicy(.accessory) } else { open() }
     }
 
@@ -42,9 +43,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        screen.stop()
-        remote.stop()
-        sound.play()
+        leavePhone()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -62,6 +61,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         stage.open()
         if !wasOpen {
             guide.beginIfNew()
+            starter.arm()
             screen.start()
             startRemote()
         }
@@ -72,10 +72,15 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         if stage.isOpen, guide.needsBluetooth { remote.start() }
     }
 
-    private func rest() {
-        screen.stop()
+    private func leavePhone() {
+        starter.stop()
+        screen.stop(endsMirroring: starter.isReady)
         remote.stop()
         sound.play()
+    }
+
+    private func rest() {
+        leavePhone()
         NSApp.setActivationPolicy(.accessory)
     }
 }

@@ -4,6 +4,7 @@ struct GuideView: View {
     @ObservedObject var guide: PhoneGuide
     @ObservedObject var remote: PhoneRemote
     @ObservedObject var screen: PhoneScreen
+    @ObservedObject var starter: MirrorStarter
 
     var body: some View {
         GeometryReader { place in
@@ -57,18 +58,23 @@ struct GuideView: View {
             Text(page.title)
                 .font(.system(size: 25 * scale, weight: .bold, design: .rounded))
                 .padding(.top, 22 * scale)
-            Text(page.detail)
+            Text(detail(of: page, step: step))
                 .font(.system(size: 15 * scale))
                 .foregroundStyle(.white.opacity(0.68))
                 .lineSpacing(2)
                 .padding(.top, 9 * scale)
             if !page.steps.isEmpty { list(page.steps, scale: scale).padding(.top, 22 * scale) }
             Spacer()
-            if let settings = page.settings {
-                button("Otwórz ustawienia Maca", isMain: false, scale: scale) { settings.open() }
+            if let settings = page.settings, !guide.isDone(step) {
+                button("Otwórz ustawienia Maca", isMain: page.isOptional, scale: scale) { settings.open() }
                     .padding(.bottom, 10 * scale)
             }
-            button(page.next, isMain: true, scale: scale, action: guide.next)
+            if let action = page.action, !guide.isDone(step) {
+                button(starter.state == .learning ? "Szukam przycisku…" : action, isMain: true, scale: scale, action: guide.learn)
+                    .disabled(starter.isBusy || screen.state != .live || remote.state != .ready)
+                    .padding(.bottom, 10 * scale)
+            }
+            button(guide.isDone(step) && page.isOptional ? "Dalej" : page.next, isMain: !page.isOptional || guide.isDone(step), scale: scale, action: guide.next)
             Button(step == .welcome ? "Pomiń przewodnik" : "Wstecz", action: step == .welcome ? guide.end : guide.back)
                 .buttonStyle(.press)
                 .font(.system(size: 13.5 * scale, weight: .medium))
@@ -80,6 +86,17 @@ struct GuideView: View {
         .multilineTextAlignment(.center)
         .foregroundStyle(.white)
         .padding(.horizontal, 28 * scale)
+    }
+
+    private func detail(of page: GuidePage, step: PhoneGuide.Step) -> String {
+        guard step == .starting else { return page.detail }
+        if guide.isDone(step) { return "Od teraz wystarczy odblokować iPhone'a i\u{00A0}otworzyć iMirror, a\u{00A0}obraz włączy się sam." }
+        if screen.state != .live || remote.state != .ready { return "Najpierw włącz obraz z\u{00A0}iPhone'a, a\u{00A0}potem wróć do tego kroku." }
+        return switch starter.state {
+        case .ignored: "iPhone nie reaguje na mysz. Włącz na nim AssistiveTouch: Settings, Accessibility, Touch, a\u{00A0}potem spróbuj\u{00A0}ponownie."
+        case .unseen: "Nie widzę przycisku Screen Mirroring. Dodaj go na pierwszej stronie Control Center i\u{00A0}spróbuj\u{00A0}ponownie."
+        default: page.detail
+        }
     }
 
     private func list(_ steps: [String], scale: CGFloat) -> some View {

@@ -11,6 +11,7 @@ final class PhoneGuide: ObservableObject {
         case pointer
         case recording
         case mirroring
+        case starting
         case ready
     }
 
@@ -18,16 +19,19 @@ final class PhoneGuide: ObservableObject {
 
     private static let memory = "isGuideDone"
     private static let place = "guideStep"
+    private static let offers: [Step: String] = [.starting: "hasOfferedStarting"]
 
     private let screen: PhoneScreen
     private let remote: PhoneRemote
+    private let starter: MirrorStarter
     private var links: Set<AnyCancellable> = []
     private var watch: Timer?
     private var arrived = Date()
 
-    init(screen: PhoneScreen, remote: PhoneRemote) {
+    init(screen: PhoneScreen, remote: PhoneRemote, starter: MirrorStarter) {
         self.screen = screen
         self.remote = remote
+        self.starter = starter
         screen.$state.combineLatest(remote.$state)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] picture, control in self?.follow(isReady: picture == .live && control == .ready) }
@@ -45,9 +49,23 @@ final class PhoneGuide: ObservableObject {
     }
 
     func beginIfNew() {
-        guard step == nil, !UserDefaults.standard.bool(forKey: Self.memory) else { return }
+        guard step == nil else { return }
         let last = (UserDefaults.standard.object(forKey: Self.place) as? Int).flatMap(Step.init)
+        if let last, !isDone(last) { return begin(at: last) }
+        guard !UserDefaults.standard.bool(forKey: Self.memory) else { return }
         if let last { begin(at: last) } else if CBManager.authorization == .notDetermined { begin() }
+    }
+
+    private func offer(_ step: Step) {
+        guard let name = Self.offers[step], !UserDefaults.standard.bool(forKey: name), !isDone(step) else { return }
+        begin(at: step)
+    }
+
+    func learn() { starter.learn() }
+
+    func learnAgain() {
+        starter.forget()
+        begin(at: .starting)
     }
 
     func next() {
@@ -75,6 +93,7 @@ final class PhoneGuide: ObservableObject {
         case .pointer: remote.hasAnswered(since: arrived)
         case .recording: CGPreflightScreenCaptureAccess()
         case .mirroring: screen.state == .live
+        case .starting: starter.isLearned
         case .ready: true
         }
     }
@@ -84,6 +103,8 @@ final class PhoneGuide: ObservableObject {
         arrived = Date()
         UserDefaults.standard.set(step.rawValue, forKey: Self.place)
         if step == .recording, !isDone(step) { CGRequestScreenCaptureAccess() }
+        if let name = Self.offers[step] { UserDefaults.standard.set(true, forKey: name) }
+        if step == .starting, !isDone(step) { PhoneReader.prepare() }
     }
 
     private func advance() {
@@ -93,6 +114,8 @@ final class PhoneGuide: ObservableObject {
     }
 
     private func follow(isReady: Bool) {
-        if isReady, step == nil { UserDefaults.standard.set(true, forKey: Self.memory) }
+        guard isReady, step == nil else { return }
+        UserDefaults.standard.set(true, forKey: Self.memory)
+        offer(.starting)
     }
 }

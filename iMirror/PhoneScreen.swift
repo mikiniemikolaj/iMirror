@@ -38,10 +38,10 @@ final class PhoneScreen: ObservableObject {
         search = .scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.look() }
     }
 
-    func stop() {
+    func stop(endsMirroring: Bool = false) {
         isOn = false
         search?.invalidate()
-        sources.forEach { $0.leave() }
+        sources.forEach { endsMirroring ? $0.dismiss() : $0.leave() }
     }
 
     func look() {

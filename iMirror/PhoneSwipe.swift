@@ -10,6 +10,10 @@ final class PhoneSwipe {
     private static let smallest = 6.0
     private static let rim = 31.0
     private static let brink = 1.5
+    private static let bottom = CGPoint(x: 0.5, y: 1 - brink / PhoneShape.screen.height)
+    private static let corner = CGPoint(x: 0.92, y: brink / PhoneShape.screen.height)
+    private static let side = 0.04
+    private static let turn = (0.38, 0.68)
     private static let share = 0.42
     private static let margin = 30.0
     private static let recent = 0.06
@@ -63,22 +67,31 @@ final class PhoneSwipe {
     }
 
     func goHome() {
-        pull(to: 0.45, over: 0.18, resting: 0)
+        pull(from: Self.bottom, to: 0.45, over: 0.18)
     }
 
     func showApps() {
-        pull(to: 0.56, over: 0.28, resting: 0.55)
+        pull(from: Self.bottom, to: 0.56, over: 0.28, resting: 0.55)
     }
 
-    private func pull(to end: Double, over time: Double, resting: Double) {
+    func openControls(at pace: Double) {
+        pull(from: Self.corner, to: 0.2, over: 0.22 * pace)
+    }
+
+    func turnControls(isForward: Bool) {
+        let (top, bottom) = Self.turn
+        pull(from: CGPoint(x: Self.side, y: isForward ? bottom : top), to: isForward ? top : bottom, over: 0.12)
+    }
+
+    private func pull(from start: CGPoint, to end: Double, over time: Double, resting: Double = 0) {
         stopWheel()
         self.end()
-        let from = 1 - Self.brink / size.height, steps = Int(time * 60)
-        touch.press(at: CGPoint(x: 0.5, y: from))
+        let steps = Int(time * 60)
+        touch.press(at: start)
         for step in 1...steps {
             let part = Double(step) / Double(steps)
             DispatchQueue.main.asyncAfter(deadline: .now() + time * part) { [touch] in
-                touch.drag(to: CGPoint(x: 0.5, y: from + (end - from) * part))
+                touch.drag(to: CGPoint(x: start.x, y: start.y + (end - start.y) * part))
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + time + resting + 0.002) { [touch] in touch.release() }

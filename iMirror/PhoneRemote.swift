@@ -18,7 +18,9 @@ final class PhoneRemote: NSObject, ObservableObject {
     private static let rest = 0.05
     private static let beat = 0.04
     private static let press = 0.25
+    private static let tapping = 0.08
     private static let power: UInt16 = 0x30
+    private static let shift: UInt8 = 0x02
 
     private let link = PhoneLink()
     private lazy var touch = PhoneTouch(link: link)
@@ -131,6 +133,30 @@ final class PhoneRemote: NSObject, ObservableObject {
         case .apps: swipe.showApps()
         case .lock: hold(Self.power)
         }
+    }
+
+    func tap(at point: CGPoint) {
+        guard state == .ready else { return }
+        press(at: point)
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.tapping) { [weak self] in self?.release() }
+    }
+
+    func openControls(at pace: Double) {
+        guard state == .ready else { return }
+        hovering?.cancel()
+        echo?.follow(nil)
+        swipe.openControls(at: pace)
+    }
+
+    func turnControls(isForward: Bool) {
+        guard state == .ready else { return }
+        swipe.turnControls(isForward: isForward)
+    }
+
+    func wakePhone() {
+        guard state == .ready else { return }
+        link.send(.keyboard, HIDPayload.keyboard(modifiers: Self.shift))
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.tapping) { [link] in link.send(.keyboard, HIDPayload.keyboard()) }
     }
 
     private func hold(_ usage: UInt16) {

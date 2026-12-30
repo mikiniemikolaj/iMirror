@@ -16,6 +16,7 @@ enum MainMenu {
             submenu("iMirror", [
                 item("iMirror…", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
                 item("Przewodnik", #selector(PhoneStage.showGuide), for: stage),
+                item("Znajdź przycisk Screen Mirroring", #selector(PhoneStage.findMirroring), for: stage),
                 .separator(),
                 item("Ukryj iMirror", #selector(NSApplication.hide), "h"),
                 item("Ukryj inne", #selector(NSApplication.hideOtherApplications), "h", [.command, .option]),

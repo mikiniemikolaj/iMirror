@@ -1,10 +1,18 @@
 import AVFoundation
 import CoreMediaIO
+import IOKit
 
 enum ScreenDevices {
     static let model = "iOS Device"
 
     private static let search = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .muxed, position: .unspecified)
+
+    static var hasCable: Bool {
+        let wanted: [String: Any] = [kIOProviderClassKey: "IOUSBHostDevice", kIOPropertyMatchKey: ["USB Product Name": "iPhone"]]
+        let phone = IOServiceGetMatchingService(kIOMainPortDefault, wanted as CFDictionary)
+        IOObjectRelease(phone)
+        return phone != IO_OBJECT_NULL
+    }
 
     static func allow() {
         var address = CMIOObjectPropertyAddress(

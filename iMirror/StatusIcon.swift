@@ -8,9 +8,9 @@ final class StatusIcon: NSObject {
     private let popover = NSPopover()
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote, stage: PhoneStage, sound: PhoneSound, shots: PhoneShots, open: @escaping () -> Void) {
+    init(screen: PhoneScreen, remote: PhoneRemote, stage: PhoneStage, sound: PhoneSound, shots: PhoneShots, starter: MirrorStarter, open: @escaping () -> Void) {
         super.init()
-        let panel = StatusPanel(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots) { [weak popover] in
+        let panel = StatusPanel(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots, starter: starter) { [weak popover] in
             popover?.performClose(nil)
             open()
         }

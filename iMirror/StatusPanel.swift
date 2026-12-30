@@ -6,6 +6,7 @@ struct StatusPanel: View {
     @ObservedObject var stage: PhoneStage
     @ObservedObject var sound: PhoneSound
     @ObservedObject var shots: PhoneShots
+    @ObservedObject var starter: MirrorStarter
     let open: () -> Void
     @State private var startsAtLogin = LoginItem.isOn
 
@@ -45,11 +46,9 @@ struct StatusPanel: View {
             .buttonStyle(.press)
             if screen.state == .live { tools }
             Divider()
+            if starter.isLearned { choice("Łącz z iPhone'em po otwarciu", isOn: $starter.isOn) }
             HStack {
-                Toggle("Uruchamiaj przy logowaniu", isOn: $startsAtLogin)
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .font(.system(size: 11.5))
+                choice("Uruchamiaj przy logowaniu", isOn: $startsAtLogin)
                 Spacer()
                 Button("Zakończ") { NSApp.terminate(nil) }
                     .buttonStyle(.press)
@@ -89,6 +88,13 @@ struct StatusPanel: View {
                 action: sound.toggle
             )
         }
+    }
+
+    private func choice(_ name: String, isOn: Binding<Bool>) -> some View {
+        Toggle(name, isOn: isOn)
+            .toggleStyle(.switch)
+            .controlSize(.mini)
+            .font(.system(size: 11.5))
     }
 
     private func row(_ name: String, _ part: StatusSummary.Part) -> some View {

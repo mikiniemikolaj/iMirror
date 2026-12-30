@@ -24,14 +24,15 @@ final class PhoneStage: NSObject, ObservableObject {
     private let sound: PhoneSound
     private let shots: PhoneShots
     private let guide: PhoneGuide
+    private let starter: MirrorStarter
     private let phone: PhoneView
     private let window: PhoneWindow
-    private lazy var message = host(PhoneMessage(screen: screen))
+    private lazy var message = host(PhoneMessage(screen: screen, remote: remote, starter: starter))
     private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide))
     private lazy var bar = host(HoverBar(stage: self, sound: sound, shots: shots))
     private lazy var badge = host(MovieBadge(stage: self, shots: shots))
     private lazy var preview = host(ShotPreview(shots: shots))
-    private lazy var lesson = host(GuideView(guide: guide, remote: remote, screen: screen))
+    private lazy var lesson = host(GuideView(guide: guide, remote: remote, screen: screen, starter: starter))
 
     private var pose = PhonePose.zero
     private var target = PhonePose.zero
@@ -46,20 +47,21 @@ final class PhoneStage: NSObject, ObservableObject {
     private var barHiding: Task<Void, Never>?
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide) {
+    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide, starter: MirrorStarter) {
         self.screen = screen
         self.remote = remote
         self.sound = sound
         self.shots = shots
         self.guide = guide
+        self.starter = starter
         phone = PhoneView(feed: screen.feed)
         window = PhoneWindow(content: phone)
         super.init()
         [message, preview, lesson, notice, badge, bar].forEach(phone.addSubview)
         lesson.isHidden = true
         shots.onPicture = { [weak phone] in phone?.flash() }
-        phone.onTouch = { [weak remote] touch, point in
-            guard let remote, remote.state == .ready else { return false }
+        phone.onTouch = { [weak remote, weak starter] touch, point in
+            guard let remote, remote.state == .ready, starter?.isBusy == false else { return false }
             switch touch {
             case .began: remote.press(at: point)
             case .moved: remote.drag(to: point)
@@ -67,8 +69,8 @@ final class PhoneStage: NSObject, ObservableObject {
             }
             return true
         }
-        phone.onHover = { [weak remote] in remote?.hover(at: $0) }
-        phone.onScroll = { [weak remote] in remote?.scroll($0, from: $1, by: $2) }
+        phone.onHover = { [weak remote, weak starter] in if starter?.isBusy == false { remote?.hover(at: $0) } }
+        phone.onScroll = { [weak remote, weak starter] in if starter?.isBusy == false { remote?.scroll($0, from: $1, by: $2) } }
         phone.onMove = { [weak self] in self?.move(with: $0) }
         phone.onResize = { [weak self] in self?.resize(from: $0, with: $1) }
         phone.onPinch = { [weak self] in self?.pinch(with: $0) }
@@ -119,6 +121,7 @@ final class PhoneStage: NSObject, ObservableObject {
     @objc func toggleSound(_ sender: Any?) { sound.toggle() }
 
     @objc func showGuide(_ sender: Any?) { guide.begin() }
+    @objc func findMirroring(_ sender: Any?) { guide.learnAgain() }
 
     @objc func takePicture(_ sender: Any?) { shots.takePicture() }
 

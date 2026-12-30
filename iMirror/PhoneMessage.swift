@@ -2,6 +2,8 @@ import SwiftUI
 
 struct PhoneMessage: View {
     @ObservedObject var screen: PhoneScreen
+    @ObservedObject var remote: PhoneRemote
+    @ObservedObject var starter: MirrorStarter
     @State private var content = Content(.none)
 
     var body: some View {
@@ -30,9 +32,10 @@ struct PhoneMessage: View {
             .frame(width: place.size.width, height: place.size.height)
         }
         .environment(\.colorScheme, .dark)
-        .onReceive(screen.$state) { state in
-            guard state != .live else { return }
-            withAnimation(.easeInOut(duration: 0.3)) { content = Content(state) }
+        .onReceive(screen.$state.combineLatest(remote.$state, starter.$state, starter.$isLearned)) { picture, control, start, isLearned in
+            guard picture != .live else { return }
+            let next = Content(picture, start: start, canStart: isLearned && control == .ready)
+            if next != content { withAnimation(.easeInOut(duration: 0.3)) { content = next } }
         }
     }
 
@@ -47,7 +50,7 @@ struct PhoneMessage: View {
     }
 
     private func button(_ action: Action, size: CGFloat) -> some View {
-        Button(action: action.run) {
+        Button { action == .start ? starter.start() : action.run() } label: {
             Text(action.title)
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(.black)
@@ -64,11 +67,13 @@ private extension PhoneMessage {
     enum Action: Hashable {
         case settings(SystemSettings)
         case bringBack
+        case start
 
         var title: String {
             switch self {
             case .settings: "Otwórz ustawienia"
             case .bringBack: "Wróć do iPhone'a"
+            case .start: "Połącz"
             }
         }
 
@@ -76,6 +81,7 @@ private extension PhoneMessage {
             switch self {
             case .settings(let page): page.open()
             case .bringBack: MirrorWindow.bringBack()
+            case .start: break
             }
         }
     }
@@ -89,8 +95,23 @@ private extension PhoneMessage {
 
         private static let macName = Host.current().localizedName.map { "„\($0)”" } ?? "tego Maca"
 
-        init(_ state: PictureStatus) {
+        init(_ state: PictureStatus, start: MirrorStarter.State = .idle, canStart: Bool = false) {
             switch state {
+            case .none where start == .starting:
+                symbol = "iphone.gen3.radiowaves.left.and.right"
+                title = "Łączę się z iPhone'em"
+                detail = "Włączam Screen Mirroring. Przez kilka sekund nie dotykaj iPhone'a."
+                isWaiting = true
+            case .none where start == .failed:
+                symbol = "iphone.gen3.slash"
+                title = "Nie udało się połączyć"
+                detail = "Odblokuj iPhone'a i\u{00A0}sprawdź, czy ma włączony AssistiveTouch. Możesz też włączyć Screen Mirroring w\u{00A0}Control Center albo podłączyć kabel."
+                action = canStart ? .start : nil
+            case .none where canStart:
+                symbol = "iphone.gen3"
+                title = "iPhone jest w\u{00A0}pobliżu"
+                detail = "Odblokuj go i\u{00A0}kliknij Połącz, a\u{00A0}iMirror włączy obraz."
+                action = .start
             case .none:
                 symbol = "rectangle.on.rectangle"
                 title = "Pokaż ekran iPhone'a"

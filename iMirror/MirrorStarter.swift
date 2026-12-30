@@ -1,0 +1,303 @@
+import AppKit
+import Combine
+import CoreMedia
+
+@MainActor
+final class MirrorStarter: ObservableObject {
+    enum State {
+        case idle
+        case learning
+        case ignored
+        case unseen
+        case starting
+        case failed
+    }
+
+    private struct Places {
+        let button: CGPoint
+        let page: Int
+        let opening: Double
+        let listing: Double
+        var rows: [Double]
+    }
+
+    private struct Sighting {
+        let place: CGPoint
+        let time: Double
+    }
+
+    @Published private(set) var state = State.idle
+    @Published private(set) var isLearned = MirrorStarter.places != nil
+    @Published var isOn = UserDefaults.standard.object(forKey: MirrorStarter.choice) as? Bool ?? true {
+        didSet { UserDefaults.standard.set(isOn, forKey: Self.choice) }
+    }
+
+    private static let choice = "startsMirroring"
+    private static let memory = "mirroringPlaces"
+    private static let middle = 0.5
+    private static let paces = [1, 1.6]
+    private static let pages = 4
+    private static let opened: Float = 12
+    private static let turned: Float = 11
+    private static let still: Float = 0.7
+    private static let calm = 0.3
+    private static let chance = 30.0
+    private static let waking = 0.6
+    private static let leaving = 1.0
+    private static let opening = 1.0
+    private static let turning = 0.45
+    private static let settling = 0.4
+    private static let looking = 0.7
+    private static let enough = 0.8
+    private static let listing = 1.8
+    private static let spare = 0.5
+    private static let answer = 6.0
+    private static let drops = [0.075, 0.01]
+    private static let above = 0.05
+    private static let farewells = 4
+    private static let knocks = 3
+    private static let patience = 4.0
+
+    private let screen: PhoneScreen
+    private let remote: PhoneRemote
+    private var work: Task<Void, Never>?
+    private var deadline = Date.distantPast
+    private var house: [Float] = []
+    private var links: Set<AnyCancellable> = []
+
+    init(screen: PhoneScreen, remote: PhoneRemote) {
+        self.screen = screen
+        self.remote = remote
+        screen.$state.combineLatest(remote.$state)
+            .debounce(for: .seconds(Self.calm), scheduler: DispatchQueue.main)
+            .sink { [weak self] picture, control in self?.follow(picture, control) }
+            .store(in: &links)
+    }
+
+    var isBusy: Bool { work != nil }
+    var isReady: Bool { isOn && isLearned }
+
+    func arm() {
+        deadline = Date() + Self.chance
+    }
+
+    func stop() {
+        work?.cancel()
+        work = nil
+        deadline = .distantPast
+        state = .idle
+    }
+
+    func forget() {
+        stop()
+        Self.places = nil
+        isLearned = false
+    }
+
+    func start() {
+        guard var places = Self.places, remote.state == .ready, screen.state == .none else { return }
+        house = []
+        run(.starting) { [self] in
+            remote.wakePhone()
+            try await pause(Self.waking)
+            var isFound = false
+            for pace in Self.paces where !isFound {
+                try await goHome(at: pace)
+                remote.openControls(at: pace)
+                try await pause(max(Self.opening, places.opening + Self.spare) * pace)
+                for turn in 1..<Self.pages + places.page {
+                    remote.turnControls(isForward: turn >= Self.pages)
+                    try await pause(Self.turning * pace)
+                }
+                try await pause(Self.settling * pace)
+                remote.tap(at: places.button)
+                try await pause(max(Self.listing, places.listing + Self.spare) * pace)
+                for row in places.rows where !isFound {
+                    if !hasPicture { remote.tap(at: CGPoint(x: Self.middle, y: row)) }
+                    isFound = try await wait(Self.answer) { self.hasPicture }
+                    if isFound { places.rows = [row] }
+                }
+            }
+            let isLive = isFound ? try await wait(6) { self.screen.state == .live } : false
+            if isLive { Self.places = places }
+            if isFound { try await pause(Self.waking) }
+            try await closeControls()
+            return isLive ? .idle : .failed
+        }
+    }
+
+    func learn() {
+        guard remote.state == .ready, screen.state == .live else { return }
+        run(.learning) { [self] in
+            guard try await hasPointer() else { return .ignored }
+            var page = 0, button: Sighting?
+            for pace in Self.paces + Self.paces.suffix(1) where button == nil {
+                try await goHome(at: pace)
+                house = glance
+                guard let opening = try await change(by: Self.opened, { self.remote.openControls(at: pace) }) else { continue }
+                page = 0
+                for _ in 1..<Self.pages {
+                    guard try await turn(isForward: false) else { break }
+                }
+                while page < Self.pages {
+                    button = try await find(Self.looking) { PhoneReader.mirroringButton(in: $0) }.map { Sighting(place: $0.place, time: opening) }
+                    guard button == nil, try await turn(isForward: true) else { break }
+                    page += 1
+                }
+            }
+            guard let button else {
+                try await closeControls()
+                return .unseen
+            }
+            let known = await names()
+            let first = try await list(under: button.place, besides: known)
+            if first != nil { try await pause(Self.opening) }
+            let last = first == nil ? nil : try await find(2) { Self.row(in: $0, besides: known) }
+            try await closeControls()
+            guard let first, let last else { return .unseen }
+            let rows = Self.drops.map { last.place.y + $0 }, isAbove = last.place.y < button.place.y - Self.above
+            Self.places = Places(button: button.place, page: page, opening: button.time, listing: first.time, rows: isAbove ? rows : rows.reversed())
+            isLearned = true
+            return .idle
+        }
+    }
+
+    private func follow(_ picture: PictureStatus, _ control: PhoneRemote.State) {
+        if picture == .live {
+            deadline = .distantPast
+            if state == .failed { state = .idle }
+        }
+        guard isOn, Date() < deadline, picture == .none, control == .ready, !ScreenDevices.hasCable, !hasPicture else { return }
+        deadline = .distantPast
+        start()
+    }
+
+    private func run(_ state: State, _ act: @escaping () async throws -> State) {
+        guard work == nil else { return }
+        self.state = state
+        work = Task { [weak self] in
+            guard let end = try? await act(), let self, !Task.isCancelled else { return }
+            work = nil
+            self.state = end
+        }
+    }
+
+    private func hasPointer() async throws -> Bool {
+        let begun = Date()
+        remote.wave()
+        try await pause(Self.calm)
+        for _ in 1...3 {
+            remote.wave()
+            if try await wait(Self.leaving, until: { self.remote.hasAnswered(since: begun) }) { return true }
+        }
+        return false
+    }
+
+    private func goHome(at pace: Double) async throws {
+        remote.push(.home)
+        try await pause(Self.leaving * pace)
+    }
+
+    private func turn(isForward: Bool) async throws -> Bool {
+        try await change(by: Self.turned) { self.remote.turnControls(isForward: isForward) } != nil
+    }
+
+    private func change(by amount: Float, _ act: () -> Void) async throws -> Double? {
+        let begun = Date(), before = glance
+        act()
+        try await pause(Self.settling)
+        var last = glance
+        while -begun.timeIntervalSinceNow < Self.listing {
+            try await pause(0.1)
+            let now = glance
+            if PhoneReader.difference(last, now) < Self.still, PhoneReader.difference(before, now) > amount { return -begun.timeIntervalSinceNow }
+            last = now
+            if amount < Self.opened, -begun.timeIntervalSinceNow > Self.enough { return nil }
+        }
+        return nil
+    }
+
+    private var glance: [Float] { screen.frame.map(PhoneReader.glance) ?? [] }
+
+    private func closeControls() async throws {
+        for count in 1...Self.farewells {
+            let before = glance
+            remote.push(.home)
+            try await pause(Self.leaving)
+            guard screen.state == .live else {
+                if count > 1 { return }
+                continue
+            }
+            let isDone = house.isEmpty ? PhoneReader.difference(before, glance) > Self.opened : PhoneReader.difference(house, glance) < Self.opened
+            if isDone, await !seesControls() { return }
+        }
+    }
+
+    private func list(under button: CGPoint, besides known: [CGPoint]) async throws -> Sighting? {
+        for _ in 1...Self.knocks {
+            let before = glance
+            remote.tap(at: button)
+            if let row = try await find(Self.patience, { Self.row(in: $0, besides: known) }) { return row }
+            guard PhoneReader.difference(before, glance) > Self.still else { continue }
+            return try await find(Self.patience) { Self.row(in: $0, besides: known) }.map { Sighting(place: $0.place, time: $0.time + Self.patience) }
+        }
+        return nil
+    }
+
+    private func names() async -> [CGPoint] {
+        guard let frame = screen.frame, let name = Host.current().localizedName else { return [] }
+        return await Task.detached { PhoneReader.places(of: name, in: frame) }.value
+    }
+
+    private func seesControls() async -> Bool {
+        guard let frame = screen.frame else { return false }
+        return await Task.detached { PhoneReader.mirroringButton(in: frame) != nil || Self.row(in: frame) != nil }.value
+    }
+
+    private var hasPicture: Bool {
+        if screen.state == .none { screen.look() }
+        return screen.state != .none
+    }
+
+    private func pause(_ time: Double) async throws {
+        try await Task.sleep(for: .seconds(time))
+    }
+
+    private func wait(_ time: Double, until isDone: () -> Bool) async throws -> Bool {
+        let end = Date() + time
+        while !isDone() {
+            guard Date() < end else { return false }
+            try await pause(0.1)
+        }
+        return true
+    }
+
+    private func find(_ limit: Double, _ look: @escaping @Sendable (CMSampleBuffer) -> CGPoint?) async throws -> Sighting? {
+        let begun = Date()
+        var last: Sighting?
+        while -begun.timeIntervalSinceNow < limit {
+            let time = -begun.timeIntervalSinceNow
+            guard let frame = screen.frame, let place = await Task.detached(operation: { look(frame) }).value else {
+                last = nil
+                try await pause(0.1)
+                continue
+            }
+            if let last, hypot(place.x - last.place.x, place.y - last.place.y) < 0.01 { return last }
+            last = Sighting(place: place, time: time)
+            try await pause(0.1)
+        }
+        return nil
+    }
+
+    nonisolated private static func row(in frame: CMSampleBuffer, besides known: [CGPoint] = []) -> CGPoint? {
+        Host.current().localizedName.flatMap { PhoneReader.place(of: $0, besides: known, in: frame) }
+    }
+
+    private static var places: Places? {
+        get {
+            guard let saved = UserDefaults.standard.array(forKey: memory) as? [Double], saved.count > 5 else { return nil }
+            return Places(button: CGPoint(x: saved[0], y: saved[1]), page: Int(saved[2]), opening: saved[3], listing: saved[4], rows: Array(saved[5...]))
+        }
+        set { UserDefaults.standard.set(newValue.map { [$0.button.x, $0.button.y, Double($0.page), $0.opening, $0.listing] + $0.rows }, forKey: memory) }
+    }
+}

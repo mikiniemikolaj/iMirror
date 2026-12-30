@@ -7,8 +7,11 @@ struct GuidePage {
     var steps: [String] = []
     var settings: SystemSettings?
     var next = "Dalej"
+    var action: String?
 
     private static let macName = Host.current().localizedName ?? "nazwę Maca"
+
+    var isOptional: Bool { next == "Pomiń" }
 
     init(_ step: PhoneGuide.Step) {
         switch step {
@@ -44,6 +47,12 @@ struct GuidePage {
             title = "Pokaż ekran"
             detail = "To robisz za każdym razem, gdy chcesz zobaczyć iPhone'a. Możesz też podłączyć go kablem."
             steps = ["Otwórz **Control Center**", "Stuknij **Screen Mirroring**", "Wybierz **\(Self.macName)**"]
+        case .starting:
+            symbol = "bolt.horizontal.fill"
+            title = "Samodzielne łączenie"
+            detail = "iMirror może sam włączać obraz po otwarciu. Musi tylko raz znaleźć przycisk Screen Mirroring: na\u{00A0}chwilę otworzy na iPhonie Control\u{00A0}Center."
+            action = "Znajdź przycisk"
+            next = "Pomiń"
         case .ready:
             symbol = "checkmark"
             title = "Gotowe"
