@@ -21,7 +21,7 @@ struct AppInstaller {
 
     func install(_ data: Data, of release: AppRelease) async throws {
         let sum = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        guard sum == release.checksum else { throw AppUpdate.Problem.damaged }
+        guard sum == release.checksum ?? sum else { throw AppUpdate.Problem.damaged }
         let files = FileManager.default
         let folder = try files.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
         defer { try? files.removeItem(at: folder) }

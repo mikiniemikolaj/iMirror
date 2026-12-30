@@ -127,7 +127,7 @@ Z internetem łączy się wyłącznie po to, żeby sprawdzić na GitHubie, czy j
 - **Samodzielne łączenie** działa tak, jak zrobiłby to człowiek: iMirror otwiera na iPhonie Control Center i stuka Screen Mirroring. iOS nie daje aplikacjom innego sposobu.
 - **Sieć lokalna** jest potrzebna tylko do sprawdzenia, jakie odbiorniki AirPlay są w pobliżu. iMirror niczego do nich nie wysyła. Bez tej zgody Maca na liście wybierasz sam.
 - **Sterowanie** działa przez Bluetooth. Mac przedstawia się iPhone'owi jako mysz i klawiatura, a dotknięcia wykonuje AssistiveTouch.
-- **Aktualizacja** pobiera plik DMG z najnowszego wydania na GitHubie. iMirror instaluje go tylko wtedy, gdy zgadza się suma kontrolna i gdy podpisał go ten sam autor. iMirror uruchomiony prosto z pliku DMG otwiera zamiast tego stronę wydania, dlatego najpierw przenieś go do folderu Aplikacje.
+- **Aktualizacja** pobiera plik DMG z najnowszego wydania na GitHubie. iMirror instaluje go tylko wtedy, gdy plik jest cały i podpisał go ten sam autor. iMirror uruchomiony prosto z pliku DMG otwiera zamiast tego stronę wydania, dlatego najpierw przenieś go do folderu Aplikacje.
 - **Wyciszanie** korzysta z Core Audio process taps, czyli wbudowanej w macOS funkcji przechwytywania dźwięku wybranej aplikacji.
 
 iMirror nie korzysta z iPhone Mirroring od Apple i nie zmienia żadnych zabezpieczeń systemu.

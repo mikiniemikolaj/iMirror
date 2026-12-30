@@ -30,9 +30,11 @@ struct AppRelease {
     let version: AppVersion
     let page: URL
     let image: URL
-    let checksum: String
+    let checksum: String?
 
     private static let address = URL(string: "https://api.github.com/repos/mikiniemikolaj/iMirror/releases/latest")!
+    private static let site = URL(string: "https://github.com/mikiniemikolaj/iMirror/releases/latest")!
+    private static let file = "iMirror.dmg"
     private static let session = URLSession(configuration: .ephemeral)
     private static let patience = 20.0
     private static let mark = "sha256:"
@@ -54,12 +56,29 @@ struct AppRelease {
     static func latest() async throws -> AppRelease? {
         var request = URLRequest(url: address, timeoutInterval: patience)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        let (data, answer) = try await session.data(for: request)
-        switch (answer as? HTTPURLResponse)?.statusCode {
+        let found = try? await session.data(for: request)
+        switch (found?.1 as? HTTPURLResponse)?.statusCode {
         case 404: return nil
-        case 200: return try AppRelease(data)
-        default: throw URLError(.badServerResponse)
+        case 200: return try found.map { try AppRelease($0.0) }
+        default: return try await AppRelease(page: posted())
         }
+    }
+
+    private static func posted() async throws -> URL {
+        var request = URLRequest(url: site, timeoutInterval: patience)
+        request.httpMethod = "HEAD"
+        let (_, answer) = try await session.data(for: request)
+        guard (answer as? HTTPURLResponse)?.statusCode == 200, let page = answer.url else { throw URLError(.badServerResponse) }
+        return page
+    }
+
+    private init(page: URL) throws {
+        let tag = page.lastPathComponent
+        guard page.scheme == Self.site.scheme, let version = AppVersion(tag) else { throw URLError(.cannotParseResponse) }
+        self.version = version
+        self.page = page
+        image = page.deletingLastPathComponent().deletingLastPathComponent().appending(path: "download/\(tag)/\(Self.file)")
+        checksum = nil
     }
 
     init(_ data: Data) throws {
