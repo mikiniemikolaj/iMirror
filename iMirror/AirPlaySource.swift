@@ -5,6 +5,8 @@ final class AirPlaySource: NSObject, PictureSource {
     var onStatus: ((PictureStatus) -> Void)?
     var onFrame: ((CMSampleBuffer) -> Void)?
     var onSound: ((CMSampleBuffer) -> Void)?
+    var onFound: (() -> Void)?
+    var isMuted = false
     var isRecorded = false { didSet { if window != nil { look() } } }
 
     private struct Need: Equatable {
@@ -44,7 +46,15 @@ final class AirPlaySource: NSObject, PictureSource {
         }
     }
 
+    func dismiss() {
+        drop()
+    }
+
     func leave() {
+        drop()
+    }
+
+    private func drop() {
         window = nil
         need = nil
         attempt += 1

@@ -4,6 +4,7 @@ import CoreAudio
 final class PhoneSound: ObservableObject {
     @Published private(set) var isMuted = UserDefaults.standard.bool(forKey: PhoneSound.memory)
     @Published private(set) var isDenied = false
+    var isWired = false { didSet { if isWired != oldValue { look() } } }
 
     private static let memory = "isMuted"
     private static let system = AudioObjectID(kAudioObjectSystemObject)
@@ -18,15 +19,15 @@ final class PhoneSound: ObservableObject {
     }
 
     func toggle() {
-        guard !isMuted else { return mute(false) }
+        guard !isMuted, !isWired else { return mute(!isMuted) }
         SoundAccess.ask { [weak self] isAllowed in
             isAllowed ? self?.mute(true) : self?.refuse()
         }
     }
 
     func look() {
-        if isMuted, !SoundAccess.isAllowed { isMuted = false }
-        let process = isMuted ? Self.player() : nil
+        if isMuted, !isWired, !SoundAccess.isAllowed { isMuted = false }
+        let process = isMuted && !isWired ? Self.player() : nil
         guard process != silenced else { return }
         play()
         guard let process else { return }

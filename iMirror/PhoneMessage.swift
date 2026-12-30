@@ -93,8 +93,8 @@ private extension PhoneMessage {
             switch state {
             case .none:
                 symbol = "rectangle.on.rectangle"
-                title = "Włącz klonowanie"
-                detail = "Na iPhonie otwórz Control Center, stuknij Screen Mirroring i\u{00A0}wybierz \(Self.macName)."
+                title = "Pokaż ekran iPhone'a"
+                detail = "Na iPhonie otwórz Control Center, stuknij Screen Mirroring i\u{00A0}wybierz \(Self.macName). Możesz też podłączyć go kablem."
                 isWaiting = true
             case .asking(.recording), .blocked(.recording):
                 symbol = "rectangle.dashed.badge.record"

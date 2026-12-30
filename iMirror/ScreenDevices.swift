@@ -2,6 +2,8 @@ import AVFoundation
 import CoreMediaIO
 
 enum ScreenDevices {
+    static let model = "iOS Device"
+
     private static let search = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .muxed, position: .unspecified)
 
     static func allow() {
@@ -15,6 +17,6 @@ enum ScreenDevices {
     }
 
     static func phone() -> AVCaptureDevice? {
-        search.devices.first { $0.modelID == "iOS Device" }
+        search.devices.first { $0.modelID == model }
     }
 }

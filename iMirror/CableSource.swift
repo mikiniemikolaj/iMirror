@@ -4,24 +4,35 @@ final class CableSource: NSObject, PictureSource {
     var onStatus: ((PictureStatus) -> Void)?
     var onFrame: ((CMSampleBuffer) -> Void)?
     var onSound: ((CMSampleBuffer) -> Void)?
+    var onFound: (() -> Void)?
     var isRecorded = false
+    var isMuted = false { didSet { sessionQueue.async { [speaker, isMuted] in speaker.volume = isMuted ? 0 : 1 } } }
+
+    private static let patience = 8.0
 
     private let session = AVCaptureSession()
-    private let output = AVCaptureVideoDataOutput()
-    private let sessionQueue = DispatchQueue(label: "pl.michal.iMirror.session")
+    private let pictures = AVCaptureVideoDataOutput()
+    private let sounds = AVCaptureAudioDataOutput()
+    private let speaker = AVCaptureAudioPreviewOutput()
+    private let sessionQueue = DispatchQueue(label: "pl.michal.iMirror.session", qos: .userInteractive)
     private let frameQueue = DispatchQueue(label: "pl.michal.iMirror.cable", qos: .userInteractive)
+    private let soundQueue = DispatchQueue(label: "pl.michal.iMirror.cableSound", qos: .userInteractive)
     private var device: AVCaptureDevice?
-    private var hasAsked = false
+    private var asked: Set<AVMediaType> = []
     private var hasFrame = false
+    private var attempt = 0
     private var status = PictureStatus.none
 
     override init() {
         super.init()
-        output.alwaysDiscardsLateVideoFrames = true
-        output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
-        output.setSampleBufferDelegate(self, queue: frameQueue)
-        NotificationCenter.default.addObserver(self, selector: #selector(deviceLeft), name: AVCaptureDevice.wasDisconnectedNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(sessionFailed), name: AVCaptureSession.runtimeErrorNotification, object: session)
+        pictures.alwaysDiscardsLateVideoFrames = true
+        pictures.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
+        pictures.setSampleBufferDelegate(self, queue: frameQueue)
+        sounds.setSampleBufferDelegate(self, queue: soundQueue)
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(deviceCame), name: AVCaptureDevice.wasConnectedNotification, object: nil)
+        center.addObserver(self, selector: #selector(deviceLeft), name: AVCaptureDevice.wasDisconnectedNotification, object: nil)
+        center.addObserver(self, selector: #selector(sessionFailed), name: AVCaptureSession.runtimeErrorNotification, object: session)
     }
 
     func look() {
@@ -29,13 +40,14 @@ final class CableSource: NSObject, PictureSource {
         guard let found = ScreenDevices.phone() else { return change(to: .none) }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: open(found)
-        case .notDetermined: ask()
+        case .notDetermined: ask(for: .video) { [weak self] in self?.look() }
         default: change(to: .blocked(.camera))
         }
     }
 
     func leave() {
         device = nil
+        attempt += 1
         change(to: .none)
         sessionQueue.async { [session] in
             session.stopRunning()
@@ -43,26 +55,29 @@ final class CableSource: NSObject, PictureSource {
         }
     }
 
-    private func ask() {
-        guard !hasAsked else { return }
-        hasAsked = true
-        change(to: .asking(.camera))
-        AVCaptureDevice.requestAccess(for: .video) { [weak self] _ in
-            DispatchQueue.main.async { self?.look() }
-        }
+    private func ask(for media: AVMediaType, then act: @escaping () -> Void) {
+        guard asked.insert(media).inserted else { return }
+        if media == .video { change(to: .asking(.camera)) }
+        AVCaptureDevice.requestAccess(for: media) { _ in DispatchQueue.main.async(execute: act) }
     }
 
     private func open(_ found: AVCaptureDevice) {
         device = found
         frameQueue.async { [self] in hasFrame = false }
         if case .failed = status {} else { change(to: .starting) }
+        attempt += 1
+        let current = attempt
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.patience) { [weak self] in
+            if let self, current == attempt, status == .starting { leave() }
+        }
         sessionQueue.async { [self] in
             do {
                 let input = try AVCaptureDeviceInput(device: found)
                 session.beginConfiguration()
                 session.inputs.forEach(session.removeInput)
                 if session.canAddInput(input) { session.addInput(input) }
-                if session.outputs.isEmpty, session.canAddOutput(output) { session.addOutput(output) }
+                add(pictures)
+                if Self.canHear { addSound() }
                 session.commitConfiguration()
                 session.startRunning()
             } catch {
@@ -72,6 +87,47 @@ final class CableSource: NSObject, PictureSource {
                 }
             }
         }
+    }
+
+    private func timed(_ buffer: CMSampleBuffer) -> CMSampleBuffer {
+        guard isRecorded, let clock = session.synchronizationClock else { return buffer }
+        var timing = CMSampleTimingInfo(), copy: CMSampleBuffer?
+        guard CMSampleBufferGetSampleTimingInfo(buffer, at: 0, timingInfoOut: &timing) == noErr else { return buffer }
+        timing.presentationTimeStamp = CMSyncConvertTime(timing.presentationTimeStamp, from: clock, to: CMClockGetHostTimeClock())
+        timing.decodeTimeStamp = .invalid
+        CMSampleBufferCreateCopyWithNewTiming(allocator: nil, sampleBuffer: buffer, sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleBufferOut: &copy)
+        return copy ?? buffer
+    }
+
+    private static var canHear: Bool { AVCaptureDevice.authorizationStatus(for: .audio) == .authorized }
+
+    private func add(_ output: AVCaptureOutput) {
+        if !session.outputs.contains(output), session.canAddOutput(output) { session.addOutput(output) }
+    }
+
+    private func addSound() {
+        add(sounds)
+        add(speaker)
+        speaker.volume = isMuted ? 0 : 1
+    }
+
+    private func listen() {
+        guard AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined else { return }
+        ask(for: .audio) { [weak self] in self?.startListening() }
+    }
+
+    private func startListening() {
+        guard Self.canHear, device != nil else { return }
+        sessionQueue.async { [self] in
+            session.beginConfiguration()
+            addSound()
+            session.commitConfiguration()
+        }
+    }
+
+    @objc private func deviceCame(_ notification: Notification) {
+        guard (notification.object as? AVCaptureDevice)?.modelID == ScreenDevices.model else { return }
+        DispatchQueue.main.async { [self] in onFound?() }
     }
 
     @objc private func deviceLeft(_ notification: Notification) {
@@ -90,13 +146,19 @@ final class CableSource: NSObject, PictureSource {
     }
 }
 
-extension CableSource: AVCaptureVideoDataOutputSampleBufferDelegate {
+extension CableSource: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        onFrame?(buffer)
+        guard output === pictures else {
+            onSound?(timed(buffer))
+            return
+        }
+        onFrame?(timed(buffer))
         guard !hasFrame else { return }
         hasFrame = true
         DispatchQueue.main.async { [self] in
-            if device != nil { change(to: .live) }
+            guard device != nil else { return }
+            change(to: .live)
+            listen()
         }
     }
 }

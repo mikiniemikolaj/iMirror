@@ -27,6 +27,8 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
             sound.look()
             if state != .live { shots.endMovie() }
         }.store(in: &links)
+        screen.$isWired.sink { [sound] in sound.isWired = $0 }.store(in: &links)
+        sound.$isMuted.sink { [screen] in screen.isMuted = $0 }.store(in: &links)
         guide.$step.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.startRemote() }.store(in: &links)
         stage.onClose = { [weak self] in self?.rest() }
         icon = StatusIcon(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots) { [weak self] in self?.open() }
@@ -40,6 +42,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        screen.stop()
         remote.stop()
         sound.play()
     }

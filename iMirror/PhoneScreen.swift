@@ -4,20 +4,23 @@ import AVFoundation
 final class PhoneScreen: ObservableObject {
     @Published private(set) var state = PictureStatus.none
     @Published private(set) var size = CGSize(width: 1206, height: 2622)
+    @Published private(set) var isWired = false
 
     let feed = FrameFeed()
     let sound = FrameFeed()
+    var isMuted = false { didSet { sources.forEach { $0.isMuted = isMuted } } }
     var isRecorded = false { didSet { if isRecorded != oldValue { sources.forEach { $0.isRecorded = isRecorded } } } }
     var frame: CMSampleBuffer? { lock.withLock { latest } }
 
-    private let sources: [PictureSource] = [AirPlaySource(), CableSource()]
-    private var statuses = [PictureStatus.none, .none]
+    private let sources: [PictureSource] = [CableSource(), AirPlaySource()]
+    private lazy var statuses = sources.map { _ in PictureStatus.none }
     private var search: Timer?
     private var isReturning = false
     private var isOn = false
     private let lock = NSLock()
     private var frameSize = CGSize.zero
     private var latest: CMSampleBuffer?
+    private var last = Int.max
 
     private var active: Int? { statuses.firstIndex { $0 == .live } ?? statuses.firstIndex { $0 == .starting } }
 
@@ -25,7 +28,8 @@ final class PhoneScreen: ObservableObject {
         isOn = true
         ScreenDevices.allow()
         for (index, source) in sources.enumerated() {
-            source.onFrame = { [weak self] in self?.receive($0) }
+            source.onFrame = { [weak self] in self?.receive($0, from: index) }
+            source.onFound = { [weak self] in self?.look() }
             source.onSound = { [sound] in sound.send($0) }
             source.onStatus = { [weak self] in self?.follow($0, of: index) }
         }
@@ -42,7 +46,10 @@ final class PhoneScreen: ObservableObject {
 
     func look() {
         guard isOn else { return }
-        if let active { sources[active].look() } else { sources.forEach { $0.look() } }
+        for (index, source) in sources.enumerated() {
+            source.look()
+            if statuses[index] == .live { break }
+        }
     }
 
     func wake() {
@@ -54,6 +61,11 @@ final class PhoneScreen: ObservableObject {
 
     private func follow(_ status: PictureStatus, of index: Int) {
         statuses[index] = status
+        let live = statuses.firstIndex { $0 == .live }
+        lock.withLock { last = live ?? .max }
+        if live == index { sources.dropFirst(index + 1).forEach { $0.dismiss() } }
+        let hasCable = live.map { sources[$0] is CableSource } ?? false
+        if hasCable != isWired { isWired = hasCable }
         let shown = active ?? statuses.firstIndex { $0 != .none }
         state = shown.map { statuses[$0] } ?? .none
         if state != .live { lock.withLock { latest = nil } }
@@ -62,7 +74,8 @@ final class PhoneScreen: ObservableObject {
         NSApp.activate()
     }
 
-    private func receive(_ frame: CMSampleBuffer) {
+    private func receive(_ frame: CMSampleBuffer, from index: Int) {
+        guard lock.withLock({ index <= last }) else { return }
         feed.send(frame)
         guard let pixels = CMSampleBufferGetImageBuffer(frame) else { return }
         let newSize = CGSize(width: CVPixelBufferGetWidth(pixels), height: CVPixelBufferGetHeight(pixels))
