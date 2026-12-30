@@ -51,6 +51,22 @@ final class PhoneBook: ObservableObject {
         change(id) { $0.title = title.isEmpty || title == $0.name ? nil : title }
     }
 
+    func choose(_ model: PhoneModel?, for id: Phone.ID) {
+        change(id) { $0.picked = model?.rawValue }
+    }
+
+    func see(_ picture: CGSize, of owner: PictureOwner) {
+        change { phone in
+            if let cable = owner.cable {
+                guard cable == phone.cable, let model = PhoneModel.exact(picture, like: phone.model) else { return }
+                if model != phone.model { phone.picked = nil }
+                (phone.seen, phone.isSeenExactly) = (model.rawValue, true)
+            } else if phone.isSeenExactly != true, let model = PhoneModel.guess(picture, like: phone.seenModel) {
+                phone.seen = model.rawValue
+            }
+        }
+    }
+
     func remove(_ id: Phone.ID) {
         if current == id { current = nil }
         phones.removeAll { $0.id == id }

@@ -51,7 +51,8 @@ final class MirrorStarter: ObservableObject {
     private static let listing = 1.8
     private static let spare = 0.5
     private static let answer = 6.0
-    private static let drops = [0.075, 0.01]
+    private static let around = [13.0, -13]
+    private static let drops = [65.0, 9]
     private static let above = 0.05
     private static let farewells = 4
     private static let knocks = 3
@@ -163,8 +164,10 @@ final class MirrorStarter: ObservableObject {
             let last = first == nil ? nil : try await find(2) { Self.row(in: $0, besides: known) }
             try await closeControls()
             guard let first, let last else { return .unseen }
-            let rows = Self.drops.map { last.place.y + $0 }, isAbove = last.place.y < button.place.y - Self.above
-            places = Places(button: button.place, page: page, opening: button.time, listing: first.time, rows: isAbove ? rows : rows.reversed())
+            let height = screen.shape.screen.height, isAbove = last.place.y < button.place.y - Self.above
+            let shifted = Self.drops.map { last.place.y + $0 / height }
+            let rows = isAbove ? Self.around.map { button.place.y + $0 / height } + shifted : shifted.reversed()
+            places = Places(button: button.place, page: page, opening: button.time, listing: first.time, rows: rows)
             return .idle
         }
     }

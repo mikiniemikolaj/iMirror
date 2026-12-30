@@ -17,6 +17,7 @@ struct PictureOwner: Equatable {
 
 protocol PictureSource: AnyObject {
     var owner: PictureOwner? { get }
+    var form: CGSize? { get }
     var onStatus: ((PictureStatus) -> Void)? { get set }
     var onFrame: ((CMSampleBuffer) -> Void)? { get set }
     var onSound: ((CMSampleBuffer) -> Void)? { get set }
@@ -30,6 +31,7 @@ protocol PictureSource: AnyObject {
 }
 
 extension PictureSource {
+    var form: CGSize? { nil }
     var isLeaving: Bool { false }
 
     func dismiss() { leave() }

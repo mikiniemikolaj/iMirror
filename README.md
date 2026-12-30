@@ -18,6 +18,7 @@
 - **Obraz po kablu:** gdy podłączysz iPhone'a do Maca, iMirror sam przełącza się na kabel, bo wtedy obraz jest najszybszy.
 - **Samodzielne łączenie:** po otwarciu iMirror sam włącza Screen Mirroring na odblokowanym iPhonie. Okno Apple nie pojawia się na ekranie, widać tylko iMirror.
 - **Kilka iPhone'ów:** iMirror zapamiętuje Twoje telefony i pokazuje, które są w pobliżu. Listę otworzysz skrótem <kbd>⌘</kbd> <kbd>3</kbd> albo z paska nad oknem, a kliknięcie łączy z wybranym.
+- **Kształt Twojego modelu:** okno wygląda jak Twój iPhone, z Dynamic Island, notchem albo przyciskiem początkowym. iMirror rozpoznaje model po rozmiarze ekranu, a możesz go też wybrać w menu telefonu na liście.
 - **Sterowanie:** kliknięcie to dotknięcie. Możesz też przytrzymać, przeciągnąć i przewijać gładzikiem albo kółkiem myszy.
 - **Pisanie:** klawiatura Maca pisze na iPhonie, także po polsku.
 - **Szybkie przyciski:** ekran początkowy, przełącznik aplikacji i blokada.

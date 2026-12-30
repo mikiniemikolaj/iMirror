@@ -8,12 +8,14 @@ final class AirPlaySource: NSObject, PictureSource {
     var onFound: (() -> Void)?
     var hasCable: () -> Bool = { false }
     var owner: PictureOwner? { window.map { PictureOwner(name: $0.title) } }
+    var form: CGSize? { window?.picture.size }
     var isMuted = false
+    var shape = PhoneModel.standard.shape
     var isRecorded = false { didSet { if window != nil { look() } } }
 
     private struct Need: Equatable {
         let size: CGSize
-        let isFine: Bool
+        let length: CGFloat
         let hasSound: Bool
     }
 
@@ -41,7 +43,7 @@ final class AirPlaySource: NSObject, PictureSource {
         let found = MirrorWindow.current()
         let old = window, oldNeed = need
         window = found
-        need = found.map { Need(size: $0.frame.size, isFine: isRecorded || Self.isSharp, hasSound: isRecorded) }
+        need = found.map { Need(size: $0.frame.size, length: shape.pixels.height / (isRecorded || Self.isSharp ? 1 : 2), hasSound: isRecorded) }
         guard let found else { return drop() }
         guard !found.isBlank else { return }
         guard CGPreflightScreenCaptureAccess() else { return ask() }
@@ -146,8 +148,7 @@ final class AirPlaySource: NSObject, PictureSource {
 
     private func setup(for window: MirrorWindow) -> SCStreamConfiguration {
         let picture = window.picture
-        let length = PhoneShape.screen.height * PhoneShape.pixels / (need?.isFine == false ? 2 : 1)
-        let scale = length / max(picture.width, picture.height)
+        let scale = (need?.length ?? shape.pixels.height) / max(picture.width, picture.height)
         let setup = SCStreamConfiguration()
         setup.sourceRect = picture
         setup.width = 2 * Int((picture.width * scale / 2).rounded())

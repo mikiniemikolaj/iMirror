@@ -9,7 +9,7 @@ struct PhoneList: View {
     private static let rest = 3.0
 
     var body: some View {
-        GlassPage(isShown: stage.isListShown) { scale in
+        GlassPage(isShown: stage.isListShown, shape: screen.shape) { scale in
             VStack(spacing: 0) {
                 Text("Twoje iPhone'y")
                     .font(.system(size: 27 * scale, weight: .bold, design: .rounded))
@@ -19,7 +19,7 @@ struct PhoneList: View {
                     .foregroundStyle(.white.opacity(0.68))
                     .padding(.top, 7 * scale)
                 if book.phones.isEmpty, book.others.isEmpty {
-                    PhoneGlyph(number: 0, height: 190 * scale)
+                    PhoneGlyph(shape: PhoneModel.standard.shape, number: 0, height: 190 * scale)
                         .shadow(color: .black.opacity(0.4), radius: 24 * scale, y: 12 * scale)
                         .frame(maxHeight: .infinity)
                 } else {
@@ -36,7 +36,6 @@ struct PhoneList: View {
                     .padding(.bottom, 40 * scale)
             }
             .padding(.horizontal, 24 * scale)
-            .frame(maxWidth: PhoneShape.screen.width * scale)
             .task { await look() }
         }
         .animation(.spring(duration: 0.4, bounce: 0.12), value: stage.isListShown)
@@ -50,7 +49,7 @@ struct PhoneList: View {
                 let isCurrent = phone.id == book.current, state = isCurrent ? state : past(of: phone)
                 PhoneCard(
                     phone: phone, number: index, detail: state.detail, light: state.light, isCurrent: isCurrent, scale: scale,
-                    choose: { stage.choose(phone.id) }, rename: { book.rename(phone.id, to: $0) }, remove: { stage.remove(phone.id) }
+                    choose: { stage.choose(phone.id) }, rename: { book.rename(phone.id, to: $0) }, pick: { book.choose($0, for: phone.id) }, remove: { stage.remove(phone.id) }
                 )
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }

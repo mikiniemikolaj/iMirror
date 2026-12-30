@@ -7,12 +7,14 @@ final class PhoneScreen: ObservableObject {
     @Published private(set) var isWired = false
     @Published private(set) var owner: PictureOwner?
     @Published private(set) var guests: [PictureOwner] = []
+    @Published private(set) var shape = PhoneModel.standard.shape { didSet { airPlay.shape = shape } }
 
     let feed = FrameFeed()
     let sound = FrameFeed()
     var isMuted = false { didSet { sources.forEach { $0.isMuted = isMuted } } }
     var isRecorded = false { didSet { if isRecorded != oldValue { sources.forEach { $0.isRecorded = isRecorded } } } }
     var frame: CMSampleBuffer? { lock.withLock { latest } }
+    var form: CGSize { statuses.firstIndex { $0 == .live }.flatMap { sources[$0].form } ?? size }
     var isLeaving: Bool { sources.contains(where: \.isLeaving) }
 
     var isWelcome: (PictureOwner) -> Bool = { _ in true } { didSet { cable.isWelcome = isWelcome } }
@@ -76,6 +78,11 @@ final class PhoneScreen: ObservableObject {
             if statuses[index] == .live { break }
         }
         noticeOwner()
+    }
+
+    func fit(_ model: PhoneModel) {
+        let next = (state == .live ? model.shape(for: form) : nil) ?? (model.shapes.contains(shape) ? shape : model.shape)
+        if next != shape { shape = next }
     }
 
     func wake() {

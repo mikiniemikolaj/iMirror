@@ -31,7 +31,7 @@ final class PhoneTouch {
 
     private let link: PhoneLink
     private let queue = DispatchQueue(label: "pl.michal.iMirror.touch", qos: .userInteractive)
-    private var size = PhoneShape.screen
+    private var size = PhoneShape.page
     private var strokes: [Stroke] = []
     private var rest: CGPoint?
     private var place: CGPoint?
@@ -55,9 +55,8 @@ final class PhoneTouch {
         self.link = link
     }
 
-    func turn(isWide: Bool) {
-        let screen = PhoneShape.screen
-        change { $0.size = isWide ? CGSize(width: screen.height, height: screen.width) : screen }
+    func fit(_ size: CGSize) {
+        change { $0.size = size }
     }
 
     func hover(at point: CGPoint) {

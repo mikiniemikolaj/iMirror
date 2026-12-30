@@ -8,17 +8,21 @@ final class PhonePicture {
     private let wide = AVSampleBufferDisplayLayer()
 
     init() {
-        let screen = PhoneShape.screen
-        layer.bounds = CGRect(origin: .zero, size: screen)
         layer.opacity = 0
-        for (video, size) in [(upright, screen), (wide, CGSize(width: screen.height, height: screen.width))] {
+        for video in [upright, wide] {
             video.videoGravity = .resize
-            video.bounds = CGRect(origin: .zero, size: size)
-            video.position = CGPoint(x: screen.width / 2, y: screen.height / 2)
             layer.addSublayer(video)
         }
         wide.transform = CATransform3DMakeRotation(.pi / 2, 0, 0, 1)
         wide.opacity = 0
+    }
+
+    func fit(_ screen: CGSize) {
+        layer.bounds = CGRect(origin: .zero, size: screen)
+        for (video, size) in [(upright, screen), (wide, CGSize(width: screen.height, height: screen.width))] {
+            video.bounds = CGRect(origin: .zero, size: size)
+            video.position = CGPoint(x: screen.width / 2, y: screen.height / 2)
+        }
     }
 
     func show(_ frame: CMSampleBuffer) {

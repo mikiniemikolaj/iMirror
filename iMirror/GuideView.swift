@@ -7,8 +7,10 @@ struct GuideView: View {
     @ObservedObject var starter: MirrorStarter
     @ObservedObject var book: PhoneBook
 
+    private static let top: CGFloat = 86
+
     var body: some View {
-        GlassPage(isShown: guide.step != nil) { scale in
+        GlassPage(isShown: guide.step != nil, shape: screen.shape) { scale in
             if let step = guide.step {
                 page(GuidePage(step, isChoice: !guide.choices.isEmpty), step: step, scale: scale)
                     .id(step)
@@ -36,23 +38,15 @@ struct GuideView: View {
 
     private func page(_ page: GuidePage, step: PhoneGuide.Step, scale: CGFloat) -> some View {
         VStack(spacing: 0) {
-            Spacer()
-            Image(systemName: guide.isDone(step) ? "checkmark" : page.symbol)
-                .font(.system(size: 34 * scale, weight: .medium))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 82 * scale, height: 82 * scale)
-                .background(guide.isDone(step) ? AnyShapeStyle(.green.gradient) : AnyShapeStyle(.white.opacity(0.12)), in: .circle)
-            Text(page.title)
-                .font(.system(size: 25 * scale, weight: .bold, design: .rounded))
-                .padding(.top, 22 * scale)
-            Text(detail(of: page, step: step))
-                .font(.system(size: 15 * scale))
-                .foregroundStyle(.white.opacity(0.68))
-                .lineSpacing(2)
-                .padding(.top, 9 * scale)
-            if !page.steps.isEmpty { list(page.steps, scale: scale).padding(.top, 22 * scale) }
-            if !guide.choices.isEmpty { choices(scale: scale).padding(.top, 22 * scale) }
-            Spacer()
+            Spacer(minLength: Self.top * scale)
+            ViewThatFits(in: .vertical) {
+                middle(of: page, step: step, scale: scale, hasSymbol: true)
+                middle(of: page, step: step, scale: scale, hasSymbol: false)
+                ScrollView { middle(of: page, step: step, scale: scale, hasSymbol: false) }
+                    .scrollIndicators(.hidden)
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 14 * scale)
             if let settings = page.settings, !guide.isDone(step) {
                 GlassButton(title: "Otwórz ustawienia Maca", isMain: page.isOptional || guide.isAdding, scale: scale) { settings.open() }
                     .padding(.bottom, 10 * scale)
@@ -72,6 +66,29 @@ struct GuideView: View {
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 28 * scale)
+    }
+
+    private func middle(of page: GuidePage, step: PhoneGuide.Step, scale: CGFloat, hasSymbol: Bool) -> some View {
+        VStack(spacing: 0) {
+            if hasSymbol {
+                Image(systemName: guide.isDone(step) ? "checkmark" : page.symbol)
+                    .font(.system(size: 34 * scale, weight: .medium))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 82 * scale, height: 82 * scale)
+                    .background(guide.isDone(step) ? AnyShapeStyle(.green.gradient) : AnyShapeStyle(.white.opacity(0.12)), in: .circle)
+                    .padding(.bottom, 22 * scale)
+            }
+            Text(page.title)
+                .font(.system(size: 25 * scale, weight: .bold, design: .rounded))
+            Text(detail(of: page, step: step))
+                .font(.system(size: 15 * scale))
+                .foregroundStyle(.white.opacity(0.68))
+                .lineSpacing(2)
+                .padding(.top, 9 * scale)
+            if !page.steps.isEmpty { list(page.steps, scale: scale).padding(.top, 22 * scale) }
+            if !guide.choices.isEmpty { choices(scale: scale).padding(.top, 22 * scale) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func detail(of page: GuidePage, step: PhoneGuide.Step) -> String {

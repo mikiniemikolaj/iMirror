@@ -48,7 +48,7 @@ final class PhoneEcho {
     }
 
     private func isFar(_ point: CGPoint, from place: CGPoint) -> Bool {
-        let size = screen.size, unit = max(size.width, size.height) / PhoneShape.screen.height
+        let size = screen.size, unit = max(size.width, size.height) / PhoneShape.page.height
         return hypot((point.x - place.x) * size.width, (point.y - place.y) * size.height) > Self.distance * unit
     }
 
@@ -88,7 +88,7 @@ final class PhoneEcho {
         defer { CVPixelBufferUnlockBaseAddress(pixels, .readOnly) }
         guard let light = CVPixelBufferGetBaseAddressOfPlane(pixels, 0) else { return nil }
         let width = CVPixelBufferGetWidthOfPlane(pixels, 0), height = CVPixelBufferGetHeightOfPlane(pixels, 0)
-        let row = CVPixelBufferGetBytesPerRowOfPlane(pixels, 0), unit = Double(max(width, height)) / PhoneShape.screen.height
+        let row = CVPixelBufferGetBytesPerRowOfPlane(pixels, 0), unit = Double(max(width, height)) / PhoneShape.page.height
         return (-reach...reach).flatMap { down in
             (-reach...reach).map { across in
                 let x = min(max(Int(point.x * Double(width) + Double(across) * unit), 0), width - 1)

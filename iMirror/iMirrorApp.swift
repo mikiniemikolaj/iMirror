@@ -77,6 +77,14 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
             .sink { [book] _ in book.change { $0.usedAt = Date() } }
             .store(in: &links)
         remote.$state.filter { $0 == .notPaired }.sink { [book] _ in Task { await book.look() } }.store(in: &links)
+        screen.fit(book.phone?.model ?? .standard)
+        book.chosen.combineLatest(screen.$state, screen.$size, screen.$owner)
+            .receive(on: DispatchQueue.main)
+            .sink { [book, screen] _ in
+                if screen.state == .live, let owner = screen.owner { book.see(screen.form, of: owner) }
+                screen.fit(book.phone?.model ?? .standard)
+            }
+            .store(in: &links)
         remote.onAnswer = { [book, screen] in
             if let owner = screen.owner { book.tie(to: owner, isSure: true) }
         }

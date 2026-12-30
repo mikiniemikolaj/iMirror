@@ -1,32 +1,51 @@
 import CoreGraphics
 
-enum PhoneShape {
-    struct SideButton {
+struct PhoneShape: Equatable {
+    struct SideButton: Equatable {
         let isLeft: Bool
         let top: CGFloat
         let height: CGFloat
     }
 
-    static let screen = CGSize(width: 402, height: 874)
-    static let pixels: CGFloat = 3
-    static let screenRadius: CGFloat = 62
-    static let bezel: CGFloat = 8.5
-    static let rim: CGFloat = 6
-    static let edge = bezel + rim
-    static let body = CGSize(width: screen.width + 2 * edge, height: screen.height + 2 * edge)
-    static let bodyRadius = screenRadius + edge
-    static let buttonDepth: CGFloat = 2.5
-    static let outline = CGSize(width: body.width + 2 * buttonDepth, height: body.height)
-    static let bodyInOutline = CGRect(origin: CGPoint(x: buttonDepth, y: 0), size: body)
-    static let screenInOutline = bodyInOutline.insetBy(dx: edge, dy: edge)
-    static let island = CGRect(x: (screen.width - 126) / 2, y: 14, width: 126, height: 37)
-    static let heightInMillimeters: CGFloat = 149.6
+    enum Cutout: Equatable {
+        case island(top: CGFloat)
+        case notch(width: CGFloat, height: CGFloat)
+        case homeButton
+        case none
+    }
 
-    static let buttons = [
-        SideButton(isLeft: true, top: 157, height: 36),
-        SideButton(isLeft: true, top: 218, height: 64),
-        SideButton(isLeft: true, top: 297, height: 64),
-        SideButton(isLeft: false, top: 259, height: 104)
-    ]
-    static let cameraControl = SideButton(isLeft: false, top: 540, height: 76)
+    let screen: CGSize
+    let pixels: CGSize
+    let radius: CGFloat
+    let edge: CGSize
+    let bodyRadius: CGFloat
+    let cutout: Cutout
+    let heightInMillimeters: CGFloat
+    let buttons: [SideButton]
+    let cameraControl: SideButton?
+
+    static let rim: CGFloat = 6
+    static let buttonDepth: CGFloat = 2.5
+    static let page = CGSize(width: 402, height: 874)
+
+    init(
+        _ width: CGFloat, _ height: CGFloat, pixels: CGSize? = nil, radius: CGFloat, edge: CGFloat, ends: CGFloat? = nil, bodyRadius: CGFloat? = nil,
+        cutout: Cutout, millimeters: CGFloat, left: [(CGFloat, CGFloat)], right: (CGFloat, CGFloat), camera: (CGFloat, CGFloat)? = nil
+    ) {
+        screen = CGSize(width: width, height: height)
+        self.pixels = pixels ?? CGSize(width: width * 3, height: height * 3)
+        self.radius = radius
+        self.edge = CGSize(width: edge, height: ends ?? edge)
+        self.bodyRadius = bodyRadius ?? radius + edge
+        self.cutout = cutout
+        heightInMillimeters = millimeters
+        buttons = left.map { SideButton(isLeft: true, top: $0.0, height: $0.1) } + [SideButton(isLeft: false, top: right.0, height: right.1)]
+        cameraControl = camera.map { SideButton(isLeft: false, top: $0.0, height: $0.1) }
+    }
+
+    var body: CGSize { CGSize(width: screen.width + 2 * edge.width, height: screen.height + 2 * edge.height) }
+    var outline: CGSize { CGSize(width: body.width + 2 * Self.buttonDepth, height: body.height) }
+    var bodyInOutline: CGRect { CGRect(origin: CGPoint(x: Self.buttonDepth, y: 0), size: body) }
+    var screenInOutline: CGRect { bodyInOutline.insetBy(dx: edge.width, dy: edge.height) }
+    var hasHomeButton: Bool { cutout == .homeButton }
 }

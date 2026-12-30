@@ -43,6 +43,7 @@ final class PhoneStage: NSObject, ObservableObject {
     private lazy var list = host(PhoneList(stage: self, book: book, screen: screen, remote: remote))
     private lazy var news = host(UpdateNotice(update: update, stage: self, guide: guide))
 
+    private var shape = PhoneModel.standard.shape
     private var pose = PhonePose.zero
     private var target = PhonePose.zero
     private var velocity = PhonePose.zero
@@ -55,6 +56,7 @@ final class PhoneStage: NSObject, ObservableObject {
     private var landing: Task<Void, Never>?
     private var barHiding: Task<Void, Never>?
     private var links: Set<AnyCancellable> = []
+    private var shapes: Set<AnyCancellable> = []
 
     init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide, starter: MirrorStarter, book: PhoneBook, update: AppUpdate) {
         self.screen = screen
@@ -85,6 +87,7 @@ final class PhoneStage: NSObject, ObservableObject {
         phone.onMove = { [weak self] in self?.move(with: $0) }
         phone.onResize = { [weak self] in self?.resize(from: $0, with: $1) }
         phone.onPinch = { [weak self] in self?.pinch(with: $0) }
+        screen.$shape.removeDuplicates().sink { [weak self] in self?.reshape($0) }.store(in: &shapes)
     }
 
     func open() {
@@ -216,7 +219,7 @@ final class PhoneStage: NSObject, ObservableObject {
         phone.showPicture(isLive)
         if isLive, isOpen { window.orderFrontRegardless() }
         phone.setWide(isWide)
-        remote.turn(isWide: isWide)
+        remote.fit(shape, isWide: isWide)
         message.isHidden = false
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.3
@@ -229,6 +232,20 @@ final class PhoneStage: NSObject, ObservableObject {
         next.turn = isWide ? 1 : 0
         settle(to: fit(next), spring: Spring(duration: 0.6, bounce: 0.1))
     }
+
+    private func reshape(_ next: PhoneShape) {
+        let ratio = shape.outline.height / next.outline.height
+        shape = next
+        phone.fit(next)
+        remote.fit(next, isWide: target.turn == 1)
+        pose.scale *= ratio
+        target.scale *= ratio
+        guard isOpen else { return }
+        apply()
+        settle(to: fit(target))
+    }
+
+    private func frame(of pose: PhonePose) -> CGRect { pose.frame(of: shape.outline) }
 
     @objc private func appActivated(_ notification: Notification) {
         let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
@@ -265,7 +282,7 @@ extension PhoneStage {
     private func resize(from corner: PhoneCorner, with event: NSEvent) {
         stop()
         let start = pose
-        let anchor = corner.opposite.point(in: start.frame)
+        let anchor = corner.opposite.point(in: frame(of: start))
         let origin = NSEvent.mouseLocation
         let reach = CGVector(dx: origin.x - anchor.x, dy: origin.y - anchor.y)
         let length = max(reach.dx * reach.dx + reach.dy * reach.dy, 1)
@@ -337,7 +354,7 @@ extension PhoneStage {
     }
 
     private func apply() {
-        let frame = pose.frame
+        let frame = frame(of: pose)
         let side = max(Self.margin.width, (Self.barSize.width - frame.width) / 2)
         room = frame.insetBy(dx: -side, dy: -Self.margin.height).integral
         let middle = CGPoint(x: frame.midX, y: frame.midY)
@@ -346,13 +363,15 @@ extension PhoneStage {
         CATransaction.setDisableActions(true)
         window.setFrame(room, display: false)
         phone.arrange(at: inside(middle), scale: pose.scale, angle: pose.angle)
-        let glass = CGSize(width: PhoneShape.screen.width * pose.scale, height: PhoneShape.screen.height * pose.scale)
+        let isUpright = pose.turn.rounded() == 0
+        let glass = CGSize(width: shape.screen.width * pose.scale, height: shape.screen.height * pose.scale)
         place(message, size: glass, middle: middle)
         place(lesson, size: glass, middle: middle)
-        place(list, size: pose.turn.rounded() == 0 ? glass : CGSize(width: glass.height, height: glass.width), middle: middle)
-        let inset = (PhoneShape.edge + 10) * pose.scale
+        place(list, size: isUpright ? glass : CGSize(width: glass.height, height: glass.width), middle: middle)
+        let inset = 10 * pose.scale
+        let across = (isUpright ? shape.edge.width : shape.edge.height) * pose.scale, along = (isUpright ? shape.edge.height : shape.edge.width) * pose.scale
         let length = max(frame.width, frame.height) * Self.previewShare
-        let corner = CGRect(x: frame.minX + inset, y: frame.minY + inset, width: length, height: length)
+        let corner = CGRect(x: frame.minX + across + inset, y: frame.minY + along + inset, width: length, height: length)
         place(bar, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 8 + Self.barSize.height / 2))
         place(badge, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 6 + Self.barSize.height / 2))
         place(preview, size: corner.size, middle: CGPoint(x: corner.midX, y: corner.midY))
@@ -382,9 +401,9 @@ extension PhoneStage {
     }
 
     private func limits(for pose: PhonePose) -> ClosedRange<CGFloat> {
-        let area = area(around: pose.center), size = PhonePose.size(turn: pose.turn.rounded())
+        let area = area(around: pose.center), size = PhonePose.size(of: shape.outline, turn: pose.turn.rounded())
         let largest = min((area.height - Self.topRoom - 8) / size.height, (area.width - 16) / size.width)
-        return min(Self.smallestHeight / PhoneShape.outline.height, largest)...largest
+        return min(Self.smallestHeight / shape.outline.height, largest)...largest
     }
 
     private func fit(_ pose: PhonePose, isWhole: Bool = true) -> PhonePose {
@@ -392,7 +411,7 @@ extension PhoneStage {
         var next = pose
         next.scale = min(max(pose.scale, limits.lowerBound), limits.upperBound)
         next.turn = pose.turn.rounded()
-        let area = area(around: pose.center), size = next.frame.size
+        let area = area(around: pose.center), size = frame(of: next).size
         let leftover = CGSize(width: Self.visiblePart - size.width / 2, height: Self.visiblePart - size.height / 2)
         let spare = isWhole ? CGSize(width: size.width / 2 + 8, height: size.height / 2 + 4) : leftover
         next.x = min(max(next.x, area.minX + spare.width), area.maxX - spare.width)
@@ -410,18 +429,20 @@ extension PhoneStage {
               let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else { return 0.85 }
         let height = CGDisplayScreenSize(number).height
         guard height > 0 else { return 0.85 }
-        return PhoneShape.heightInMillimeters * screen.frame.height / height / PhoneShape.body.height
+        return shape.heightInMillimeters * screen.frame.height / height / shape.body.height
     }
 
     private func remember() {
         guard pose.turn == 0 else { return }
-        UserDefaults.standard.set([pose.x, pose.y, pose.scale].map(Double.init), forKey: Self.memory)
+        UserDefaults.standard.set([pose.x, pose.y, pose.scale / unit].map(Double.init), forKey: Self.memory)
     }
 
     private func remembered() -> PhonePose? {
         guard let saved = UserDefaults.standard.array(forKey: Self.memory) as? [Double], saved.count == 3 else { return nil }
-        return PhonePose(x: saved[0], y: saved[1], scale: saved[2], turn: 0)
+        return PhonePose(x: saved[0], y: saved[1], scale: saved[2] * unit, turn: 0)
     }
+
+    private var unit: CGFloat { PhoneModel.standard.shape.outline.height / shape.outline.height }
 }
 
 extension PhoneStage {
@@ -473,7 +494,7 @@ extension PhoneStage {
         let isOurs = isInside && NSWindow.windowNumber(at: NSEvent.mouseLocation, belowWindowWithWindowNumber: 0) == window.windowNumber
         let hasEntered = isOurs && !isNear
         isNear = isOurs
-        let isAtTop = isOurs && place.y < inside(CGPoint(x: 0, y: pose.frame.maxY)).y + 44
+        let isAtTop = isOurs && place.y < inside(CGPoint(x: 0, y: frame(of: pose).maxY)).y + 44
         if isAtTop || hasEntered { showBar() }
         if !isAtTop { hideBar(after: hasEntered ? 1.8 : 0.6) }
     }

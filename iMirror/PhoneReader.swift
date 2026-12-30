@@ -6,9 +6,9 @@ import Vision
 
 enum PhoneReader {
     private struct Light {
-        static let width = Int(PhoneShape.screen.width)
-        static let height = Int(PhoneShape.screen.height)
+        static let width = Int(PhoneShape.page.width)
 
+        let height: Int
         let values: [Float]
 
         init?(_ frame: CMSampleBuffer) {
@@ -18,9 +18,10 @@ enum PhoneReader {
             CVPixelBufferLockBaseAddress(pixels, .readOnly)
             defer { CVPixelBufferUnlockBaseAddress(pixels, .readOnly) }
             guard let bytes = CVPixelBufferGetBaseAddressOfPlane(pixels, 0)?.assumingMemoryBound(to: UInt8.self) else { return nil }
-            let row = CVPixelBufferGetBytesPerRowOfPlane(pixels, 0)
-            values = (0..<Self.height).flatMap { y in
-                let lines = y * high / Self.height..<(y + 1) * high / Self.height
+            let row = CVPixelBufferGetBytesPerRowOfPlane(pixels, 0), height = 2 * Int((Double(Self.width * high) / Double(2 * wide)).rounded())
+            self.height = height
+            values = (0..<height).flatMap { y in
+                let lines = y * high / height..<(y + 1) * high / height
                 return (0..<Self.width).map { x in
                     let part = x * wide / Self.width..<(x + 1) * wide / Self.width
                     let sum = lines.reduce(0) { sum, line in part.reduce(sum) { $0 + Int(bytes[line * row + $1]) } }
@@ -30,7 +31,7 @@ enum PhoneReader {
         }
 
         func patch(x: Int, y: Int) -> [Float]? {
-            guard x >= reach, y >= reach, x + reach < Self.width, y + reach < Self.height else { return nil }
+            guard x >= reach, y >= reach, x + reach < Self.width, y + reach < height else { return nil }
             return PhoneReader.even([Float](unsafeUninitializedCapacity: side * side) { patch, count in
                 values.withUnsafeBufferPointer { all in
                     for line in 0..<side {
@@ -51,7 +52,8 @@ enum PhoneReader {
     private static let reach = 21
     private static let side = 2 * reach + 1
     private static let columns = stride(from: 30, to: 372, by: 3)
-    private static let rows = stride(from: 84, to: 846, by: 3)
+    private static let top = 84
+    private static let bottom = 28
     private static let apart = 24.0
     private static let near = 0.03
     private static let level = 0.006
@@ -85,7 +87,7 @@ enum PhoneReader {
 
     static func slots(in frame: CMSampleBuffer) -> [(place: CGPoint, likeness: Float)] {
         guard let light = Light(frame) else { return [] }
-        let lines = Array(rows), few = [signs[0], signs[2], signs[4]]
+        let lines = Array(stride(from: top, to: light.height - bottom, by: 3)), few = [signs[0], signs[2], signs[4]]
         var found = [[(x: Int, y: Int, likeness: Float)]](repeating: [], count: lines.count)
         found.withUnsafeMutableBufferPointer { found in
             let table = UnsafeMutableBufferPointer(rebasing: found[...])
@@ -100,7 +102,7 @@ enum PhoneReader {
         return best.map { spot in
             let near = (-2...2).flatMap { down in (-2...2).map { (x: spot.x + $0, y: spot.y + down) } }
             let sharp = near.map { (x: $0.x, y: $0.y, likeness: likeness(light, x: $0.x, y: $0.y, signs)) }.max { $0.likeness < $1.likeness } ?? spot
-            return (place: CGPoint(x: (Double(sharp.x) + 0.5) / PhoneShape.screen.width, y: (Double(sharp.y) + 0.5) / PhoneShape.screen.height), likeness: sharp.likeness)
+            return (place: CGPoint(x: (Double(sharp.x) + 0.5) / Double(Light.width), y: (Double(sharp.y) + 0.5) / Double(light.height)), likeness: sharp.likeness)
         }.sorted { $0.likeness > $1.likeness }
     }
 

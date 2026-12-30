@@ -7,6 +7,7 @@ struct PhonePose: VectorArithmetic {
     var turn: CGFloat
 
     static let zero = PhonePose(x: 0, y: 0, scale: 0, turn: 0)
+    private static let reach = 450.0
 
     var center: CGPoint {
         get { CGPoint(x: x, y: y) }
@@ -15,14 +16,13 @@ struct PhonePose: VectorArithmetic {
 
     var angle: CGFloat { -turn * .pi / 2 }
 
-    var frame: CGRect {
-        let size = Self.size(turn: turn)
+    func frame(of outline: CGSize) -> CGRect {
+        let size = Self.size(of: outline, turn: turn)
         return CGRect(x: x - size.width * scale / 2, y: y - size.height * scale / 2, width: size.width * scale, height: size.height * scale)
     }
 
     var magnitudeSquared: Double {
-        let reach = PhoneShape.outline.height / 2
-        return x * x + y * y + (scale * scale + turn * turn) * reach * reach
+        x * x + y * y + (scale * scale + turn * turn) * Self.reach * Self.reach
     }
 
     mutating func scale(by factor: Double) {
@@ -32,8 +32,7 @@ struct PhonePose: VectorArithmetic {
         turn *= factor
     }
 
-    static func size(turn: CGFloat) -> CGSize {
-        let outline = PhoneShape.outline
+    static func size(of outline: CGSize, turn: CGFloat) -> CGSize {
         let across = abs(cos(turn * .pi / 2)), along = abs(sin(turn * .pi / 2))
         return CGSize(width: outline.width * across + outline.height * along, height: outline.width * along + outline.height * across)
     }

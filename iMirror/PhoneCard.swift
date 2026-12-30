@@ -9,6 +9,7 @@ struct PhoneCard: View {
     let scale: CGFloat
     let choose: () -> Void
     let rename: (String) -> Void
+    let pick: (PhoneModel?) -> Void
     let remove: () -> Void
     @State private var title = ""
     @State private var isEditing = false
@@ -31,7 +32,8 @@ struct PhoneCard: View {
 
     private var card: some View {
         HStack(spacing: 14 * scale) {
-            PhoneGlyph(number: number, height: 60 * scale)
+            PhoneGlyph(shape: phone.model.shape, number: number, height: 60 * scale)
+                .frame(width: 32 * scale)
             VStack(alignment: .leading, spacing: 4 * scale) {
                 if isEditing { field } else { Text(phone.label).font(.system(size: 17 * scale, weight: .semibold)) }
                 HStack(spacing: 6 * scale) {
@@ -71,6 +73,12 @@ struct PhoneCard: View {
                 isEditing = true
                 isTyping = true
             }
+            Picker("Model", selection: Binding { phone.pickedModel } set: { pick($0) }) {
+                Text(phone.seenModel.map { "Rozpoznany sam: \($0.name)" } ?? "Rozpoznaj sam").tag(PhoneModel?.none)
+                Divider()
+                ForEach(PhoneModel.allCases, id: \.self) { Text($0.name).tag(PhoneModel?.some($0)) }
+            }
+            .pickerStyle(.menu)
             Button("Usuń z iMirror", role: .destructive) { isLeaving = true }
         } label: {
             Image(systemName: "ellipsis")
@@ -127,7 +135,8 @@ struct NewPhoneCard: View {
     var body: some View {
         Button(action: add) {
             HStack(spacing: 14 * scale) {
-                PhoneGlyph(number: number, height: 48 * scale)
+                PhoneGlyph(shape: PhoneModel.standard.shape, number: number, height: 48 * scale)
+                    .frame(width: 32 * scale)
                 VStack(alignment: .leading, spacing: 3 * scale) {
                     Text(phone.name)
                         .font(.system(size: 16 * scale, weight: .semibold))

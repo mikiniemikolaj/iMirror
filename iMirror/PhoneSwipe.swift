@@ -10,8 +10,7 @@ final class PhoneSwipe {
     private static let smallest = 6.0
     private static let rim = 31.0
     private static let brink = 1.5
-    private static let bottom = CGPoint(x: 0.5, y: 1 - brink / PhoneShape.screen.height)
-    private static let corner = CGPoint(x: 0.92, y: brink / PhoneShape.screen.height)
+    private static let corner = 0.92
     private static let side = 0.04
     private static let turn = (0.38, 0.68)
     private static let share = 0.42
@@ -35,7 +34,8 @@ final class PhoneSwipe {
     private static let pause = 0.12
 
     private let touch: PhoneTouch
-    private var size = PhoneShape.screen
+    private var size = PhoneShape.page
+    private var hasHomeButton = false
     private var trailing: DispatchWorkItem?
     private var wheel: Timer?
     private var turnedAt = 0.0
@@ -52,9 +52,11 @@ final class PhoneSwipe {
         self.touch = touch
     }
 
-    func turn(isWide: Bool) {
-        let screen = PhoneShape.screen
-        size = isWide ? CGSize(width: screen.height, height: screen.width) : screen
+    private var bottom: CGPoint { CGPoint(x: 0.5, y: 1 - Self.brink / size.height) }
+
+    func fit(_ size: CGSize, hasHomeButton: Bool) {
+        self.size = size
+        self.hasHomeButton = hasHomeButton
     }
 
     func follow(_ event: NSEvent, from point: CGPoint, by delta: CGVector) {
@@ -67,15 +69,16 @@ final class PhoneSwipe {
     }
 
     func goHome() {
-        pull(from: Self.bottom, to: 0.45, over: 0.18)
+        pull(from: bottom, to: 0.45, over: 0.18)
     }
 
     func showApps() {
-        pull(from: Self.bottom, to: 0.56, over: 0.28, resting: 0.55)
+        pull(from: bottom, to: 0.56, over: 0.28, resting: 0.55)
     }
 
     func openControls(at pace: Double) {
-        pull(from: Self.corner, to: 0.2, over: 0.22 * pace)
+        guard !hasHomeButton else { return pull(from: bottom, to: 0.45, over: 0.22 * pace) }
+        pull(from: CGPoint(x: Self.corner, y: Self.brink / size.height), to: 0.2, over: 0.22 * pace)
     }
 
     func turnControls(isForward: Bool) {

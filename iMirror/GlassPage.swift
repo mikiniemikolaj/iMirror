@@ -2,11 +2,13 @@ import SwiftUI
 
 struct GlassPage<Content: View>: View {
     let isShown: Bool
+    let shape: PhoneShape
     @ViewBuilder let content: (CGFloat) -> Content
 
     var body: some View {
         GeometryReader { place in
-            let size = min(place.size.width, place.size.height) / PhoneShape.screen.width
+            let short = min(place.size.width, place.size.height), long = max(place.size.width, place.size.height)
+            let size = min(short / PhoneShape.page.width, long / PhoneShape.page.height)
             ZStack {
                 if isShown {
                     LinearGradient(
@@ -15,11 +17,12 @@ struct GlassPage<Content: View>: View {
                         endPoint: .bottomTrailing
                     )
                     content(max(size, 0.6))
+                        .frame(maxWidth: PhoneShape.page.width * max(size, 0.6))
                 }
             }
             .foregroundStyle(.white)
             .frame(width: place.size.width, height: place.size.height)
-            .clipShape(.rect(cornerRadius: PhoneShape.screenRadius * size, style: .continuous))
+            .clipShape(.rect(cornerRadius: shape.radius * short / shape.screen.width, style: .continuous))
         }
         .environment(\.colorScheme, .dark)
     }

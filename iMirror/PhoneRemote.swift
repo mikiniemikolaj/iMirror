@@ -33,6 +33,8 @@ final class PhoneRemote: NSObject, ObservableObject {
     private static let press = 0.25
     private static let tapping = 0.08
     private static let power: UInt16 = 0x30
+    private static let homeButton: UInt16 = 0x223
+    private static let again = 0.2
     private static let shift: UInt8 = 0x02
 
     private let link = PhoneLink()
@@ -47,6 +49,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     private var openedAt = Date.distantPast
     private var isOn = false
     private var isWaving = false
+    private var hasHomeButton = false
 
     func watch(_ screen: PhoneScreen) {
         echo = PhoneEcho(screen: screen) { [weak self] isSilent in
@@ -134,9 +137,11 @@ final class PhoneRemote: NSObject, ObservableObject {
         keys.release()
     }
 
-    func turn(isWide: Bool) {
-        touch.turn(isWide: isWide)
-        swipe.turn(isWide: isWide)
+    func fit(_ shape: PhoneShape, isWide: Bool) {
+        let size = isWide ? CGSize(width: shape.screen.height, height: shape.screen.width) : shape.screen
+        hasHomeButton = shape.hasHomeButton
+        touch.fit(size)
+        swipe.fit(size, hasHomeButton: hasHomeButton)
     }
 
     func push(_ button: PhoneButton) {
@@ -144,6 +149,8 @@ final class PhoneRemote: NSObject, ObservableObject {
         hovering?.cancel()
         echo?.follow(nil)
         switch button {
+        case .home where hasHomeButton: hold(Self.homeButton, for: Self.tapping)
+        case .apps where hasHomeButton: [0, Self.again].forEach { hold(Self.homeButton, for: Self.tapping, after: $0) }
         case .home: swipe.goHome()
         case .apps: swipe.showApps()
         case .lock: hold(Self.power)
@@ -174,10 +181,10 @@ final class PhoneRemote: NSObject, ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.tapping) { [link] in link.send(.keyboard, HIDPayload.keyboard()) }
     }
 
-    private func hold(_ usage: UInt16) {
+    private func hold(_ usage: UInt16, for press: Double = PhoneRemote.press, after delay: Double = 0) {
         let down = HIDPayload.media(usage), up = HIDPayload.media()
-        for (time, data) in [(0, down), (Self.beat, down), (Self.press, up), (Self.press + Self.beat, up)] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + time) { [link] in link.send(.media, data) }
+        for (time, data) in [(0, down), (Self.beat, down), (press, up), (press + Self.beat, up)] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay + time) { [link] in link.send(.media, data) }
         }
     }
 

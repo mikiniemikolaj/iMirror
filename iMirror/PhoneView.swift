@@ -25,6 +25,7 @@ final class PhoneView: NSView {
     private static let grip: CGFloat = 12
 
     private let phone = PhoneFrameLayer()
+    private var shape = PhoneModel.standard.shape
     private let picture = PhonePicture()
     private let feed: FrameFeed
     private var watch: UUID?
@@ -35,8 +36,7 @@ final class PhoneView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.insertSublayer(phone, at: 0)
-        picture.layer.position = CGPoint(x: phone.glass.bounds.midX, y: phone.glass.bounds.midY)
-        phone.glass.addSublayer(picture.layer)
+        fit(shape)
         watch = feed.add { [picture] in picture.show($0) }
         setAccessibilityRole(.group)
         setAccessibilityLabel("iPhone")
@@ -54,6 +54,17 @@ final class PhoneView: NSView {
     override var isFlipped: Bool { true }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    func fit(_ shape: PhoneShape) {
+        self.shape = shape
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        phone.fit(shape)
+        picture.fit(shape.screen)
+        picture.layer.position = CGPoint(x: phone.glass.bounds.midX, y: phone.glass.bounds.midY)
+        phone.glass.addSublayer(picture.layer)
+        CATransaction.commit()
+    }
 
     func arrange(at center: CGPoint, scale: CGFloat, angle: CGFloat) {
         phone.arrange(at: center, scale: scale, angle: angle)
@@ -88,12 +99,12 @@ final class PhoneView: NSView {
     func zone(at place: CGPoint) -> Zone {
         guard let layer else { return .outside }
         let spot = phone.convert(place, from: layer)
-        if Self.contains(spot, in: phone.glass.frame, radius: PhoneShape.screenRadius) {
+        if Self.contains(spot, in: phone.glass.frame, radius: shape.radius) {
             return .screen(picture.place(of: phone.glass.convert(spot, from: phone)))
         }
         let grip = Self.grip / max(hypot(phone.transform.m11, phone.transform.m12), 0.01)
-        guard Self.contains(spot, in: phone.bounds.insetBy(dx: -grip, dy: -grip), radius: PhoneShape.bodyRadius + grip) else { return .outside }
-        let near = PhoneShape.bodyRadius
+        guard Self.contains(spot, in: phone.bounds.insetBy(dx: -grip, dy: -grip), radius: shape.bodyRadius + grip) else { return .outside }
+        let near = shape.bodyRadius
         guard min(spot.x, phone.bounds.width - spot.x) < near, min(spot.y, phone.bounds.height - spot.y) < near else { return .edge }
         return .corner(PhoneCorner(isLeft: place.x < phone.position.x, isTop: place.y < phone.position.y))
     }

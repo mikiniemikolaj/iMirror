@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PhoneGlyph: View {
+    let shape: PhoneShape
     let number: Int
     let height: CGFloat
 
@@ -14,22 +15,42 @@ struct PhoneGlyph: View {
     ]
 
     var body: some View {
-        let shape = PhoneShape.body, unit = height / shape.height, edge = PhoneShape.edge * 1.5 * unit
-        RoundedRectangle(cornerRadius: PhoneShape.bodyRadius * unit, style: .continuous)
+        let unit = height / shape.body.height, side = max(shape.edge.width, 18) * unit, end = max(shape.edge.height, 18) * unit
+        RoundedRectangle(cornerRadius: shape.bodyRadius * unit, style: .continuous)
             .fill(.black)
             .overlay {
                 LinearGradient(colors: Self.colors[number % Self.colors.count], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .clipShape(.rect(cornerRadius: PhoneShape.screenRadius * unit * 0.94, style: .continuous))
-                    .padding(edge)
+                    .clipShape(.rect(cornerRadius: shape.radius * unit * 0.94, style: .continuous))
+                    .padding(.horizontal, side)
+                    .padding(.vertical, end)
             }
-            .overlay(alignment: .top) {
-                Capsule()
-                    .fill(.black)
-                    .frame(width: PhoneShape.island.width * unit, height: PhoneShape.island.height * unit)
-                    .padding(.top, edge + PhoneShape.island.minY * unit)
+            .overlay(alignment: .top) { cutout(unit).padding(.top, end) }
+            .overlay(alignment: .bottom) {
+                if shape.hasHomeButton {
+                    Circle()
+                        .strokeBorder(.white.opacity(0.4), lineWidth: 1)
+                        .frame(width: end * 0.6, height: end * 0.6)
+                        .padding(.bottom, end * 0.2)
+                }
             }
-            .overlay(RoundedRectangle(cornerRadius: PhoneShape.bodyRadius * unit, style: .continuous).strokeBorder(.white.opacity(0.35), lineWidth: 1))
-            .frame(width: shape.width * unit, height: height)
+            .overlay(RoundedRectangle(cornerRadius: shape.bodyRadius * unit, style: .continuous).strokeBorder(.white.opacity(0.35), lineWidth: 1))
+            .frame(width: shape.body.width * unit, height: height)
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func cutout(_ unit: CGFloat) -> some View {
+        switch shape.cutout {
+        case .island(let top):
+            Capsule()
+                .fill(.black)
+                .frame(width: 126 * unit, height: 37 * unit)
+                .padding(.top, top * unit)
+        case .notch(let width, let height):
+            UnevenRoundedRectangle(bottomLeadingRadius: height * 0.6 * unit, bottomTrailingRadius: height * 0.6 * unit)
+                .fill(.black)
+                .frame(width: width * unit, height: height * unit)
+        case .homeButton, .none:
+            EmptyView()
+        }
     }
 }

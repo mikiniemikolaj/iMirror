@@ -13,32 +13,28 @@ struct PhoneMessage: View {
 
     var body: some View {
         GeometryReader { place in
-            let scale = place.size.width / PhoneShape.screen.width
+            let scale = min(place.size.width / PhoneShape.page.width, place.size.height / PhoneShape.page.height)
+            let size = max(12, 14.5 * scale), top = Self.top * scale + (update.isShown ? UpdateNotice.size.height : 0)
             VStack(spacing: 0) {
-                symbol(size: max(56, 78 * scale))
-                Text(content.title)
-                    .font(.system(size: max(15, 23 * scale), weight: .semibold, design: .rounded))
-                    .padding(.top, 22 * scale)
-                Text(content.detail)
-                    .font(.system(size: max(12, 15.5 * scale)))
-                    .foregroundStyle(.white.opacity(0.65))
-                    .lineSpacing(2)
-                    .padding(.top, 8 * scale)
-                if let action = content.action {
-                    button(action, size: max(12, 15 * scale))
-                        .padding(.top, max(14, 22 * scale))
+                Spacer(minLength: book.phone == nil ? 0 : top + size * 3)
+                ViewThatFits(in: .vertical) {
+                    message(scale: scale, hasSymbol: true)
+                    message(scale: scale, hasSymbol: false)
                 }
+                .layoutPriority(1)
+                Spacer(minLength: 0)
             }
             .id(content)
             .transition(.opacity)
             .multilineTextAlignment(.center)
             .foregroundStyle(.white)
             .padding(.horizontal, 30 * scale)
+            .frame(maxWidth: PhoneShape.page.width * max(scale, 0.6))
             .frame(width: place.size.width, height: place.size.height)
             .overlay(alignment: .top) {
                 if let phone = book.phone {
-                    name(of: phone, size: max(12, 14.5 * scale))
-                        .padding(.top, Self.top * scale + (update.isShown ? UpdateNotice.size.height : 0))
+                    name(of: phone, size: size)
+                        .padding(.top, top)
                         .animation(.spring(duration: 0.45, bounce: 0.25), value: update.isShown)
                         .transition(.opacity)
                 }
@@ -62,6 +58,27 @@ struct PhoneMessage: View {
     private func show(_ next: Content, instead picture: PictureStatus) {
         guard picture != .live, next != content else { return }
         withAnimation(.easeInOut(duration: 0.3)) { content = next }
+    }
+
+    private func message(scale: CGFloat, hasSymbol: Bool) -> some View {
+        VStack(spacing: 0) {
+            if hasSymbol {
+                symbol(size: max(56, 78 * scale))
+                    .padding(.bottom, 22 * scale)
+            }
+            Text(content.title)
+                .font(.system(size: max(15, 23 * scale), weight: .semibold, design: .rounded))
+            Text(content.detail)
+                .font(.system(size: max(12, 15.5 * scale)))
+                .foregroundStyle(.white.opacity(0.65))
+                .lineSpacing(2)
+                .padding(.top, 8 * scale)
+            if let action = content.action {
+                button(action, size: max(12, 15 * scale))
+                    .padding(.top, max(14, 22 * scale))
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func name(of phone: Phone, size: CGFloat) -> some View {

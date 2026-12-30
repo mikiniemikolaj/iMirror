@@ -17,6 +17,7 @@ final class PhoneShots: ObservableObject {
 
     private static let patience = 0.6
     private static let rest = 5.0
+    private static let nearly = 0.9
 
     private let screen: PhoneScreen
     private let queue = DispatchQueue(label: "pl.michal.iMirror.shots", qos: .userInitiated)
@@ -38,7 +39,7 @@ final class PhoneShots: ObservableObject {
                 let place = Self.place(for: "png")
                 let isSaved = Self.save(image, at: place)
                 DispatchQueue.main.async { [self] in
-                    isSaved ? show(Shot(place: place, image: Self.picture(image), isMovie: false)) : report("Nie udało się zapisać zrzutu.")
+                    isSaved ? show(Shot(place: place, image: picture(image), isMovie: false)) : report("Nie udało się zapisać zrzutu.")
                 }
             }
         }
@@ -61,7 +62,7 @@ final class PhoneShots: ObservableObject {
                 DispatchQueue.main.async { [self] in
                     screen.isRecorded = started != nil
                     guard isSaved, let image else { return report("Nie udało się zapisać nagrania.") }
-                    show(Shot(place: movie.place, image: Self.picture(image), isMovie: true))
+                    show(Shot(place: movie.place, image: picture(image), isMovie: true))
                 }
             }
         }
@@ -124,9 +125,10 @@ final class PhoneShots: ObservableObject {
             if started == nil { screen.isRecorded = wasRecorded }
         }
         screen.isRecorded = true
-        if let frame = screen.frame, Self.isFull(frame) { return finish(frame) }
+        let length = Self.nearly * screen.shape.pixels.height
+        if let frame = screen.frame, Self.length(of: frame) > length { return finish(frame) }
         watch = screen.feed.add { frame in
-            guard Self.isFull(frame) else { return }
+            guard Self.length(of: frame) > length else { return }
             DispatchQueue.main.async { finish(frame) }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.patience) { [screen] in finish(screen.frame) }
@@ -157,14 +159,13 @@ final class PhoneShots: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.rest, execute: work)
     }
 
-    private static func isFull(_ frame: CMSampleBuffer) -> Bool {
-        guard let pixels = CMSampleBufferGetImageBuffer(frame) else { return false }
-        let length = max(CVPixelBufferGetWidth(pixels), CVPixelBufferGetHeight(pixels))
-        return Double(length) > PhoneShape.screen.height * PhoneShape.pixels * 0.9
+    private static func length(of frame: CMSampleBuffer) -> Double {
+        CMSampleBufferGetImageBuffer(frame).map { Double(max(CVPixelBufferGetWidth($0), CVPixelBufferGetHeight($0))) } ?? 0
     }
 
-    private static func picture(_ image: CGImage) -> NSImage {
-        NSImage(cgImage: image, size: CGSize(width: CGFloat(image.width) / PhoneShape.pixels, height: CGFloat(image.height) / PhoneShape.pixels))
+    private func picture(_ image: CGImage) -> NSImage {
+        let unit = screen.shape.pixels.height / screen.shape.screen.height
+        return NSImage(cgImage: image, size: CGSize(width: CGFloat(image.width) / unit, height: CGFloat(image.height) / unit))
     }
 
     private static func save(_ image: CGImage, at place: URL) -> Bool {
