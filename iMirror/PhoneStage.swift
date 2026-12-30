@@ -5,6 +5,9 @@ import SwiftUI
 @MainActor
 final class PhoneStage: NSObject, ObservableObject {
     @Published private(set) var isBarShown = false
+    @Published private(set) var isOpen = false
+
+    var onClose: (() -> Void)?
 
     private static let zoomStep: CGFloat = 1.12
     private static let barSize = CGSize(width: 380, height: 40)
@@ -69,6 +72,8 @@ final class PhoneStage: NSObject, ObservableObject {
     }
 
     func open() {
+        guard !isOpen else { return reveal() }
+        isOpen = true
         target = fit(remembered() ?? standard())
         pose = target
         pose.scale *= 0.94
@@ -80,12 +85,19 @@ final class PhoneStage: NSObject, ObservableObject {
             window.animator().alphaValue = 1
         }
         settle(to: target)
+        guard links.isEmpty else { return }
         watchScreen()
         watchPointer()
         watchKeys()
+        NotificationCenter.default.addObserver(self, selector: #selector(windowClosed), name: NSWindow.willCloseNotification, object: window)
         NotificationCenter.default.addObserver(self, selector: #selector(windowMoved), name: NSWindow.didMoveNotification, object: window)
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appActivated), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+    }
+
+    @objc private func windowClosed() {
+        isOpen = false
+        onClose?()
     }
 
     func reveal() {
@@ -152,7 +164,7 @@ final class PhoneStage: NSObject, ObservableObject {
 
     private func show(isLive: Bool, isWide: Bool) {
         phone.showPicture(isLive)
-        if isLive { window.orderFrontRegardless() }
+        if isLive, isOpen { window.orderFrontRegardless() }
         phone.setWide(isWide)
         remote.turn(isWide: isWide)
         message.isHidden = false
@@ -170,7 +182,7 @@ final class PhoneStage: NSObject, ObservableObject {
 
     @objc private func appActivated(_ notification: Notification) {
         let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-        guard app?.bundleIdentifier == MirrorWindow.receiver else { return }
+        guard isOpen, app?.bundleIdentifier == MirrorWindow.receiver else { return }
         window.orderFrontRegardless()
         screen.look()
     }

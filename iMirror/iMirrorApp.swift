@@ -9,6 +9,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let sound = PhoneSound()
     private lazy var shots = PhoneShots(screen: screen)
     private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound, shots: shots)
+    private var icon: StatusIcon?
     private var links: Set<AnyCancellable> = []
 
     static func main() {
@@ -20,16 +21,17 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.make(for: stage)
-        stage.open()
         screen.$state.sink { [sound, shots] state in
             sound.look()
             if state != .live { shots.endMovie() }
         }.store(in: &links)
-        screen.start()
-        remote.start()
+        stage.onClose = { [weak self] in self?.rest() }
+        icon = StatusIcon(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots) { [weak self] in self?.open() }
+        if LoginItem.didLaunchApp { NSApp.setActivationPolicy(.accessory) } else { open() }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
+        guard stage.isOpen else { return }
         remote.connect()
         screen.wake()
     }
@@ -40,11 +42,29 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        stage.reveal()
+        open()
         return false
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
+        false
+    }
+
+    private func open() {
+        NSApp.setActivationPolicy(.regular)
+        let wasOpen = stage.isOpen
+        stage.open()
+        if !wasOpen {
+            screen.start()
+            remote.start()
+        }
+        NSApp.activate()
+    }
+
+    private func rest() {
+        screen.stop()
+        remote.stop()
+        sound.play()
+        NSApp.setActivationPolicy(.accessory)
     }
 }

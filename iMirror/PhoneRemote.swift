@@ -3,6 +3,7 @@ import CoreBluetooth
 
 final class PhoneRemote: NSObject, ObservableObject {
     enum State {
+        case off
         case askingForBluetooth
         case bluetoothDenied
         case bluetoothOff
@@ -11,7 +12,7 @@ final class PhoneRemote: NSObject, ObservableObject {
         case ready
     }
 
-    @Published private(set) var state = State.askingForBluetooth
+    @Published private(set) var state = State.off
 
     private static let rest = 0.05
     private static let beat = 0.04
@@ -26,23 +27,33 @@ final class PhoneRemote: NSObject, ObservableObject {
     private var bluetooth: CBCentralManager?
     private var retry: Timer?
     private var failures = 0
+    private var isOn = false
 
     func start() {
+        guard !isOn else { return }
+        isOn = true
         link.onChange = { [weak self] in self?.follow($0) }
+        state = .askingForBluetooth
+        if let bluetooth { return centralManagerDidUpdateState(bluetooth) }
         bluetooth = CBCentralManager(delegate: self, queue: .main)
     }
 
     func stop() {
+        isOn = false
         retry?.invalidate()
+        keys.release()
         link.close()
+        state = .off
     }
 
     func connect() {
         retry?.invalidate()
-        guard bluetooth?.state == .poweredOn else { return }
+        guard isOn, bluetooth?.state == .poweredOn else { return }
         DispatchQueue.global(qos: .userInitiated).async { [link] in
             let address = PhoneFinder.address()
-            DispatchQueue.main.async { link.connect(to: address) }
+            DispatchQueue.main.async { [self] in
+                if isOn { link.connect(to: address) }
+            }
         }
     }
 
@@ -105,6 +116,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     }
 
     private func follow(_ status: PhoneLink.Status) {
+        guard isOn else { return forget() }
         switch status {
         case .connecting:
             state = .connecting
@@ -112,8 +124,7 @@ final class PhoneRemote: NSObject, ObservableObject {
             failures = 0
             state = .ready
         case .closed:
-            touch.forget()
-            keys.forget()
+            forget()
             state = .connecting
             connectLater()
         case .notPaired:
@@ -122,8 +133,13 @@ final class PhoneRemote: NSObject, ObservableObject {
         }
     }
 
+    private func forget() {
+        touch.forget()
+        keys.forget()
+    }
+
     private func connectLater() {
-        guard bluetooth?.state == .poweredOn else { return }
+        guard isOn, bluetooth?.state == .poweredOn else { return }
         retry?.invalidate()
         retry = .scheduledTimer(withTimeInterval: min(2 * pow(2, Double(failures)), 60), repeats: false) { [weak self] _ in
             self?.connect()
@@ -134,6 +150,7 @@ final class PhoneRemote: NSObject, ObservableObject {
 
 extension PhoneRemote: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        guard isOn else { return }
         switch central.state {
         case .poweredOn:
             link.publish()

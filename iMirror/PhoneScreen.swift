@@ -14,6 +14,7 @@ final class PhoneScreen: ObservableObject {
     private var statuses = [PictureStatus.none, .none]
     private var search: Timer?
     private var isReturning = false
+    private var isOn = false
     private let lock = NSLock()
     private var frameSize = CGSize.zero
     private var latest: CMSampleBuffer?
@@ -21,6 +22,7 @@ final class PhoneScreen: ObservableObject {
     private var active: Int? { statuses.firstIndex { $0 == .live } ?? statuses.firstIndex { $0 == .starting } }
 
     func start() {
+        isOn = true
         ScreenDevices.allow()
         for (index, source) in sources.enumerated() {
             source.onFrame = { [weak self] in self?.receive($0) }
@@ -28,10 +30,18 @@ final class PhoneScreen: ObservableObject {
             source.onStatus = { [weak self] in self?.follow($0, of: index) }
         }
         look()
+        search?.invalidate()
         search = .scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.look() }
     }
 
+    func stop() {
+        isOn = false
+        search?.invalidate()
+        sources.forEach { $0.leave() }
+    }
+
     func look() {
+        guard isOn else { return }
         if let active { sources[active].look() } else { sources.forEach { $0.look() } }
     }
 

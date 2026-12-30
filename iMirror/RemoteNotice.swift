@@ -74,7 +74,7 @@ private extension RemoteNotice {
                 symbol = "exclamationmark.triangle.fill"
                 text = "Sparuj iPhone'a z tym Makiem"
                 settings = .bluetooth
-            case .connecting, .ready:
+            case .off, .connecting, .ready:
                 symbol = "cursorarrow.rays"
                 text = "Łączę sterowanie…"
             }
