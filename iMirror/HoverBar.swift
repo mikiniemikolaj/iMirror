@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HoverBar: View {
     @ObservedObject var stage: PhoneStage
+    @ObservedObject var sound: PhoneSound
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -12,6 +13,11 @@ struct HoverBar: View {
             ForEach(PhoneButton.allCases, id: \.self) { button in
                 IconButton(symbol: button.symbol, label: button.title) { stage.push(button) }
             }
+            IconButton(
+                symbol: sound.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
+                label: sound.isMuted ? "Włącz dźwięk" : "Wycisz dźwięk",
+                action: sound.toggle
+            )
             line
             IconButton(symbol: "minus.magnifyingglass", label: "Pomniejsz", action: stage.makeSmaller)
             IconButton(symbol: "plus.magnifyingglass", label: "Powiększ", action: stage.makeBigger)
@@ -72,6 +78,7 @@ private struct IconButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
+                .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(.primary.opacity(0.75))
                 .frame(width: 26, height: 26)
                 .background(.primary.opacity(isHovered ? 0.18 : 0.08), in: .circle)

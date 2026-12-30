@@ -7,7 +7,7 @@ final class PhoneStage: NSObject, ObservableObject {
     @Published private(set) var isBarShown = false
 
     private static let zoomStep: CGFloat = 1.12
-    private static let barSize = CGSize(width: 330, height: 40)
+    private static let barSize = CGSize(width: 364, height: 40)
     private static let noticeSize = CGSize(width: 300, height: 34)
     private static let margin = CGSize(width: 46, height: 62)
     private static let topRoom: CGFloat = 52
@@ -17,11 +17,12 @@ final class PhoneStage: NSObject, ObservableObject {
 
     private let screen: PhoneScreen
     private let remote: PhoneRemote
+    private let sound: PhoneSound
     private let phone: PhoneView
     private let window: PhoneWindow
     private lazy var message = host(PhoneMessage(screen: screen))
-    private lazy var notice = host(RemoteNotice(screen: screen, remote: remote))
-    private lazy var bar = host(HoverBar(stage: self))
+    private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound))
+    private lazy var bar = host(HoverBar(stage: self, sound: sound))
 
     private var pose = PhonePose.zero
     private var target = PhonePose.zero
@@ -36,9 +37,10 @@ final class PhoneStage: NSObject, ObservableObject {
     private var barHiding: Task<Void, Never>?
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote) {
+    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound) {
         self.screen = screen
         self.remote = remote
+        self.sound = sound
         phone = PhoneView(feed: screen.feed)
         window = PhoneWindow(content: phone)
         super.init()
@@ -91,6 +93,8 @@ final class PhoneStage: NSObject, ObservableObject {
     @objc func showApps() { push(.apps) }
 
     @objc func lockPhone() { push(.lock) }
+
+    @objc func toggleSound(_ sender: Any?) { sound.toggle() }
 
     func close() { window.performClose(nil) }
 
@@ -358,7 +362,8 @@ extension PhoneStage {
         let place = phone.convert(window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
         let isOverPhone = if case .outside = phone.zone(at: place) { false } else { true }
         let isOverBar = isBarShown && bar.frame.insetBy(dx: -8, dy: -12).contains(place)
-        let isOverNotice = screen.state == .live && remote.state != .ready && notice.frame.contains(place)
+        let hasNotice = remote.state != .ready || sound.isDenied
+        let isOverNotice = screen.state == .live && hasNotice && notice.frame.contains(place)
         let isInside = isOverPhone || isOverBar || isOverNotice
         window.ignoresMouseEvents = !isInside
         let isOurs = isInside && NSWindow.windowNumber(at: NSEvent.mouseLocation, belowWindowWithWindowNumber: 0) == window.windowNumber
@@ -383,6 +388,13 @@ extension PhoneStage {
             self?.barHiding = nil
             self?.isBarShown = false
         }
+    }
+}
+
+extension PhoneStage: NSMenuItemValidation {
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if item.action == #selector(toggleSound) { item.state = sound.isMuted ? .on : .off }
+        return true
     }
 }
 

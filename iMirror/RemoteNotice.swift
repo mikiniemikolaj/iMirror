@@ -3,10 +3,12 @@ import SwiftUI
 struct RemoteNotice: View {
     @ObservedObject var screen: PhoneScreen
     @ObservedObject var remote: PhoneRemote
+    @ObservedObject var sound: PhoneSound
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let content = Content(remote.state), isShown = screen.state == .live && remote.state != .ready
+        let problem = Content(sound), content = problem ?? Content(remote.state)
+        let isShown = screen.state == .live && (remote.state != .ready || problem != nil)
         Button { content.settings?.open() } label: {
             HStack(spacing: 7) {
                 Image(systemName: content.symbol)
@@ -46,6 +48,13 @@ private extension RemoteNotice {
         let symbol: String
         let text: String
         var settings: SystemSettings?
+
+        init?(_ sound: PhoneSound) {
+            guard sound.isDenied else { return nil }
+            text = "Zezwól na nagrywanie dźwięku"
+            settings = .recording
+            symbol = "exclamationmark.triangle.fill"
+        }
 
         init(_ state: PhoneRemote.State) {
             switch state {

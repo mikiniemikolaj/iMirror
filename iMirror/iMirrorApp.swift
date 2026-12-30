@@ -1,11 +1,14 @@
 import AppKit
+import Combine
 
 @main
 @MainActor
 final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let screen = PhoneScreen()
     private let remote = PhoneRemote()
-    private lazy var stage = PhoneStage(screen: screen, remote: remote)
+    private let sound = PhoneSound()
+    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound)
+    private var links: Set<AnyCancellable> = []
 
     static func main() {
         let app = NSApplication.shared
@@ -17,6 +20,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.make(for: stage)
         stage.open()
+        screen.$state.sink { [sound] _ in sound.look() }.store(in: &links)
         screen.start()
         remote.start()
     }
@@ -28,6 +32,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         remote.stop()
+        sound.play()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
