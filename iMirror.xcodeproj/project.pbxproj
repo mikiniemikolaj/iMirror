@@ -172,8 +172,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = iMirror;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "iMirror przedstawia się iPhone'owi jako mysz i klawiatura, żeby można było nim sterować z Maca.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "macOS traktuje ekran podłączonego iPhone'a jak aparat. iMirror tylko go wyświetla: niczego nie zapisuje ani nie wysyła.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To dźwięk z iPhone'a, nie mikrofon Maca. iMirror tylko go odtwarza: niczego nie zapisuje ani nie wysyła.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "macOS traktuje ekran podłączonego iPhone'a jak aparat. iMirror zapisuje tylko zrzuty i nagrania, które sam zrobisz, i niczego nie wysyła.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To dźwięk z iPhone'a, nie mikrofon Maca. iMirror zapisuje go tylko w nagraniach, które sam zrobisz, i niczego nie wysyła.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -204,8 +204,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = iMirror;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "iMirror przedstawia się iPhone'owi jako mysz i klawiatura, żeby można było nim sterować z Maca.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "macOS traktuje ekran podłączonego iPhone'a jak aparat. iMirror tylko go wyświetla: niczego nie zapisuje ani nie wysyła.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To dźwięk z iPhone'a, nie mikrofon Maca. iMirror tylko go odtwarza: niczego nie zapisuje ani nie wysyła.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "macOS traktuje ekran podłączonego iPhone'a jak aparat. iMirror zapisuje tylko zrzuty i nagrania, które sam zrobisz, i niczego nie wysyła.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To dźwięk z iPhone'a, nie mikrofon Maca. iMirror zapisuje go tylko w nagraniach, które sam zrobisz, i niczego nie wysyła.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

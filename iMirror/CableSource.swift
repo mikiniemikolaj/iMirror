@@ -3,6 +3,8 @@ import AVFoundation
 final class CableSource: NSObject, PictureSource {
     var onStatus: ((PictureStatus) -> Void)?
     var onFrame: ((CMSampleBuffer) -> Void)?
+    var onSound: ((CMSampleBuffer) -> Void)?
+    var isRecorded = false
 
     private let session = AVCaptureSession()
     private let output = AVCaptureVideoDataOutput()

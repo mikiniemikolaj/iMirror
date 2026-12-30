@@ -67,6 +67,24 @@ final class PhoneView: NSView {
         picture.setWide(isWide)
     }
 
+    func flash() {
+        let light = CALayer()
+        light.frame = phone.glass.bounds
+        light.backgroundColor = .white
+        light.opacity = 0
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = 0.85
+        fade.toValue = 0
+        fade.duration = 0.4
+        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        CATransaction.setCompletionBlock { light.removeFromSuperlayer() }
+        phone.glass.addSublayer(light)
+        light.add(fade, forKey: "flash")
+        CATransaction.commit()
+    }
+
     func zone(at place: CGPoint) -> Zone {
         guard let layer else { return .outside }
         let spot = phone.convert(place, from: layer)

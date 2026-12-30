@@ -13,6 +13,8 @@ enum PictureStatus: Equatable {
 protocol PictureSource: AnyObject {
     var onStatus: ((PictureStatus) -> Void)? { get set }
     var onFrame: ((CMSampleBuffer) -> Void)? { get set }
+    var onSound: ((CMSampleBuffer) -> Void)? { get set }
+    var isRecorded: Bool { get set }
     func look()
     func leave()
 }

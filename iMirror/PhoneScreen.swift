@@ -6,6 +6,9 @@ final class PhoneScreen: ObservableObject {
     @Published private(set) var size = CGSize(width: 1206, height: 2622)
 
     let feed = FrameFeed()
+    let sound = FrameFeed()
+    var isRecorded = false { didSet { if isRecorded != oldValue { sources.forEach { $0.isRecorded = isRecorded } } } }
+    var frame: CMSampleBuffer? { lock.withLock { latest } }
 
     private let sources: [PictureSource] = [AirPlaySource(), CableSource()]
     private var statuses = [PictureStatus.none, .none]
@@ -13,6 +16,7 @@ final class PhoneScreen: ObservableObject {
     private var isReturning = false
     private let lock = NSLock()
     private var frameSize = CGSize.zero
+    private var latest: CMSampleBuffer?
 
     private var active: Int? { statuses.firstIndex { $0 == .live } ?? statuses.firstIndex { $0 == .starting } }
 
@@ -20,6 +24,7 @@ final class PhoneScreen: ObservableObject {
         ScreenDevices.allow()
         for (index, source) in sources.enumerated() {
             source.onFrame = { [weak self] in self?.receive($0) }
+            source.onSound = { [sound] in sound.send($0) }
             source.onStatus = { [weak self] in self?.follow($0, of: index) }
         }
         look()
@@ -41,6 +46,7 @@ final class PhoneScreen: ObservableObject {
         statuses[index] = status
         let shown = active ?? statuses.firstIndex { $0 != .none }
         state = shown.map { statuses[$0] } ?? .none
+        if state != .live { lock.withLock { latest = nil } }
         guard state == .live, isReturning else { return }
         isReturning = false
         NSApp.activate()
@@ -51,7 +57,7 @@ final class PhoneScreen: ObservableObject {
         guard let pixels = CMSampleBufferGetImageBuffer(frame) else { return }
         let newSize = CGSize(width: CVPixelBufferGetWidth(pixels), height: CVPixelBufferGetHeight(pixels))
         let isNew = lock.withLock {
-            defer { frameSize = newSize }
+            defer { (frameSize, latest) = (newSize, frame) }
             return newSize != frameSize
         }
         if isNew { DispatchQueue.main.async { [self] in size = newSize } }

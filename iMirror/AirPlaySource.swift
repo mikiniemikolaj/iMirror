@@ -4,12 +4,21 @@ import ScreenCaptureKit
 final class AirPlaySource: NSObject, PictureSource {
     var onStatus: ((PictureStatus) -> Void)?
     var onFrame: ((CMSampleBuffer) -> Void)?
+    var onSound: ((CMSampleBuffer) -> Void)?
+    var isRecorded = false { didSet { look() } }
+
+    private struct Need: Equatable {
+        let size: CGSize
+        let isFine: Bool
+        let hasSound: Bool
+    }
 
     private static let patience = 3.0
 
     private let frameQueue = DispatchQueue(label: "pl.michal.iMirror.airplay", qos: .userInteractive)
+    private let soundQueue = DispatchQueue(label: "pl.michal.iMirror.sound", qos: .userInteractive)
     private var window: MirrorWindow?
-    private var isFine = true
+    private var need: Need?
     private var stream: SCStream?
     private var hasAsked = false
     private var isStarting = false
@@ -19,9 +28,9 @@ final class AirPlaySource: NSObject, PictureSource {
 
     func look() {
         let found = MirrorWindow.current()
-        let old = window, wasFine = isFine
+        let old = window, oldNeed = need
         window = found
-        isFine = NSApp.windows.first { $0 is PhoneWindow }.map { $0.backingScaleFactor > 1 } ?? true
+        need = found.map { Need(size: $0.frame.size, isFine: isRecorded || Self.isSharp, hasSound: isRecorded) }
         guard let found else { return leave() }
         guard CGPreflightScreenCaptureAccess() else { return ask() }
         guard found.isShown else { return pause() }
@@ -30,7 +39,7 @@ final class AirPlaySource: NSObject, PictureSource {
         } else if found.number != old?.number {
             stop()
             open(found)
-        } else if found.frame.size != old?.frame.size || isFine != wasFine {
+        } else if need != oldNeed {
             stream?.updateConfiguration(setup(for: found)) { _ in }
         }
     }
@@ -73,6 +82,7 @@ final class AirPlaySource: NSObject, PictureSource {
                 guard current == attempt, let target = content.windows.first(where: { $0.windowID == window.number }) else { return }
                 let stream = SCStream(filter: SCContentFilter(desktopIndependentWindow: target), configuration: setup(for: window), delegate: self)
                 try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: frameQueue)
+                try stream.addStreamOutput(self, type: .audio, sampleHandlerQueue: soundQueue)
                 self.stream = stream
                 frameQueue.sync { firstFrame = false }
                 try await stream.startCapture()
@@ -96,9 +106,13 @@ final class AirPlaySource: NSObject, PictureSource {
         onStatus?(newStatus)
     }
 
+    private static var isSharp: Bool {
+        NSApp.windows.first { $0 is PhoneWindow }.map { $0.backingScaleFactor > 1 } ?? true
+    }
+
     private func setup(for window: MirrorWindow) -> SCStreamConfiguration {
         let picture = window.picture
-        let length = PhoneShape.screen.height * PhoneShape.pixels / (isFine ? 1 : 2)
+        let length = PhoneShape.screen.height * PhoneShape.pixels / (need?.isFine == false ? 2 : 1)
         let scale = length / max(picture.width, picture.height)
         let setup = SCStreamConfiguration()
         setup.sourceRect = picture
@@ -109,7 +123,8 @@ final class AirPlaySource: NSObject, PictureSource {
         setup.captureResolution = .best
         setup.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
         setup.minimumFrameInterval = CMTime(value: 1, timescale: 120)
-        setup.queueDepth = 5
+        setup.queueDepth = 6
+        setup.capturesAudio = need?.hasSound == true
         setup.showsCursor = false
         setup.ignoreShadowsSingleWindow = true
         setup.ignoreGlobalClipSingleWindow = true
@@ -119,6 +134,7 @@ final class AirPlaySource: NSObject, PictureSource {
 
 extension AirPlaySource: SCStreamOutput, SCStreamDelegate {
     func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard type == .screen else { onSound?(buffer); return }
         guard let info = (CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]])?.first,
               info[.status] as? Int == SCFrameStatus.complete.rawValue else { return }
         onFrame?(buffer)

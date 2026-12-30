@@ -7,7 +7,8 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let screen = PhoneScreen()
     private let remote = PhoneRemote()
     private let sound = PhoneSound()
-    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound)
+    private lazy var shots = PhoneShots(screen: screen)
+    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound, shots: shots)
     private var links: Set<AnyCancellable> = []
 
     static func main() {
@@ -20,7 +21,10 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.make(for: stage)
         stage.open()
-        screen.$state.sink { [sound] _ in sound.look() }.store(in: &links)
+        screen.$state.sink { [sound, shots] state in
+            sound.look()
+            if state != .live { shots.endMovie() }
+        }.store(in: &links)
         screen.start()
         remote.start()
     }

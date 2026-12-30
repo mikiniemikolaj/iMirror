@@ -27,6 +27,9 @@ enum MainMenu {
                 item(PhoneButton.apps.title, #selector(PhoneStage.showApps), PhoneButton.apps.key, for: stage),
                 item(PhoneButton.lock.title, #selector(PhoneStage.lockPhone), PhoneButton.lock.key, for: stage),
                 .separator(),
+                item("Zrób zrzut ekranu", #selector(PhoneStage.takePicture), "s", for: stage),
+                item("Nagrywaj ekran", #selector(PhoneStage.toggleMovie), "r", for: stage),
+                .separator(),
                 item("Wycisz dźwięk", #selector(PhoneStage.toggleSound), "m", [.command, .shift], for: stage)
             ]),
             submenu("Widok", [

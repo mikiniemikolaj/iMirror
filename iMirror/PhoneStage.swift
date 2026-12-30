@@ -7,22 +7,26 @@ final class PhoneStage: NSObject, ObservableObject {
     @Published private(set) var isBarShown = false
 
     private static let zoomStep: CGFloat = 1.12
-    private static let barSize = CGSize(width: 364, height: 40)
+    private static let barSize = CGSize(width: 380, height: 40)
     private static let noticeSize = CGSize(width: 300, height: 34)
     private static let margin = CGSize(width: 46, height: 62)
     private static let topRoom: CGFloat = 52
     private static let smallestHeight: CGFloat = 380
     private static let visiblePart: CGFloat = 90
+    private static let previewShare: CGFloat = 0.23
     private static let memory = "phonePlace"
 
     private let screen: PhoneScreen
     private let remote: PhoneRemote
     private let sound: PhoneSound
+    private let shots: PhoneShots
     private let phone: PhoneView
     private let window: PhoneWindow
     private lazy var message = host(PhoneMessage(screen: screen))
-    private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound))
-    private lazy var bar = host(HoverBar(stage: self, sound: sound))
+    private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound, shots: shots))
+    private lazy var bar = host(HoverBar(stage: self, sound: sound, shots: shots))
+    private lazy var badge = host(MovieBadge(stage: self, shots: shots))
+    private lazy var preview = host(ShotPreview(shots: shots))
 
     private var pose = PhonePose.zero
     private var target = PhonePose.zero
@@ -35,16 +39,19 @@ final class PhoneStage: NSObject, ObservableObject {
     private var isNear = false
     private var landing: Task<Void, Never>?
     private var barHiding: Task<Void, Never>?
+    private var previewHiding: Task<Void, Never>?
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound) {
+    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots) {
         self.screen = screen
         self.remote = remote
         self.sound = sound
+        self.shots = shots
         phone = PhoneView(feed: screen.feed)
         window = PhoneWindow(content: phone)
         super.init()
-        [message, notice, bar].forEach(phone.addSubview)
+        [message, preview, notice, badge, bar].forEach(phone.addSubview)
+        shots.onPicture = { [weak phone] in phone?.flash() }
         phone.onTouch = { [weak remote] touch, point in
             guard let remote, remote.state == .ready else { return false }
             switch touch {
@@ -96,6 +103,10 @@ final class PhoneStage: NSObject, ObservableObject {
 
     @objc func toggleSound(_ sender: Any?) { sound.toggle() }
 
+    @objc func takePicture(_ sender: Any?) { shots.takePicture() }
+
+    @objc func toggleMovie(_ sender: Any?) { shots.toggleMovie() }
+
     func close() { window.performClose(nil) }
 
     func minimize() { window.performMiniaturize(nil) }
@@ -124,6 +135,19 @@ final class PhoneStage: NSObject, ObservableObject {
             .removeDuplicates()
             .sink { [weak self] in self?.show(isLive: $0[0], isWide: $0[1]) }
             .store(in: &links)
+        shots.$last
+            .sink { [weak self] shot in self?.showPreview(shot != nil) }
+            .store(in: &links)
+    }
+
+    private func showPreview(_ isShown: Bool) {
+        previewHiding?.cancel()
+        guard !isShown else { return preview.isHidden = false }
+        previewHiding = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.5))
+            guard !Task.isCancelled else { return }
+            self?.preview.isHidden = true
+        }
     }
 
     private func show(isLive: Bool, isWide: Bool) {
@@ -262,7 +286,12 @@ extension PhoneStage {
         phone.arrange(at: inside(middle), scale: pose.scale, angle: pose.angle)
         let glass = CGSize(width: PhoneShape.screen.width * pose.scale, height: PhoneShape.screen.height * pose.scale)
         place(message, size: glass, middle: middle)
+        let inset = (PhoneShape.edge + 10) * pose.scale
+        let length = max(frame.width, frame.height) * Self.previewShare
+        let corner = CGRect(x: frame.minX + inset, y: frame.minY + inset, width: length, height: length)
         place(bar, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 8 + Self.barSize.height / 2))
+        place(badge, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 6 + Self.barSize.height / 2))
+        place(preview, size: corner.size, middle: CGPoint(x: corner.midX, y: corner.midY))
         place(notice, size: Self.noticeSize, middle: CGPoint(x: middle.x, y: frame.minY - 9 - Self.noticeSize.height / 2))
         CATransaction.commit()
         isApplying = false
@@ -362,9 +391,10 @@ extension PhoneStage {
         let place = phone.convert(window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
         let isOverPhone = if case .outside = phone.zone(at: place) { false } else { true }
         let isOverBar = isBarShown && bar.frame.insetBy(dx: -8, dy: -12).contains(place)
-        let hasNotice = remote.state != .ready || sound.isDenied
+        let isOverBadge = shots.started != nil && badge.frame.contains(place)
+        let hasNotice = remote.state != .ready || sound.isDenied || shots.problem != nil
         let isOverNotice = screen.state == .live && hasNotice && notice.frame.contains(place)
-        let isInside = isOverPhone || isOverBar || isOverNotice
+        let isInside = isOverPhone || isOverBar || isOverBadge || isOverNotice
         window.ignoresMouseEvents = !isInside
         let isOurs = isInside && NSWindow.windowNumber(at: NSEvent.mouseLocation, belowWindowWithWindowNumber: 0) == window.windowNumber
         let hasEntered = isOurs && !isNear
@@ -393,7 +423,17 @@ extension PhoneStage {
 
 extension PhoneStage: NSMenuItemValidation {
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
-        if item.action == #selector(toggleSound) { item.state = sound.isMuted ? .on : .off }
+        switch item.action {
+        case #selector(toggleSound):
+            item.state = sound.isMuted ? .on : .off
+        case #selector(toggleMovie):
+            item.title = shots.started == nil ? "Nagrywaj ekran" : "Zakończ nagrywanie"
+            return screen.state == .live
+        case #selector(takePicture):
+            return screen.state == .live
+        default:
+            break
+        }
         return true
     }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 struct HoverBar: View {
     @ObservedObject var stage: PhoneStage
     @ObservedObject var sound: PhoneSound
+    @ObservedObject var shots: PhoneShots
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -19,9 +20,20 @@ struct HoverBar: View {
                 action: sound.toggle
             )
             line
-            IconButton(symbol: "minus.magnifyingglass", label: "Pomniejsz", action: stage.makeSmaller)
-            IconButton(symbol: "plus.magnifyingglass", label: "Powiększ", action: stage.makeBigger)
+            IconButton(symbol: "camera.fill", label: "Zrób zrzut ekranu", action: shots.takePicture)
+            IconButton(
+                symbol: shots.started == nil ? "record.circle" : "stop.circle.fill",
+                label: shots.started == nil ? "Nagrywaj ekran" : "Zakończ nagrywanie",
+                color: shots.started == nil ? .primary : .red,
+                action: shots.toggleMovie
+            )
+            if shots.started != nil {
+                MovieTime(started: shots.started)
+                    .foregroundStyle(.red)
+                    .transition(.opacity)
+            }
         }
+        .animation(.spring(duration: 0.3), value: shots.started)
         .padding(.horizontal, 12)
         .frame(height: 38)
         .background(BarBackground())
@@ -71,6 +83,7 @@ private struct WindowButton: View {
 private struct IconButton: View {
     let symbol: String
     let label: String
+    var color = Color.primary
     let action: () -> Void
     @State private var isHovered = false
 
@@ -79,7 +92,7 @@ private struct IconButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
-                .foregroundStyle(.primary.opacity(0.75))
+                .foregroundStyle(color.opacity(0.75))
                 .frame(width: 26, height: 26)
                 .background(.primary.opacity(isHovered ? 0.18 : 0.08), in: .circle)
                 .contentShape(.circle)

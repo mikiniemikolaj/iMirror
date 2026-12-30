@@ -4,10 +4,11 @@ struct RemoteNotice: View {
     @ObservedObject var screen: PhoneScreen
     @ObservedObject var remote: PhoneRemote
     @ObservedObject var sound: PhoneSound
+    @ObservedObject var shots: PhoneShots
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let problem = Content(sound), content = problem ?? Content(remote.state)
+        let problem = Content(sound, shots), content = problem ?? Content(remote.state)
         let isShown = screen.state == .live && (remote.state != .ready || problem != nil)
         Button { content.settings?.open() } label: {
             HStack(spacing: 7) {
@@ -49,10 +50,10 @@ private extension RemoteNotice {
         let text: String
         var settings: SystemSettings?
 
-        init?(_ sound: PhoneSound) {
-            guard sound.isDenied else { return nil }
-            text = "Zezwól na nagrywanie dźwięku"
-            settings = .recording
+        init?(_ sound: PhoneSound, _ shots: PhoneShots) {
+            guard let text = sound.isDenied ? "Zezwól na nagrywanie dźwięku" : shots.problem else { return nil }
+            self.text = text
+            settings = sound.isDenied ? .recording : nil
             symbol = "exclamationmark.triangle.fill"
         }
 
