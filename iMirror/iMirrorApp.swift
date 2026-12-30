@@ -22,6 +22,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.make(for: stage)
+        remote.watch(screen)
         screen.$state.sink { [sound, shots] state in
             sound.look()
             if state != .live { shots.endMovie() }

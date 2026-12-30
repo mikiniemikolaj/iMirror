@@ -10,7 +10,7 @@ struct StatusPanel: View {
     @State private var startsAtLogin = LoginItem.isOn
 
     var body: some View {
-        let summary = StatusSummary(picture: screen.state, control: remote.state)
+        let summary = StatusSummary(picture: screen.state, control: remote.state, isIgnored: remote.isIgnored)
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 11) {
                 Image(systemName: summary.symbol)

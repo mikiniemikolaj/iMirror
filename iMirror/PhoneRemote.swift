@@ -13,6 +13,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     }
 
     @Published private(set) var state = State.off
+    @Published private(set) var isIgnored = false
 
     private static let rest = 0.05
     private static let beat = 0.04
@@ -23,11 +24,19 @@ final class PhoneRemote: NSObject, ObservableObject {
     private lazy var touch = PhoneTouch(link: link)
     private lazy var swipe = PhoneSwipe(touch: touch)
     private lazy var keys = PhoneKeys(link: link)
+    private var echo: PhoneEcho?
     private var hovering: DispatchWorkItem?
     private var bluetooth: CBCentralManager?
     private var retry: Timer?
     private var failures = 0
     private var isOn = false
+    private var isWaving = false
+
+    func watch(_ screen: PhoneScreen) {
+        echo = PhoneEcho(screen: screen) { [weak self] in
+            if self?.isIgnored != $0 { self?.isIgnored = $0 }
+        }
+    }
 
     func start() {
         guard !isOn else { return }
@@ -60,17 +69,31 @@ final class PhoneRemote: NSObject, ObservableObject {
     func hover(at point: CGPoint) {
         hovering?.cancel()
         guard state == .ready else { return }
-        let work = DispatchWorkItem { [touch] in touch.hover(at: point) }
+        let work = DispatchWorkItem { [touch, echo] in
+            echo?.follow(point)
+            touch.hover(at: point)
+        }
         hovering = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.rest, execute: work)
     }
 
+    func wave() {
+        isWaving.toggle()
+        hover(at: CGPoint(x: isWaving ? 0.3 : 0.7, y: 0.5))
+    }
+
+    func hasAnswered(since date: Date) -> Bool {
+        state == .ready && (echo?.heardAt ?? .distantPast) > date
+    }
+
     func press(at point: CGPoint) {
         hovering?.cancel()
+        echo?.follow(point)
         touch.press(at: point)
     }
 
     func drag(to point: CGPoint) {
+        echo?.follow(nil)
         touch.drag(to: point)
     }
 
@@ -81,6 +104,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     func scroll(_ event: NSEvent, from point: CGPoint, by delta: CGVector) {
         hovering?.cancel()
         guard state == .ready else { return }
+        echo?.follow(nil)
         swipe.follow(event, from: point, by: delta)
     }
 
@@ -101,6 +125,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     func push(_ button: PhoneButton) {
         guard state == .ready else { return }
         hovering?.cancel()
+        echo?.follow(nil)
         switch button {
         case .home: swipe.goHome()
         case .apps: swipe.showApps()
@@ -136,6 +161,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     private func forget() {
         touch.forget()
         keys.forget()
+        echo?.forget()
     }
 
     private func connectLater() {

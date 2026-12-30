@@ -18,8 +18,8 @@ final class StatusIcon: NSObject {
         popover.behavior = .transient
         item.button?.target = self
         item.button?.action = #selector(toggle)
-        screen.$state.combineLatest(remote.$state)
-            .map { StatusSummary(picture: $0, control: $1) }
+        screen.$state.combineLatest(remote.$state, remote.$isIgnored)
+            .map { StatusSummary(picture: $0, control: $1, isIgnored: $2) }
             .removeDuplicates()
             .sink { [weak self] in self?.show($0) }
             .store(in: &links)

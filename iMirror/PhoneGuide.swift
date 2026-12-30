@@ -69,9 +69,10 @@ final class PhoneGuide: ObservableObject {
 
     func isDone(_ step: Step) -> Bool {
         switch step {
-        case .welcome, .pointer: false
+        case .welcome: false
         case .bluetooth: CBManager.authorization == .allowedAlways
         case .pairing: remote.state == .connecting || remote.state == .ready
+        case .pointer: remote.hasAnswered(since: arrived)
         case .recording: CGPreflightScreenCaptureAccess()
         case .mirroring: screen.state == .live
         case .ready: true
@@ -86,6 +87,7 @@ final class PhoneGuide: ObservableObject {
     }
 
     private func advance() {
+        if step == .pointer, screen.state == .live { remote.wave() }
         guard let step, step != .ready, isDone(step), -arrived.timeIntervalSinceNow > 1.2 else { return }
         next()
     }

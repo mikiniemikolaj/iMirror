@@ -9,8 +9,9 @@ struct StatusSummary: Equatable {
     let picture: Part
     let control: Part
     let isOff: Bool
+    let isIgnored: Bool
 
-    init(picture: PictureStatus, control: PhoneRemote.State) {
+    init(picture: PictureStatus, control: PhoneRemote.State, isIgnored: Bool) {
         self.picture = switch picture {
         case .live: Part(text: "Na żywo", color: .green)
         case .starting: Part(text: "Łączę się…", color: .orange)
@@ -20,8 +21,9 @@ struct StatusSummary: Equatable {
         case .none: Part(text: "Wyłączony", color: .secondary)
         }
         isOff = control == .off
+        self.isIgnored = isIgnored && control == .ready
         self.control = switch control {
-        case .ready: Part(text: "Gotowe", color: .green)
+        case .ready: isIgnored ? Part(text: "Bez odpowiedzi", color: .orange) : Part(text: "Gotowe", color: .green)
         case .connecting: Part(text: "Łączę się…", color: .orange)
         case .askingForBluetooth, .bluetoothDenied: Part(text: "Brak zgody", color: .red)
         case .bluetoothOff: Part(text: "Bluetooth wyłączony", color: .red)
@@ -50,7 +52,7 @@ struct StatusSummary: Equatable {
     var detail: String {
         switch (isPictureOn, isControlOn) {
         case (true, true): "Obraz i sterowanie działają"
-        case (true, false): "Sterowanie jeszcze się łączy"
+        case (true, false): isIgnored ? "Włącz AssistiveTouch na iPhonie" : "Sterowanie jeszcze się łączy"
         case (false, true): "Włącz Screen Mirroring na iPhonie"
         case (false, false): isOff ? "Otwórz iMirror, żeby się połączyć" : "Odblokuj iPhone'a i włącz Screen Mirroring"
         }

@@ -27,7 +27,7 @@ final class PhoneStage: NSObject, ObservableObject {
     private let phone: PhoneView
     private let window: PhoneWindow
     private lazy var message = host(PhoneMessage(screen: screen))
-    private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound, shots: shots))
+    private lazy var notice = host(RemoteNotice(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide))
     private lazy var bar = host(HoverBar(stage: self, sound: sound, shots: shots))
     private lazy var badge = host(MovieBadge(stage: self, shots: shots))
     private lazy var preview = host(ShotPreview(shots: shots))
@@ -404,7 +404,7 @@ extension PhoneStage {
         let isOverPhone = if case .outside = phone.zone(at: place) { false } else { true }
         let isOverBar = isBarShown && bar.frame.insetBy(dx: -8, dy: -12).contains(place)
         let isOverBadge = shots.started != nil && badge.frame.contains(place)
-        let hasNotice = remote.state != .ready || sound.isDenied || shots.problem != nil
+        let hasNotice = remote.state != .ready || remote.isIgnored || sound.isDenied || shots.problem != nil
         let isOverNotice = screen.state == .live && hasNotice && notice.frame.contains(place)
         let isInside = isOverPhone || isOverBar || isOverBadge || isOverNotice
         window.ignoresMouseEvents = !isInside
