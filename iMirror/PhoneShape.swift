@@ -8,6 +8,7 @@ enum PhoneShape {
     }
 
     static let screen = CGSize(width: 402, height: 874)
+    static let pixels: CGFloat = 3
     static let screenRadius: CGFloat = 62
     static let bezel: CGFloat = 8.5
     static let rim: CGFloat = 6

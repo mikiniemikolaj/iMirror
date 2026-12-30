@@ -9,6 +9,7 @@ final class AirPlaySource: NSObject, PictureSource {
 
     private let frameQueue = DispatchQueue(label: "pl.michal.iMirror.airplay", qos: .userInteractive)
     private var window: MirrorWindow?
+    private var isFine = true
     private var stream: SCStream?
     private var hasAsked = false
     private var isStarting = false
@@ -18,8 +19,9 @@ final class AirPlaySource: NSObject, PictureSource {
 
     func look() {
         let found = MirrorWindow.current()
-        let old = window
+        let old = window, wasFine = isFine
         window = found
+        isFine = NSApp.windows.first { $0 is PhoneWindow }.map { $0.backingScaleFactor > 1 } ?? true
         guard let found else { return leave() }
         guard CGPreflightScreenCaptureAccess() else { return ask() }
         guard found.isShown else { return pause() }
@@ -28,8 +30,8 @@ final class AirPlaySource: NSObject, PictureSource {
         } else if found.number != old?.number {
             stop()
             open(found)
-        } else if found.frame.size != old?.frame.size {
-            stream?.updateConfiguration(Self.setup(for: found)) { _ in }
+        } else if found.frame.size != old?.frame.size || isFine != wasFine {
+            stream?.updateConfiguration(setup(for: found)) { _ in }
         }
     }
 
@@ -69,7 +71,7 @@ final class AirPlaySource: NSObject, PictureSource {
             do {
                 let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
                 guard current == attempt, let target = content.windows.first(where: { $0.windowID == window.number }) else { return }
-                let stream = SCStream(filter: SCContentFilter(desktopIndependentWindow: target), configuration: Self.setup(for: window), delegate: self)
+                let stream = SCStream(filter: SCContentFilter(desktopIndependentWindow: target), configuration: setup(for: window), delegate: self)
                 try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: frameQueue)
                 self.stream = stream
                 frameQueue.sync { firstFrame = false }
@@ -94,13 +96,17 @@ final class AirPlaySource: NSObject, PictureSource {
         onStatus?(newStatus)
     }
 
-    private static func setup(for window: MirrorWindow) -> SCStreamConfiguration {
+    private func setup(for window: MirrorWindow) -> SCStreamConfiguration {
         let picture = window.picture
-        let scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
+        let length = PhoneShape.screen.height * PhoneShape.pixels / (isFine ? 1 : 2)
+        let scale = length / max(picture.width, picture.height)
         let setup = SCStreamConfiguration()
         setup.sourceRect = picture
-        setup.width = Int((picture.width * scale).rounded())
-        setup.height = Int((picture.height * scale).rounded())
+        setup.width = 2 * Int((picture.width * scale / 2).rounded())
+        setup.height = 2 * Int((picture.height * scale / 2).rounded())
+        setup.scalesToFit = true
+        setup.preservesAspectRatio = false
+        setup.captureResolution = .best
         setup.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
         setup.minimumFrameInterval = CMTime(value: 1, timescale: 120)
         setup.queueDepth = 5
