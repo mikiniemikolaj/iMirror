@@ -107,3 +107,7 @@ ditto /tmp/imirror-build/Build/Products/Release/iMirror.app /Applications/iMirro
 - **Wyciszanie** korzysta z Core Audio process taps, czyli wbudowanej w macOS funkcji przechwytywania dźwięku wybranej aplikacji.
 
 iMirror nie korzysta z iPhone Mirroring od Apple i nie zmienia żadnych zabezpieczeń systemu.
+
+## Licencja
+
+iMirror możesz za darmo pobrać i używać. Kod jest tu tylko do wglądu: bez zgody autora nie wolno go kopiować ani wykorzystywać. Szczegóły są w pliku [LICENSE](LICENSE).
