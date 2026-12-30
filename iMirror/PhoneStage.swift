@@ -23,6 +23,7 @@ final class PhoneStage: NSObject, ObservableObject {
     private let remote: PhoneRemote
     private let sound: PhoneSound
     private let shots: PhoneShots
+    private let guide: PhoneGuide
     private let phone: PhoneView
     private let window: PhoneWindow
     private lazy var message = host(PhoneMessage(screen: screen))
@@ -30,6 +31,7 @@ final class PhoneStage: NSObject, ObservableObject {
     private lazy var bar = host(HoverBar(stage: self, sound: sound, shots: shots))
     private lazy var badge = host(MovieBadge(stage: self, shots: shots))
     private lazy var preview = host(ShotPreview(shots: shots))
+    private lazy var lesson = host(GuideView(guide: guide, remote: remote, screen: screen))
 
     private var pose = PhonePose.zero
     private var target = PhonePose.zero
@@ -42,18 +44,19 @@ final class PhoneStage: NSObject, ObservableObject {
     private var isNear = false
     private var landing: Task<Void, Never>?
     private var barHiding: Task<Void, Never>?
-    private var previewHiding: Task<Void, Never>?
     private var links: Set<AnyCancellable> = []
 
-    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots) {
+    init(screen: PhoneScreen, remote: PhoneRemote, sound: PhoneSound, shots: PhoneShots, guide: PhoneGuide) {
         self.screen = screen
         self.remote = remote
         self.sound = sound
         self.shots = shots
+        self.guide = guide
         phone = PhoneView(feed: screen.feed)
         window = PhoneWindow(content: phone)
         super.init()
-        [message, preview, notice, badge, bar].forEach(phone.addSubview)
+        [message, preview, lesson, notice, badge, bar].forEach(phone.addSubview)
+        lesson.isHidden = true
         shots.onPicture = { [weak phone] in phone?.flash() }
         phone.onTouch = { [weak remote] touch, point in
             guard let remote, remote.state == .ready else { return false }
@@ -115,6 +118,8 @@ final class PhoneStage: NSObject, ObservableObject {
 
     @objc func toggleSound(_ sender: Any?) { sound.toggle() }
 
+    @objc func showGuide(_ sender: Any?) { guide.begin() }
+
     @objc func takePicture(_ sender: Any?) { shots.takePicture() }
 
     @objc func toggleMovie(_ sender: Any?) { shots.toggleMovie() }
@@ -147,18 +152,12 @@ final class PhoneStage: NSObject, ObservableObject {
             .removeDuplicates()
             .sink { [weak self] in self?.show(isLive: $0[0], isWide: $0[1]) }
             .store(in: &links)
-        shots.$last
-            .sink { [weak self] shot in self?.showPreview(shot != nil) }
-            .store(in: &links)
-    }
-
-    private func showPreview(_ isShown: Bool) {
-        previewHiding?.cancel()
-        guard !isShown else { return preview.isHidden = false }
-        previewHiding = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(0.5))
-            guard !Task.isCancelled else { return }
-            self?.preview.isHidden = true
+        for (view, isShown) in [(preview, shots.$last.map { $0 != nil }.eraseToAnyPublisher()), (lesson, guide.$step.map { $0 != nil }.eraseToAnyPublisher())] {
+            isShown
+                .map { $0 ? Just(true).eraseToAnyPublisher() : Just(false).delay(for: .seconds(0.5), scheduler: DispatchQueue.main).eraseToAnyPublisher() }
+                .switchToLatest()
+                .sink { [weak view] in view?.isHidden = !$0 }
+                .store(in: &links)
         }
     }
 
@@ -298,6 +297,7 @@ extension PhoneStage {
         phone.arrange(at: inside(middle), scale: pose.scale, angle: pose.angle)
         let glass = CGSize(width: PhoneShape.screen.width * pose.scale, height: PhoneShape.screen.height * pose.scale)
         place(message, size: glass, middle: middle)
+        place(lesson, size: glass, middle: middle)
         let inset = (PhoneShape.edge + 10) * pose.scale
         let length = max(frame.width, frame.height) * Self.previewShare
         let corner = CGRect(x: frame.minX + inset, y: frame.minY + inset, width: length, height: length)

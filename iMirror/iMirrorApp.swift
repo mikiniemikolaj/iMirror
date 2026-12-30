@@ -8,7 +8,8 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let remote = PhoneRemote()
     private let sound = PhoneSound()
     private lazy var shots = PhoneShots(screen: screen)
-    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound, shots: shots)
+    private lazy var guide = PhoneGuide(screen: screen, remote: remote)
+    private lazy var stage = PhoneStage(screen: screen, remote: remote, sound: sound, shots: shots, guide: guide)
     private var icon: StatusIcon?
     private var links: Set<AnyCancellable> = []
 
@@ -25,6 +26,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
             sound.look()
             if state != .live { shots.endMovie() }
         }.store(in: &links)
+        guide.$step.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.startRemote() }.store(in: &links)
         stage.onClose = { [weak self] in self?.rest() }
         icon = StatusIcon(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots) { [weak self] in self?.open() }
         if LoginItem.didLaunchApp { NSApp.setActivationPolicy(.accessory) } else { open() }
@@ -55,10 +57,15 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         let wasOpen = stage.isOpen
         stage.open()
         if !wasOpen {
+            guide.beginIfNew()
             screen.start()
-            remote.start()
+            startRemote()
         }
         NSApp.activate()
+    }
+
+    private func startRemote() {
+        if stage.isOpen, guide.needsBluetooth { remote.start() }
     }
 
     private func rest() {
