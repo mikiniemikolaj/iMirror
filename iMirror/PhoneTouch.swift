@@ -50,6 +50,7 @@ final class PhoneTouch {
     private var pressedAt = 0.0
     private var releasedAt = 0.0
     private var isWaiting = false
+    private var endings: [(Double) -> Void] = []
 
     init(link: PhoneLink) {
         self.link = link
@@ -109,6 +110,10 @@ final class PhoneTouch {
         }
     }
 
+    func whenDone(_ act: @escaping (Double) -> Void) {
+        change { $0.endings.append(act) }
+    }
+
     func forget() {
         change {
             $0.strokes = []
@@ -141,6 +146,7 @@ final class PhoneTouch {
     }
 
     private func step(_ now: Double) -> Double? {
+        if strokes.isEmpty, !mustRelease { finish(now) }
         let isBusy = !strokes.isEmpty || mustRelease || rest != nil
         guard now >= sentAt + Self.beat else { return isBusy ? sentAt + Self.beat : nil }
         if mustRelease {
@@ -149,6 +155,11 @@ final class PhoneTouch {
         }
         guard let stroke = strokes.first else { return linger(now) }
         return isDown ? follow(stroke, now) : begin(stroke, now)
+    }
+
+    private func finish(_ now: Double) {
+        for act in endings { link.whenSent { act(CACurrentMediaTime() - now) } }
+        endings = []
     }
 
     private func linger(_ now: Double) -> Double? {

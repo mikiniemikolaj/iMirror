@@ -55,7 +55,7 @@ struct GuidePage {
         case .starting:
             symbol = "bolt.horizontal.fill"
             title = "Samodzielne łączenie"
-            detail = "iMirror może sam włączać obraz po otwarciu. Musi tylko raz znaleźć przycisk Screen Mirroring: na\u{00A0}chwilę otworzy na iPhonie Control\u{00A0}Center."
+            detail = "iMirror może sam włączać obraz po otwarciu. Musi tylko raz znaleźć przycisk Screen Mirroring w\u{00A0}Control Center. Zgoda na sieć lokalną pozwala mu odróżnić Maca od telewizora."
             action = "Znajdź przycisk"
             next = "Pomiń"
         case .shortcuts:

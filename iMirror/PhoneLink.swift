@@ -69,6 +69,10 @@ final class PhoneLink: NSObject {
         }
     }
 
+    func whenSent(_ act: @escaping () -> Void) {
+        writer.async(execute: act)
+    }
+
     @objc func connectionComplete(_ device: IOBluetoothDevice, status result: IOReturn) {
         guard status == .connecting, control == nil, device == phone else { return }
         guard result == kIOReturnSuccess, phone?.isConnected() == true else { return close() }

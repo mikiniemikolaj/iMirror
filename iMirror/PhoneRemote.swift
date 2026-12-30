@@ -175,6 +175,10 @@ final class PhoneRemote: NSObject, ObservableObject {
         swipe.turnControls(isForward: isForward)
     }
 
+    func finish() async -> Double {
+        await withCheckedContinuation { done in touch.whenDone { done.resume(returning: $0) } }
+    }
+
     func wakePhone() {
         guard state == .ready else { return }
         link.send(.keyboard, HIDPayload.keyboard(modifiers: Self.shift))

@@ -189,6 +189,17 @@ private extension PhoneMessage {
                 title = "Łączę się z iPhone'em"
                 detail = "Włączam Screen Mirroring. Przez kilka sekund nie dotykaj iPhone'a."
                 isWaiting = true
+            case .none where start == .choosing(.others):
+                symbol = "hand.tap"
+                title = "Wybierz Maca na iPhonie"
+                detail = "Stuknij na liście \(Self.macName). W\u{00A0}pobliżu jest też inny odbiornik AirPlay, więc iMirror nie wybiera sam."
+                isWaiting = true
+            case .none where start == .choosing(.unknown):
+                symbol = "hand.tap"
+                title = "Wybierz Maca na iPhonie"
+                detail = "Stuknij na liście \(Self.macName). Bez zgody na sieć lokalną iMirror nie wie, czy w\u{00A0}pobliżu nie ma telewizora."
+                action = .settings(.localNetwork)
+                isWaiting = true
             case .none where start == .failed:
                 symbol = "iphone.gen3.slash"
                 title = "Nie udało się połączyć"

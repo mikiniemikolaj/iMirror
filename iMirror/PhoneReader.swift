@@ -65,7 +65,12 @@ enum PhoneReader {
     private static let clearlyBest: Float = 0.1
     private static let sameName = 0.6
     private static let sameTitle = 0.9
-    private static let titles = ["Screen Mirroring", "Klonowanie ekranu"]
+    private static let titles = [
+        "Screen Mirroring", "Klonowanie ekranu", "Bildschirmsynchronisierung", "Recopie de l’écran", "Duplicar pantalla", "Duplica schermo",
+        "Espelhamento de Tela", "Projeção de ecrã", "Synchrone weergave", "Zrcadlení obrazovky", "Zrkadlenie obrazovky", "Dubler skærm",
+        "Skärmdubblering", "Skjermdeling", "Näytön peilaus", "Képernyő tükrözése", "Oglindire ecran", "Zrcaljenje zaslona", "Ekran Yansıtma",
+        "Ekrano dubliavimas", "Duplicació de pantalla", "Phản chiếu màn hình", "Pencerminan Layar"
+    ]
     private static let signs = [36.0, 40, 43, 46, 50].compactMap(sign)
     private static let isPrepared = OSAllocatedUnfairLock(initialState: false)
 

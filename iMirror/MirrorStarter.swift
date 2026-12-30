@@ -4,12 +4,13 @@ import CoreMedia
 
 @MainActor
 final class MirrorStarter: ObservableObject {
-    enum State {
+    enum State: Equatable {
         case idle
         case learning
         case ignored
         case unseen
         case starting
+        case choosing(NearbyReceivers.Company)
         case failed
     }
 
@@ -26,7 +27,7 @@ final class MirrorStarter: ObservableObject {
         let time: Double
     }
 
-    @Published private(set) var state = State.idle
+    @Published private(set) var state = State.idle { didSet { receivers.watch(needsReceivers) } }
     @Published private(set) var isLearned = false
     @Published var isOn = UserDefaults.standard.object(forKey: MirrorStarter.choice) as? Bool ?? true {
         didSet { UserDefaults.standard.set(isOn, forKey: Self.choice) }
@@ -40,6 +41,11 @@ final class MirrorStarter: ObservableObject {
     private static let turned: Float = 11
     private static let still: Float = 0.7
     private static let calm = 0.3
+    private static let breath = 0.1
+    private static let recovery = 0.4
+    private static let lag = 0.05
+    private static let stall = 0.6
+    private static let tries = 5
     private static let chance = 30.0
     private static let waking = 0.6
     private static let leaving = 1.0
@@ -51,8 +57,9 @@ final class MirrorStarter: ObservableObject {
     private static let listing = 1.8
     private static let spare = 0.5
     private static let answer = 6.0
-    private static let around = [13.0, -13]
-    private static let drops = [65.0, 9]
+    private static let asking = 20.0
+    private static let aboveButton = [13.0, -13]
+    private static let belowName = [9.0, 65]
     private static let above = 0.05
     private static let farewells = 4
     private static let knocks = 3
@@ -61,6 +68,7 @@ final class MirrorStarter: ObservableObject {
     private let screen: PhoneScreen
     private let remote: PhoneRemote
     private let book: PhoneBook
+    private let receivers = NearbyReceivers()
     private var work: Task<Void, Never>?
     private var deadline = Date.distantPast
     private var house: [Float] = []
@@ -103,24 +111,17 @@ final class MirrorStarter: ObservableObject {
         run(.starting) { [self] in
             remote.wakePhone()
             try await pause(Self.waking)
-            var isFound = false
-            for pace in Self.paces where !isFound {
-                try await goHome(at: pace)
-                var back = Self.pages - 1, spare = Self.spare
-                while remote.isGreeting {
-                    remote.openControls(at: pace)
-                    try await pause(Self.opening)
-                    (back, spare) = (0, 0)
+            var isFound = false, tries = 0, misses = 0
+            while !isFound, tries < Self.tries, misses < Self.paces.count {
+                tries += 1
+                guard try await open(places, at: tries > 1 ? Self.paces[1] : 1) else { continue }
+                misses += 1
+                guard hasPicture || receivers.company == .none else {
+                    try await ask()
+                    isFound = hasPicture
+                    if receivers.company == .none { misses -= 1 }
+                    continue
                 }
-                remote.openControls(at: pace)
-                try await pause(max(Self.opening, places.opening + spare) * pace)
-                for turn in 0..<back + places.page {
-                    remote.turnControls(isForward: turn >= back)
-                    try await pause(Self.turning * pace)
-                }
-                try await pause(Self.settling * pace)
-                remote.tap(at: places.button)
-                try await pause(max(Self.listing, places.listing + Self.spare) * pace)
                 for row in places.rows where !isFound {
                     if !hasPicture { remote.tap(at: CGPoint(x: Self.middle, y: row)) }
                     isFound = try await wait(Self.answer) { self.hasPicture }
@@ -139,8 +140,8 @@ final class MirrorStarter: ObservableObject {
         guard remote.state == .ready, screen.state == .live else { return }
         run(.learning) { [self] in
             guard try await hasPointer() else { return .ignored }
-            var page = 0, button: Sighting?
-            for pace in Self.paces + Self.paces.suffix(1) where button == nil {
+            var page = 0, searches = 0, button: Sighting?
+            for pace in Self.paces + Self.paces.suffix(1) where button == nil && searches < Self.paces.count {
                 try await goHome(at: pace)
                 house = glance
                 guard let opening = try await change(by: Self.opened, { self.remote.openControls(at: pace) }) else { continue }
@@ -153,6 +154,7 @@ final class MirrorStarter: ObservableObject {
                     guard button == nil, try await turn(isForward: true) else { break }
                     page += 1
                 }
+                searches += 1
             }
             guard let button else {
                 try await closeControls()
@@ -164,9 +166,8 @@ final class MirrorStarter: ObservableObject {
             let last = first == nil ? nil : try await find(2) { Self.row(in: $0, besides: known) }
             try await closeControls()
             guard let first, let last else { return .unseen }
-            let height = screen.shape.screen.height, isAbove = last.place.y < button.place.y - Self.above
-            let shifted = Self.drops.map { last.place.y + $0 / height }
-            let rows = isAbove ? Self.around.map { button.place.y + $0 / height } + shifted : shifted.reversed()
+            let isAbove = last.place.y < button.place.y - Self.above, height = screen.shape.screen.height
+            let rows = isAbove ? Self.aboveButton.map { button.place.y + $0 / height } : Self.belowName.map { last.place.y + $0 / height }
             places = Places(button: button.place, page: page, opening: button.time, listing: first.time, rows: rows)
             return .idle
         }
@@ -205,7 +206,36 @@ final class MirrorStarter: ObservableObject {
 
     private func goHome(at pace: Double) async throws {
         remote.push(.home)
-        try await pause(Self.leaving * pace)
+        try await rest(Self.leaving * pace)
+    }
+
+    private func open(_ places: Places, at pace: Double) async throws -> Bool {
+        try await goHome(at: pace)
+        var back = pace > 1 ? Self.pages : Self.pages - 1, spare = Self.spare
+        while remote.isGreeting {
+            remote.openControls(at: pace)
+            try await rest(Self.opening)
+            (back, spare) = (0, 0)
+        }
+        remote.openControls(at: pace)
+        guard try await rest(max(Self.opening, places.opening + spare) * pace) else { return false }
+        for turn in 0..<back + places.page {
+            remote.turnControls(isForward: turn >= back)
+            guard try await rest(Self.turning * pace) else { return false }
+        }
+        try await pause(Self.settling * pace)
+        remote.tap(at: places.button)
+        return try await rest(max(Self.listing, places.listing + Self.spare) * pace)
+    }
+
+    private func ask() async throws {
+        let end = Date() + Self.asking
+        while !hasPicture, receivers.company != .none, Date() < end {
+            let question = State.choosing(receivers.company)
+            if state != question { state = question }
+            try await pause(0.1)
+        }
+        state = .starting
     }
 
     private func turn(isForward: Bool) async throws -> Bool {
@@ -215,7 +245,7 @@ final class MirrorStarter: ObservableObject {
     private func change(by amount: Float, _ act: () -> Void) async throws -> Double? {
         let begun = Date(), before = glance
         act()
-        try await pause(Self.settling)
+        try await rest(Self.settling)
         var last = glance
         while -begun.timeIntervalSinceNow < Self.listing {
             try await pause(0.1)
@@ -233,7 +263,7 @@ final class MirrorStarter: ObservableObject {
         for count in 1...Self.farewells {
             let before = glance
             remote.push(.home)
-            try await pause(Self.leaving)
+            guard try await rest(Self.leaving) else { continue }
             guard screen.state == .live else {
                 if count > 1 { return }
                 continue
@@ -264,9 +294,23 @@ final class MirrorStarter: ObservableObject {
         return await Task.detached { PhoneReader.mirroringButton(in: frame) != nil || Self.row(in: frame) != nil }.value
     }
 
+    private var needsReceivers: Bool {
+        switch state {
+        case .learning, .starting, .choosing: true
+        case .idle, .ignored, .unseen, .failed: false
+        }
+    }
+
     private var hasPicture: Bool {
         if screen.state == .none { screen.look() }
         return screen.state != .none
+    }
+
+    @discardableResult
+    private func rest(_ time: Double) async throws -> Bool {
+        let end = Date() + time, late = await remote.finish()
+        try await pause(max(end.timeIntervalSinceNow, late < Self.lag ? Self.breath : Self.recovery))
+        return late < Self.stall
     }
 
     private func pause(_ time: Double) async throws {
