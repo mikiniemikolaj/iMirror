@@ -38,7 +38,6 @@ final class PhoneScreen: ObservableObject {
 
     func start() {
         isOn = true
-        ScreenDevices.allow()
         airPlay.hasCable = { [weak self] in self?.hasCable == true }
         for (index, source) in sources.enumerated() {
             source.onFrame = { [weak self] in self?.receive($0, from: index) }
@@ -47,6 +46,7 @@ final class PhoneScreen: ObservableObject {
             source.onStatus = { [weak self] in self?.follow($0, of: index) }
         }
         look()
+        ScreenDevices.prepare { [weak self] in self?.look() }
         search?.invalidate()
         search = .scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.look() }
     }

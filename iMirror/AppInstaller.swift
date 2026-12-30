@@ -6,6 +6,10 @@ struct AppInstaller {
     static let quietly = "opensQuietly"
 
     private static let name = "iMirror.app"
+    private static let reopening = """
+        while kill -0 "$0" 2>/dev/null; do sleep 0.1; done
+        /usr/bin/open -n "$@" || { sleep 1; exec /usr/bin/open -n "$@"; }
+        """
     private static let care = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSStrictValidate | kSecCSCheckNestedCode)
 
     private let app = Bundle.main.bundleURL.resolvingSymlinksInPath()
@@ -31,8 +35,7 @@ struct AppInstaller {
     func reopen(quietly isQuiet: Bool) throws {
         let process = Process()
         process.executableURL = URL(filePath: "/bin/sh")
-        process.arguments = ["-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open \"$@\"", String(getpid())]
-            + (isQuiet ? ["-g", app.path, "--args", "-\(Self.quietly)", "YES"] : [app.path])
+        process.arguments = ["-c", Self.reopening, String(getpid())] + (isQuiet ? ["-g", app.path, "--args", "-\(Self.quietly)", "YES"] : [app.path])
         try process.run()
     }
 

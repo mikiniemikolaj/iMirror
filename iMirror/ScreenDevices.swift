@@ -5,14 +5,34 @@ import IOKit
 enum ScreenDevices {
     static let model = "iOS Device"
 
-    private static let search = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .muxed, position: .unspecified)
+    private static let queue = DispatchQueue(label: "pl.michal.iMirror.devices", qos: .userInitiated)
+    private static var search: AVCaptureDevice.DiscoverySession?
 
     static var owners: [PictureOwner] {
         let ready = phones.map(owner)
         return plugged.map { cable in ready.first { $0.cable == cable } ?? PictureOwner(name: "", cable: cable) }
     }
 
-    static func allow() {
+    static func prepare(_ isDone: @escaping () -> Void) {
+        guard search == nil else { return isDone() }
+        queue.async {
+            allow()
+            DispatchQueue.main.async {
+                search = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .muxed, position: .unspecified)
+                isDone()
+            }
+        }
+    }
+
+    static var phones: [AVCaptureDevice] {
+        search?.devices.filter { $0.modelID == model } ?? []
+    }
+
+    static func owner(of phone: AVCaptureDevice) -> PictureOwner {
+        PictureOwner(name: phone.localizedName, cable: plain(phone.uniqueID))
+    }
+
+    private static func allow() {
         var address = CMIOObjectPropertyAddress(
             mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyAllowScreenCaptureDevices),
             mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
@@ -20,14 +40,6 @@ enum ScreenDevices {
         )
         var allowed: UInt32 = 1
         CMIOObjectSetPropertyData(CMIOObjectID(kCMIOObjectSystemObject), &address, 0, nil, UInt32(MemoryLayout<UInt32>.size), &allowed)
-    }
-
-    static var phones: [AVCaptureDevice] {
-        search.devices.filter { $0.modelID == model }
-    }
-
-    static func owner(of phone: AVCaptureDevice) -> PictureOwner {
-        PictureOwner(name: phone.localizedName, cable: plain(phone.uniqueID))
     }
 
     private static var plugged: [String] {
