@@ -2,6 +2,12 @@ import AppKit
 import AVFoundation
 
 final class PhoneView: NSView {
+    enum Touch {
+        case began
+        case moved
+        case ended
+    }
+
     enum Zone {
         case screen(CGPoint)
         case corner(PhoneCorner)
@@ -9,7 +15,9 @@ final class PhoneView: NSView {
         case outside
     }
 
-    var onTap: ((CGPoint) -> Bool)?
+    var onTouch: ((Touch, CGPoint) -> Bool)?
+    var onHover: ((CGPoint) -> Void)?
+    var onScroll: ((NSEvent, CGPoint, CGVector) -> Void)?
     var onMove: ((NSEvent) -> Void)?
     var onResize: ((PhoneCorner, NSEvent) -> Void)?
     var onPinch: ((NSEvent) -> Void)?
@@ -20,6 +28,7 @@ final class PhoneView: NSView {
     private let picture = PhonePicture()
     private let feed: FrameFeed
     private var watch: UUID?
+    private var isTouching = false
 
     init(feed: FrameFeed) {
         self.feed = feed
@@ -77,7 +86,11 @@ final class PhoneView: NSView {
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .cursorUpdate, .activeAlways, .inVisibleRect], owner: self))
     }
 
-    override func mouseMoved(with event: NSEvent) { updateCursor(event) }
+    override func mouseMoved(with event: NSEvent) {
+        updateCursor(event)
+        guard picture.isVisible, case .screen(let point) = zone(at: convert(event.locationInWindow, from: nil)) else { return }
+        onHover?(point)
+    }
 
     override func cursorUpdate(with event: NSEvent) { updateCursor(event) }
 
@@ -85,7 +98,8 @@ final class PhoneView: NSView {
         let place = convert(event.locationInWindow, from: nil)
         switch zone(at: place) {
         case .screen(let point) where picture.isVisible:
-            if onTap?(point) == true { ripple(at: place) }
+            isTouching = onTouch?(.began, point) == true
+            if isTouching { ripple(at: place) }
         case .corner(let corner):
             onResize?(corner, event)
         case .screen, .edge, .outside:
@@ -93,7 +107,31 @@ final class PhoneView: NSView {
         }
     }
 
+    override func mouseDragged(with event: NSEvent) { follow(event, .moved) }
+
+    override func mouseUp(with event: NSEvent) {
+        follow(event, .ended)
+        isTouching = false
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        let place = convert(event.locationInWindow, from: nil)
+        guard picture.isVisible, case .screen(let point) = zone(at: place) else { return }
+        let end = self.point(at: CGPoint(x: place.x + event.scrollingDeltaX, y: place.y + event.scrollingDeltaY))
+        onScroll?(event, point, CGVector(dx: end.x - point.x, dy: end.y - point.y))
+    }
+
     override func magnify(with event: NSEvent) { onPinch?(event) }
+
+    private func follow(_ event: NSEvent, _ touch: Touch) {
+        guard isTouching else { return }
+        _ = onTouch?(touch, point(at: convert(event.locationInWindow, from: nil)))
+    }
+
+    private func point(at place: CGPoint) -> CGPoint {
+        guard let layer else { return .zero }
+        return picture.place(of: phone.glass.convert(phone.convert(place, from: layer), from: phone))
+    }
 
     private func updateCursor(_ event: NSEvent) {
         if case .corner(let corner) = zone(at: convert(event.locationInWindow, from: nil)) {

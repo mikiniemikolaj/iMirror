@@ -43,11 +43,17 @@ final class PhoneStage: NSObject, ObservableObject {
         window = PhoneWindow(content: phone)
         super.init()
         [message, notice, bar].forEach(phone.addSubview)
-        phone.onTap = { [weak remote] point in
+        phone.onTouch = { [weak remote] touch, point in
             guard let remote, remote.state == .ready else { return false }
-            remote.tap(at: point)
+            switch touch {
+            case .began: remote.press(at: point)
+            case .moved: remote.drag(to: point)
+            case .ended: remote.release()
+            }
             return true
         }
+        phone.onHover = { [weak remote] in remote?.hover(at: $0) }
+        phone.onScroll = { [weak remote] in remote?.scroll($0, from: $1, by: $2) }
         phone.onMove = { [weak self] in self?.move(with: $0) }
         phone.onResize = { [weak self] in self?.resize(from: $0, with: $1) }
         phone.onPinch = { [weak self] in self?.pinch(with: $0) }
@@ -111,6 +117,7 @@ final class PhoneStage: NSObject, ObservableObject {
         phone.showPicture(isLive)
         if isLive { window.orderFrontRegardless() }
         phone.setWide(isWide)
+        remote.turn(isWide: isWide)
         message.isHidden = false
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.3

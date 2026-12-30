@@ -104,8 +104,9 @@ enum HIDLayout {
 }
 
 enum HIDPayload {
-    static func position(_ point: CGPoint, buttons: UInt8 = 0) -> Data {
-        Data([buttons] + axis(point.x).littleEndianBytes + axis(point.y).littleEndianBytes)
+    static func position(_ point: CGPoint, isShifted: Bool = false) -> Data {
+        let x = axis(point.x)
+        return Data([0] + (isShifted ? x ^ 1 : x).littleEndianBytes + axis(point.y).littleEndianBytes)
     }
 
     static func motion(x: Int16 = 0, y: Int16 = 0, wheel: Int8 = 0, pan: Int8 = 0, buttons: UInt8 = 0) -> Data {

@@ -1,3 +1,4 @@
+import AppKit
 import CoreBluetooth
 
 final class PhoneRemote: NSObject, ObservableObject {
@@ -12,15 +13,15 @@ final class PhoneRemote: NSObject, ObservableObject {
 
     @Published private(set) var state = State.askingForBluetooth
 
-    private static let settle = 0.1
-    private static let hold = 0.12
-    private static let pause = 0.25
+    private static let rest = 0.05
 
     private let link = PhoneLink()
+    private lazy var touch = PhoneTouch(link: link)
+    private lazy var swipe = PhoneSwipe(touch: touch)
+    private var hovering: DispatchWorkItem?
     private var bluetooth: CBCentralManager?
     private var retry: Timer?
     private var failures = 0
-    private var nextTap = DispatchTime.now()
 
     func start() {
         link.onChange = { [weak self] in self?.follow($0) }
@@ -41,20 +42,36 @@ final class PhoneRemote: NSObject, ObservableObject {
         }
     }
 
-    func move(to point: CGPoint) {
-        link.send(.position, HIDPayload.position(point))
+    func hover(at point: CGPoint) {
+        hovering?.cancel()
+        guard state == .ready else { return }
+        let work = DispatchWorkItem { [touch] in touch.hover(at: point) }
+        hovering = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.rest, execute: work)
     }
 
-    func tap(at point: CGPoint) {
-        let start = max(.now(), nextTap)
-        nextTap = start + Self.settle + Self.hold + Self.pause
-        DispatchQueue.main.asyncAfter(deadline: start) { [self] in move(to: point) }
-        DispatchQueue.main.asyncAfter(deadline: start + Self.settle) { [link] in
-            link.send(.motion, HIDPayload.motion(buttons: 1))
-        }
-        DispatchQueue.main.asyncAfter(deadline: start + Self.settle + Self.hold) { [link] in
-            link.send(.motion, HIDPayload.motion())
-        }
+    func press(at point: CGPoint) {
+        hovering?.cancel()
+        touch.press(at: point)
+    }
+
+    func drag(to point: CGPoint) {
+        touch.drag(to: point)
+    }
+
+    func release() {
+        touch.release()
+    }
+
+    func scroll(_ event: NSEvent, from point: CGPoint, by delta: CGVector) {
+        hovering?.cancel()
+        guard state == .ready else { return }
+        swipe.follow(event, from: point, by: delta)
+    }
+
+    func turn(isWide: Bool) {
+        touch.turn(isWide: isWide)
+        swipe.turn(isWide: isWide)
     }
 
     private func follow(_ status: PhoneLink.Status) {
@@ -65,6 +82,7 @@ final class PhoneRemote: NSObject, ObservableObject {
             failures = 0
             state = .ready
         case .closed:
+            touch.forget()
             state = .connecting
             connectLater()
         case .notPaired:
