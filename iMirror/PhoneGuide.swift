@@ -27,7 +27,7 @@ final class PhoneGuide: ObservableObject {
 
     private static let memory = "isGuideDone"
     private static let place = "guideStep"
-    private static let once: [Step] = [.welcome, .bluetooth, .recording]
+    private static let once: [Step] = [.bluetooth, .recording]
     private static let all = Step.allCases.filter { AirPlayReceiver.hasWindow || $0 != .recording && $0 != .starting }
     private static let rest = 2.0
 
@@ -64,11 +64,11 @@ final class PhoneGuide: ObservableObject {
     var choices: [PhoneFinder.Found] { step == .pairing && !isPairing && !isDone(.pairing) ? book.others : [] }
 
     func add() {
-        steps = Self.all.filter { !Self.once.contains($0) || $0 == .recording && !isDone($0) }
+        steps = Self.all.filter { $0 != .welcome && !(Self.once.contains($0) && isDone($0)) }
         isAdding = true
         isPairing = false
         known = nil
-        open(at: .pairing)
+        open(at: isDone(.bluetooth) ? .pairing : .bluetooth)
         Task {
             await book.look()
             known = book.others
@@ -78,7 +78,7 @@ final class PhoneGuide: ObservableObject {
     func add(_ found: PhoneFinder.Found) {
         add()
         take(found)
-        go(to: .pointer)
+        if step != .bluetooth { go(to: .pointer) }
     }
 
     func take(_ found: PhoneFinder.Found) {

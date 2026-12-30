@@ -43,10 +43,10 @@ struct PhoneMessage: View {
         }
         .environment(\.colorScheme, .dark)
         .onReceive(screen.$state.combineLatest(remote.$state, starter.$state, starter.$isLearned)) { picture, control, start, isLearned in
-            show(Content(picture, start: start, canStart: isLearned && control == .ready, choice: choice), instead: picture)
+            show(Content(picture, start: start, control: control, isLearned: isLearned, choice: choice), instead: picture)
         }
         .onChange(of: choice) { _, choice in
-            show(Content(screen.state, start: starter.state, canStart: starter.isLearned && remote.state == .ready, choice: choice), instead: screen.state)
+            show(Content(screen.state, start: starter.state, control: remote.state, isLearned: starter.isLearned, choice: choice), instead: screen.state)
         }
     }
 
@@ -173,7 +173,8 @@ private extension PhoneMessage {
         private static let macName = Host.current().localizedName.map { "„\($0)”" } ?? "tego Maca"
         private static var names: SettingNames { .phone }
 
-        init(_ state: PictureStatus, start: MirrorStarter.State = .idle, canStart: Bool = false, choice: Choice = .made) {
+        init(_ state: PictureStatus, start: MirrorStarter.State = .idle, control: PhoneRemote.State = .off, isLearned: Bool = false, choice: Choice = .made) {
+            let canStart = isLearned && control == .ready, problem = AirPlayReceiver.hasWindow ? control : .off
             switch state {
             case .none where choice == .empty:
                 symbol = "plus"
@@ -201,6 +202,21 @@ private extension PhoneMessage {
                 detail = "Stuknij na liście \(Self.macName). Bez zgody na sieć lokalną iMirror nie wie, czy w\u{00A0}pobliżu nie ma telewizora."
                 action = .settings(.localNetwork)
                 isWaiting = true
+            case .none where problem == .bluetoothOff:
+                symbol = "cursorarrow.slash"
+                title = "Włącz Bluetooth na Macu"
+                detail = "Bez niego iMirror nie steruje iPhone'em i\u{00A0}nie włącza obrazu sam."
+                action = .settings(.bluetooth)
+            case .none where problem == .bluetoothDenied:
+                symbol = "cursorarrow.slash"
+                title = "Brak zgody na Bluetooth"
+                detail = "Włącz iMirror w\u{00A0}ustawieniach prywatności. Bez tego nie steruje iPhone'em."
+                action = .settings(.bluetoothAccess)
+            case .none where problem == .notPaired:
+                symbol = "iphone.gen3.slash"
+                title = "Sparuj iPhone'a jeszcze raz"
+                detail = "Nie ma go już na liście urządzeń Bluetooth tego Maca. Sparuj go w\u{00A0}ustawieniach."
+                action = .settings(.bluetooth)
             case .none where start == .failed:
                 symbol = "iphone.gen3.slash"
                 title = "Nie udało się połączyć"

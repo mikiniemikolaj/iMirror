@@ -62,7 +62,7 @@ struct GuideView: View {
             if !guide.isAdding, guide.choices.isEmpty {
                 GlassButton(title: guide.isDone(step) && page.isOptional ? "Dalej" : page.next, isMain: !page.isOptional || guide.isDone(step), scale: scale, action: guide.next)
             }
-            GlassLink(title: step == .welcome ? "Pomiń przewodnik" : guide.isAdding ? "Anuluj" : "Wstecz", scale: scale, action: step == .welcome ? guide.end : guide.back)
+            GlassLink(title: step == .welcome ? "Pomiń przewodnik" : guide.isAdding ? "Anuluj" : "Wstecz", scale: scale, action: step == .welcome || guide.isAdding ? guide.end : guide.back)
                 .opacity(step == .ready ? 0 : 1)
                 .padding(.top, 14 * scale)
                 .padding(.bottom, 40 * scale)
