@@ -114,6 +114,10 @@ enum HIDPayload {
             + [UInt8(bitPattern: wheel), UInt8(bitPattern: pan)])
     }
 
+    static func keyboard(_ keys: [UInt8] = [], modifiers: UInt8 = 0) -> Data {
+        Data([modifiers, 0] + (keys + [UInt8](repeating: 0, count: 6)).prefix(6))
+    }
+
     static func media(_ usage: UInt16 = 0) -> Data {
         Data(usage.littleEndianBytes)
     }

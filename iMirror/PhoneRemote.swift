@@ -21,6 +21,7 @@ final class PhoneRemote: NSObject, ObservableObject {
     private let link = PhoneLink()
     private lazy var touch = PhoneTouch(link: link)
     private lazy var swipe = PhoneSwipe(touch: touch)
+    private lazy var keys = PhoneKeys(link: link)
     private var hovering: DispatchWorkItem?
     private var bluetooth: CBCentralManager?
     private var retry: Timer?
@@ -72,6 +73,15 @@ final class PhoneRemote: NSObject, ObservableObject {
         swipe.follow(event, from: point, by: delta)
     }
 
+    func type(_ event: NSEvent) {
+        guard state == .ready else { return }
+        keys.follow(event)
+    }
+
+    func stopTyping() {
+        keys.release()
+    }
+
     func turn(isWide: Bool) {
         touch.turn(isWide: isWide)
         swipe.turn(isWide: isWide)
@@ -103,6 +113,7 @@ final class PhoneRemote: NSObject, ObservableObject {
             state = .ready
         case .closed:
             touch.forget()
+            keys.forget()
             state = .connecting
             connectLater()
         case .notPaired:

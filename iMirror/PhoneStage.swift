@@ -73,6 +73,7 @@ final class PhoneStage: NSObject, ObservableObject {
         settle(to: target)
         watchScreen()
         watchPointer()
+        watchKeys()
         NotificationCenter.default.addObserver(self, selector: #selector(windowMoved), name: NSWindow.didMoveNotification, object: window)
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appActivated), name: NSWorkspace.didActivateApplicationNotification, object: nil)
@@ -334,6 +335,23 @@ extension PhoneStage {
         }
         followPointer()
     }
+
+    private func watchKeys() {
+        NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
+            MainActor.assumeIsolated { self?.type(event) } == true ? nil : event
+        }
+        NotificationCenter.default.addObserver(self, selector: #selector(windowLostKeys), name: NSWindow.didResignKeyNotification, object: window)
+    }
+
+    private func type(_ event: NSEvent) -> Bool {
+        guard event.window === window else { return false }
+        let isShortcut = event.type == .keyDown && event.modifierFlags.contains(.command)
+        if isShortcut, NSApp.mainMenu?.performKeyEquivalent(with: event) == true { return true }
+        if screen.state == .live { remote.type(event) }
+        return true
+    }
+
+    @objc private func windowLostKeys() { remote.stopTyping() }
 
     private func followPointer() {
         guard NSEvent.pressedMouseButtons == 0 else { return }
