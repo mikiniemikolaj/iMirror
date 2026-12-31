@@ -1,137 +1,140 @@
 <p align="center">
-  <img src="iMirror/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="128" alt="Ikona iMirror">
+  <img src="iMirror/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="128" alt="iMirror icon">
 </p>
 
 <h1 align="center">iMirror</h1>
 
-<p align="center">Ekran iPhone'a na Macu, którym sterujesz myszą, gładzikiem i klawiaturą. Bez kabla i bez instalowania czegokolwiek na telefonie.</p>
+<p align="center">Your iPhone's screen on your Mac, controlled with your mouse, trackpad, and keyboard. No cable, and nothing to install on your phone.</p>
+
+<p align="center"><strong>English</strong> · <a href="README.pl.md">Polski</a></p>
 
 <p align="center">
-  <img src="docs/imirror.png" width="820" alt="Okno iMirror z ekranem iPhone'a, panel z górnego paska i lista iPhone'ów">
+  <img src="docs/imirror-en.png" width="820" alt="The iMirror window with an iPhone's screen, the menu bar panel, and the list of iPhones">
   <br>
-  <em>Na obrazku jest przykładowy ekran.</em>
+  <em>The picture shows a sample screen.</em>
 </p>
 
 <p align="center">
-  <a href="https://github.com/mikiniemikolaj/iMirror/releases/latest/download/iMirror.dmg"><strong>Pobierz iMirror</strong></a>
+  <a href="https://github.com/mikiniemikolaj/iMirror/releases/latest/download/iMirror.dmg"><strong>Download iMirror</strong></a>
   <br>
-  Za darmo, na macOS 14.2 i nowszy.
+  Free, for macOS 14.2 or later.
 </p>
 
-## Co potrafi
+## What it does
 
-- **Obraz bez kabla:** pokazuje ekran iPhone'a w oknie w kształcie telefonu, do 60 klatek na sekundę. Okno obraca się razem z telefonem i płynnie zmienia wielkość.
-- **Obraz po kablu:** gdy podłączysz iPhone'a do Maca, iMirror sam przełącza się na kabel, bo wtedy obraz jest najszybszy.
-- **Samodzielne łączenie:** po otwarciu iMirror sam włącza Screen Mirroring na odblokowanym iPhonie. Okno Apple nie pojawia się na ekranie, widać tylko iMirror. Gdy w pobliżu jest też telewizor lub inny odbiornik AirPlay, iMirror tylko otwiera listę, a Maca wybierasz na iPhonie sam. Dzięki temu Twój ekran nie trafi na telewizor.
-- **Kilka iPhone'ów:** iMirror zapamiętuje Twoje telefony i pokazuje, które są w pobliżu. Listę otworzysz skrótem <kbd>⌘</kbd> <kbd>3</kbd> albo z paska nad oknem, a kliknięcie łączy z wybranym.
-- **Kształt Twojego modelu:** okno wygląda jak Twój iPhone, z Dynamic Island, notchem albo przyciskiem początkowym. iMirror rozpoznaje model po rozmiarze ekranu, a możesz go też wybrać w menu telefonu na liście.
-- **Sterowanie:** kliknięcie to dotknięcie. Możesz też przytrzymać, przeciągnąć i przewijać gładzikiem albo kółkiem myszy.
-- **Pisanie:** klawiatura Maca pisze na iPhonie, także po polsku.
-- **Szybkie przyciski:** ekran początkowy, przełącznik aplikacji i blokada.
-- **Dźwięk:** iPhone gra przez Maca, a jednym kliknięciem go wyciszysz.
-- **Zrzuty i nagrania:** zapisują się w folderze Obrazy/iMirror. Miniaturę od razu przeciągniesz do innej aplikacji.
-- **Górny pasek:** ikona pokazuje stan połączenia i otwiera iMirror jednym kliknięciem.
-- **Aktualizacje:** gdy na GitHubie pojawi się nowa wersja, iMirror sam pokaże to w oknie i kropką na ikonie w górnym pasku. Jedno kliknięcie ją instaluje.
-- **Przewodnik:** przy pierwszym uruchomieniu prowadzi krok po kroku. Wrócisz do niego w menu **iMirror → Przewodnik**.
+- **Wireless screen:** shows your iPhone's screen in a phone-shaped window, at up to 60 frames per second. The window rotates with your phone and resizes smoothly.
+- **Screen over a cable:** when you plug your iPhone into your Mac, iMirror switches to the cable by itself, because that gives the fastest picture.
+- **Automatic connection:** when you open iMirror, it turns on Screen Mirroring on your unlocked iPhone by itself. Apple's own window stays out of sight, so all you see is iMirror. If there's a TV or another AirPlay receiver nearby, iMirror only opens the list, and you choose your Mac on the iPhone yourself. That way your screen won't end up on the TV.
+- **Several iPhones:** iMirror remembers your phones and shows which ones are nearby. Open the list with <kbd>⌘</kbd> <kbd>3</kbd> or from the bar above the window, then click the one you want to connect to.
+- **The shape of your model:** the window looks like your iPhone, with a Dynamic Island, a notch, or a Home button. iMirror recognizes the model by its screen size, and you can also pick it in the phone's menu on the list.
+- **Control:** a click is a tap. You can also press and hold, drag, and scroll with your trackpad or mouse wheel.
+- **Typing:** your Mac's keyboard types on your iPhone, including Polish letters.
+- **Quick buttons:** Home Screen, App Switcher, and Lock Screen.
+- **Sound:** your iPhone plays through your Mac, and one click mutes it.
+- **Screenshots and recordings:** they're saved in the Pictures/iMirror folder. You can drag the thumbnail straight into another app.
+- **Menu bar:** the icon shows the connection status and opens iMirror with one click.
+- **Updates:** when a new version appears on GitHub, iMirror tells you in its window and with a dot on the menu bar icon. One click installs it.
+- **Guide:** it walks you through the first launch step by step. You can come back to it in **iMirror → Setup Guide**.
+- **English and Polish:** iMirror picks the language by itself, and you can change it in **iMirror → Language**.
 
-## Wymagania
+## Requirements
 
-| | macOS 27.3 i nowszy | macOS 14.2–27.2 |
+| | macOS 27.3 or later | macOS 14.2–27.2 |
 |---|---|---|
-| Obraz po kablu, sterowanie, pisanie, zrzuty i nagrania | tak | tak |
-| Obraz bez kabla i samodzielne łączenie | tak | nie |
+| Screen over a cable, control, typing, screenshots, and recordings | yes | yes |
+| Wireless screen and automatic connection | yes | no |
 
-iPhone musi mieć AssistiveTouch z obsługą myszy, czyli iOS 13.4 lub nowszy. Mac może mieć procesor Apple albo Intel, ale macOS 27 działa tylko na procesorach Apple, więc na Macu z Intelem obraz jest tylko po kablu.
+Your iPhone needs AssistiveTouch with mouse support, which means iOS 13.4 or later. Your Mac can have an Apple or Intel processor, but macOS 27 runs only on Apple processors, so on an Intel Mac you get the screen only over a cable.
 
-Na prawdziwych urządzeniach iMirror był sprawdzany tylko na MacBooku Air z macOS 27.3 i iPhonie 16 Pro z iOS 27.2. Inne modele i starsze systemy powinny działać tak samo, ale nikt tego jeszcze nie potwierdził.
+On real devices, iMirror has only been tested on a MacBook Air with macOS 27.3 and an iPhone 16 Pro with iOS 27.2. Other models and older systems should work the same way, but nobody has confirmed that yet.
 
-## Instalacja
+## Installation
 
-**[Pobierz iMirror.dmg](https://github.com/mikiniemikolaj/iMirror/releases/latest/download/iMirror.dmg)**, otwórz go i przeciągnij iMirror do folderu Aplikacje.
+**[Download iMirror.dmg](https://github.com/mikiniemikolaj/iMirror/releases/latest/download/iMirror.dmg)**, open it, and drag iMirror to the Applications folder.
 
-Aplikacja nie ma płatnego certyfikatu Apple, więc macOS zablokuje pierwsze uruchomienie. Zrób to raz:
+The app doesn't have a paid Apple certificate, so macOS blocks the first launch. Do this once:
 
-1. Otwórz iMirror z folderu Aplikacje i zamknij komunikat, że nie został otwarty. Nie przenoś go do Kosza.
-2. Wejdź w **System Settings → Privacy & Security** (Ustawienia systemowe → Prywatność i ochrona) i przewiń na sam dół.
-3. Przy iMirror kliknij **Open Anyway** (Otwórz mimo to) i potwierdź.
+1. Open iMirror from the Applications folder and close the message saying that it wasn't opened. Don't move it to the Trash.
+2. Go to **System Settings → Privacy & Security** and scroll all the way down.
+3. Click **Open Anyway** next to iMirror and confirm.
 
-Nowsze wersje iMirror instaluje potem sam, już bez tych kroków.
+After that, iMirror installs newer versions by itself, without these steps.
 
-Żeby usunąć iMirror, zakończ go i przenieś z folderu Aplikacje do Kosza. Na iPhonie wyłącz AssistiveTouch i usuń dwa skróty, jeśli je zrobiłeś.
+To remove iMirror, quit it and move it from the Applications folder to the Trash. On your iPhone, turn off AssistiveTouch and delete the two shortcuts if you made them.
 
-## Skróty
+## Keyboard shortcuts
 
-| Skrót | Co robi |
+| Shortcut | What it does |
 |---|---|
-| <kbd>⌘</kbd> <kbd>1</kbd> | ekran początkowy |
-| <kbd>⌘</kbd> <kbd>2</kbd> | przełącznik aplikacji |
-| <kbd>⌘</kbd> <kbd>3</kbd> | Twoje iPhone'y |
-| <kbd>⌘</kbd> <kbd>L</kbd> | zablokuj ekran |
-| <kbd>⌘</kbd> <kbd>S</kbd> | zrzut ekranu |
-| <kbd>⌘</kbd> <kbd>R</kbd> | zacznij i zakończ nagrywanie |
-| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>M</kbd> | wycisz dźwięk |
-| <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>0</kbd> | większe okno, mniejsze okno, rzeczywista wielkość |
+| <kbd>⌘</kbd> <kbd>1</kbd> | Home Screen |
+| <kbd>⌘</kbd> <kbd>2</kbd> | App Switcher |
+| <kbd>⌘</kbd> <kbd>3</kbd> | Your iPhones |
+| <kbd>⌘</kbd> <kbd>L</kbd> | Lock the screen |
+| <kbd>⌘</kbd> <kbd>S</kbd> | Take a screenshot |
+| <kbd>⌘</kbd> <kbd>R</kbd> | Start and stop recording |
+| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>M</kbd> | Mute the sound |
+| <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>0</kbd> | Larger window, smaller window, actual size |
 
-Pozostałe skróty z <kbd>⌘</kbd>, na przykład kopiowanie i wklejanie, trafiają do iPhone'a.
+All other shortcuts with <kbd>⌘</kbd>, such as copy and paste, go to your iPhone.
 
-## Pierwsze uruchomienie
+## First launch
 
-Przewodnik w aplikacji pokaże te same kroki, z nazwami po polsku albo po angielsku:
+The guide in the app shows you the same steps:
 
-1. Sparuj iPhone'a z Makiem przez Bluetooth.
-2. Na iPhonie włącz **AssistiveTouch** w **Settings → Accessibility → Touch** (Ustawienia → Dostępność → Dotyk).
-3. Zezwól iMirror na Bluetooth i nagrywanie ekranu na Macu.
-4. Na iPhonie otwórz **Control Center** (Centrum sterowania), stuknij **Screen Mirroring** (Klonowanie ekranu) i wybierz Maca. Jeśli Mac pokaże kod, wpisz go na iPhonie.
-5. Kliknij **Znajdź przycisk** i zezwól iMirror na dostęp do sieci lokalnej. Następnym razem włączy obraz sam.
-6. Zrób na iPhonie dwa skróty, żeby AssistiveTouch włączał się tylko na czas połączenia. Opis jest niżej.
+1. Pair your iPhone with your Mac over Bluetooth.
+2. On your iPhone, turn on **AssistiveTouch** in **Settings → Accessibility → Touch**.
+3. Allow iMirror to use Bluetooth and screen recording on your Mac.
+4. On your iPhone, open **Control Center**, tap **Screen Mirroring**, and choose your Mac. If your Mac shows a code, enter it on your iPhone.
+5. Click **Find the Button** and let iMirror access your local network. Next time, it will show your screen by itself.
+6. Make two shortcuts on your iPhone, so that AssistiveTouch is on only while you're connected. They're described below.
 
-Te kroki robisz tylko raz. Jeśli pominiesz piąty, Screen Mirroring włączasz na iPhonie za każdym razem. Gdy przestawisz przyciski w Control Center, wybierz w menu iMirror **Okno → Znajdź przycisk Screen Mirroring**. Bez szóstego AssistiveTouch musi być ciągle włączony.
+You only do this once. If you skip step 5, you turn on Screen Mirroring on your iPhone every time. If you rearrange the buttons in Control Center, choose **iMirror → Find the Screen Mirroring Button**. Without step 6, AssistiveTouch has to stay on all the time.
 
-Na liście nie ma Twojego Maca? W ustawieniach Maca, w **AirDrop & Continuity** (AirDrop i Continuity), włącz **AirPlay Receiver** (Odbiornik AirPlay) i wybierz **Anyone on the Same Network** (Każdy w tej samej sieci).
+Your Mac isn't on the list? In your Mac's settings, under **AirDrop & Continuity**, turn on **AirPlay Receiver** and choose **Anyone on the Same Network**.
 
-Na macOS starszym niż 27.3 zamiast kroków 4 i 5 podłącz iPhone'a kablem i stuknij na nim **Trust** (Zaufaj).
+On macOS older than 27.3, plug in your iPhone and tap **Trust** on it instead of doing steps 4 and 5.
 
-### Skróty, które włączają i wyłączają AssistiveTouch
+### Shortcuts that turn AssistiveTouch on and off
 
-Pierwszy skrót włącza AssistiveTouch, gdy iMirror łączy się z iPhone'em:
+The first shortcut turns on AssistiveTouch when iMirror connects to your iPhone:
 
-1. Na iPhonie otwórz **Shortcuts**, stuknij **+** na dole, a potem **Edit** w prawym górnym rogu.
-2. Stuknij **Automation**, przewiń do **Connectivity** i wybierz **Bluetooth**.
-3. Stuknij **Any Device**, zaznacz tylko swojego Maca i stuknij niebieski ptaszek u góry.
-4. W polu **Search** na dole wpisz AssistiveTouch i wybierz **Set AssistiveTouch**. Skrót ma teraz dwie linie: „When … is Connected” i „Turn AssistiveTouch On”.
-5. Stuknij strzałkę w lewym górnym rogu.
+1. On your iPhone, open **Shortcuts**, tap **+** at the bottom, then tap **Edit** in the top-right corner.
+2. Tap **Automation**, scroll to **Connectivity**, and choose **Bluetooth**.
+3. Tap **Any Device**, select only your Mac, and tap the blue checkmark at the top.
+4. In the **Search** field at the bottom, type AssistiveTouch and choose **Set AssistiveTouch**. The shortcut now has two lines: “When … is Connected” and “Turn AssistiveTouch On”.
+5. Tap the arrow in the top-left corner.
 
-Drugi skrót wyłącza AssistiveTouch, gdy zamkniesz iMirror. Zrób go tak samo, ale zmień **Connected** na **Disconnected** oraz **On** na **Off**.
+The second shortcut turns off AssistiveTouch when you close iMirror. Make it the same way, but change **Connected** to **Disconnected** and **On** to **Off**.
 
-Kopia przez **Duplicate** ma wyłączoną automatyzację, dlatego drugi skrót lepiej zrobić od początku.
+A copy made with **Duplicate** has its automation turned off, so it's better to make the second shortcut from scratch.
 
-## Czego iOS nie pozwala zrobić
+## What iOS doesn't allow
 
-- Gestów dwoma palcami, na przykład powiększania zdjęć rozsunięciem palców.
-- Ukrycia kółka wskaźnika. Rysuje je AssistiveTouch.
-- Pokazania klawiatury ekranowej w czasie połączenia. iPhone chowa ją, gdy ma podłączoną klawiaturę.
-- Klonowania zgaszonego ekranu. Gdy zablokujesz iPhone'a, obraz może się zatrzymać i czasem trzeba go włączyć jeszcze raz.
-- Pokazania filmów z zabezpieczeniem przed kopiowaniem. Zamiast nich widać czarny obraz.
+- Two-finger gestures, such as pinching to zoom in on a photo.
+- Hiding the pointer circle. AssistiveTouch draws it.
+- Showing the on-screen keyboard while connected. Your iPhone hides it when a keyboard is connected.
+- Mirroring a screen that's off. When you lock your iPhone, the picture may stop, and sometimes you have to turn it on again.
+- Showing videos with copy protection. You see a black picture instead.
 
-## Prywatność
+## Privacy
 
-Obraz i dźwięk z iPhone'a zostają na Macu. iMirror zapisuje tylko te zrzuty i nagrania, które sam zrobisz.
+Your iPhone's picture and sound stay on your Mac. iMirror saves only the screenshots and recordings that you make.
 
-Z internetem łączy się wyłącznie po to, żeby sprawdzić na GitHubie, czy jest nowa wersja, i ją pobrać. Robi to przy otwarciu i mniej więcej co 15 minut, gdy działa. Automatyczne sprawdzanie wyłączysz w menu **iMirror → Sprawdzaj aktualizacje automatycznie**.
+It uses the internet only to check GitHub for a new version and to download it. It does this when you open it and about every 15 minutes while it's running. You can turn off the automatic checks in **iMirror → Check for Updates Automatically**.
 
-## Jak to działa
+## How it works
 
-- **Obraz bez kabla** przychodzi przez AirPlay. Odbiera go macOS, a iMirror przechwytuje systemowe okno przez ScreenCaptureKit i rysuje je w swoim.
-- **Niewidoczny ekran** sprawia, że okna Apple nie widać. Gdy iMirror jest otwarty, tworzy na Macu dodatkowy ekran, na którym to okno się otwiera, a przy zamykaniu go usuwa. Na ten czas wyłącza też pełny ekran AirPlay, a potem przywraca Twoje ustawienie. Skrót <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>3</kbd> zapisuje wtedy także zrzut tego ekranu.
-- **Obraz po kablu** daje wbudowane w macOS przechwytywanie ekranu iPhone'a, to samo, z którego korzysta QuickTime Player. iPhone pokazuje wtedy godzinę 9:41.
-- **Samodzielne łączenie** działa tak, jak zrobiłby to człowiek: iMirror otwiera na iPhonie Control Center i stuka Screen Mirroring. iOS nie daje aplikacjom innego sposobu.
-- **Sieć lokalna** jest potrzebna tylko do sprawdzenia, jakie odbiorniki AirPlay są w pobliżu. iMirror niczego do nich nie wysyła. Bez tej zgody Maca na liście wybierasz sam.
-- **Sterowanie** działa przez Bluetooth. Mac przedstawia się iPhone'owi jako mysz i klawiatura, a dotknięcia wykonuje AssistiveTouch.
-- **Aktualizacja** pobiera plik DMG z najnowszego wydania na GitHubie. iMirror instaluje go tylko wtedy, gdy plik jest cały i podpisał go ten sam autor. iMirror uruchomiony prosto z pliku DMG otwiera zamiast tego stronę wydania, dlatego najpierw przenieś go do folderu Aplikacje.
-- **Wyciszanie** korzysta z Core Audio process taps, czyli wbudowanej w macOS funkcji przechwytywania dźwięku wybranej aplikacji.
+- **The wireless screen** arrives over AirPlay. macOS receives it, and iMirror captures the system window with ScreenCaptureKit and draws it in its own.
+- **An invisible display** keeps Apple's window out of sight. While iMirror is open, it adds an extra display to your Mac, where that window opens, and removes it when you close iMirror. It also turns off full screen for AirPlay during that time, then restores your setting. While that display exists, <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>3</kbd> saves a screenshot of it too.
+- **The screen over a cable** comes from the iPhone screen capture built into macOS, the same one QuickTime Player uses. Your iPhone shows 9:41 as the time while it's on.
+- **Automatic connection** works the way a person would do it: iMirror opens Control Center on your iPhone and taps Screen Mirroring. iOS doesn't give apps any other way.
+- **Local network access** is only for checking which AirPlay receivers are nearby. iMirror doesn't send anything to them. Without it, you choose your Mac from the list yourself.
+- **Control** works over Bluetooth. Your Mac acts as a mouse and keyboard for your iPhone, and AssistiveTouch does the tapping.
+- **An update** downloads the DMG file from the latest release on GitHub. iMirror installs it only if the file is complete and signed by the same author. If you run iMirror straight from the DMG file, it opens the release page instead, so move it to the Applications folder first.
+- **Muting** uses Core Audio process taps, a macOS feature that captures the sound of a chosen app.
 
-iMirror nie korzysta z iPhone Mirroring od Apple i nie zmienia żadnych zabezpieczeń systemu.
+iMirror doesn't use Apple's iPhone Mirroring and doesn't change any system security settings.
 
-## Licencja
+## License
 
-iMirror możesz za darmo pobrać i używać. Kod jest tu tylko do wglądu: bez zgody autora nie wolno go kopiować ani wykorzystywać. Szczegóły są w pliku [LICENSE](LICENSE).
+You can download and use iMirror for free. The code is here for viewing only: you may not copy or reuse it without the author's permission. See the [LICENSE](LICENSE) file for details.
