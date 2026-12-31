@@ -7,11 +7,17 @@ struct HoverBar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             WindowButton(symbol: "xmark", label: tr("Zamknij"), color: Color(red: 1, green: 0.37, blue: 0.34), action: stage.close)
             WindowButton(symbol: "minus", label: tr("Minimalizuj"), color: Color(red: 1, green: 0.74, blue: 0.18), action: stage.minimize)
             line
             IconButton(symbol: "iphone.gen3", label: tr("Twoje iPhone'y")) { stage.isListShown ? stage.hidePhones() : stage.showPhones() }
+            IconButton(
+                symbol: stage.staysOnTop ? "pin.fill" : "pin",
+                label: stage.staysOnTop ? tr("Nie trzymaj na wierzchu") : tr("Trzymaj na wierzchu"),
+                color: stage.staysOnTop ? .blue : .primary,
+                action: stage.toggleOnTop
+            )
             line
             ForEach(PhoneButton.allCases, id: \.self) { button in
                 IconButton(symbol: button.symbol, label: button.title) { stage.push(button) }

@@ -32,6 +32,7 @@
 - **Szybkie przyciski:** ekran początkowy, przełącznik aplikacji i blokada.
 - **Dźwięk:** iPhone gra przez Maca, a jednym kliknięciem go wyciszysz.
 - **Zrzuty i nagrania:** zapisują się w folderze Obrazy/iMirror. Miniaturę od razu przeciągniesz do innej aplikacji.
+- **Zawsze na wierzchu:** pinezka w pasku nad oknem sprawia, że iMirror zostaje nad innymi aplikacjami, także tymi na pełnym ekranie.
 - **Górny pasek:** ikona pokazuje stan połączenia i otwiera iMirror jednym kliknięciem.
 - **Aktualizacje:** gdy na GitHubie pojawi się nowa wersja, iMirror sam pokaże to w oknie i kropką na ikonie w górnym pasku. Jedno kliknięcie ją instaluje.
 - **Przewodnik:** przy pierwszym uruchomieniu prowadzi krok po kroku. Wrócisz do niego w menu **iMirror → Przewodnik**.
@@ -73,6 +74,7 @@ Nowsze wersje iMirror instaluje potem sam, już bez tych kroków.
 | <kbd>⌘</kbd> <kbd>S</kbd> | zrzut ekranu |
 | <kbd>⌘</kbd> <kbd>R</kbd> | zacznij i zakończ nagrywanie |
 | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>M</kbd> | wycisz dźwięk |
+| <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>T</kbd> | okno zawsze na wierzchu |
 | <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>0</kbd> | większe okno, mniejsze okno, rzeczywista wielkość |
 
 Pozostałe skróty z <kbd>⌘</kbd>, na przykład kopiowanie i wklejanie, trafiają do iPhone'a.

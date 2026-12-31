@@ -7,13 +7,14 @@ final class PhoneStage: NSObject, ObservableObject {
     @Published private(set) var isBarShown = false
     @Published private(set) var isOpen = false
     @Published private(set) var isListShown = false
+    @Published private(set) var staysOnTop = UserDefaults.standard.bool(forKey: PhoneStage.onTop)
 
     var onClose: (() -> Void)?
     var onChoose: ((Phone.ID) -> Void)?
     var onRemove: ((Phone.ID) -> Void)?
 
     private static let zoomStep: CGFloat = 1.12
-    private static let barSize = CGSize(width: 424, height: 40)
+    private static let barSize = CGSize(width: 432, height: 40)
     private static let noticeSize = CGSize(width: 300, height: 34)
     private static let margin = CGSize(width: 46, height: 62)
     private static let topRoom: CGFloat = 52
@@ -21,6 +22,7 @@ final class PhoneStage: NSObject, ObservableObject {
     private static let visiblePart: CGFloat = 90
     private static let previewShare: CGFloat = 0.23
     private static let memory = "phonePlace"
+    private static let onTop = "staysOnTop"
     private static let escape: UInt16 = 53
     private static let edits = ["x": #selector(NSText.cut), "c": #selector(NSText.copy(_:)), "v": #selector(NSText.paste), "a": #selector(NSText.selectAll)]
 
@@ -70,6 +72,7 @@ final class PhoneStage: NSObject, ObservableObject {
         phone = PhoneView(feed: screen.feed)
         window = PhoneWindow(content: phone)
         super.init()
+        window.staysOnTop = staysOnTop
         [message, preview, lesson, list, notice, badge, bar, news].forEach(phone.addSubview)
         [lesson, list, news].forEach { $0.isHidden = true }
         shots.onPicture = { [weak phone] in phone?.flash() }
@@ -181,6 +184,12 @@ final class PhoneStage: NSObject, ObservableObject {
     func vanish() { window.orderOut(nil) }
 
     func minimize() { window.performMiniaturize(nil) }
+
+    @objc func toggleOnTop() {
+        staysOnTop.toggle()
+        window.staysOnTop = staysOnTop
+        UserDefaults.standard.set(staysOnTop, forKey: Self.onTop)
+    }
 
     @objc func makeBigger() { zoom(to: target.scale * Self.zoomStep) }
 
@@ -356,9 +365,11 @@ extension PhoneStage {
 
     private func apply() {
         let frame = frame(of: pose)
-        let side = max(Self.margin.width, (Self.barSize.width - frame.width) / 2)
-        room = frame.insetBy(dx: -side, dy: -Self.margin.height).integral
         let middle = CGPoint(x: frame.midX, y: frame.midY)
+        let area = area(around: middle)
+        let barMiddle = Self.keep(middle.x, wide: Self.barSize.width, in: area)
+        let side = max(Self.margin.width, Self.barSize.width / 2 + abs(barMiddle - middle.x) - frame.width / 2)
+        room = frame.insetBy(dx: -side, dy: -Self.margin.height).integral
         isApplying = true
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -373,15 +384,19 @@ extension PhoneStage {
         let across = (isUpright ? shape.edge.width : shape.edge.height) * pose.scale, along = (isUpright ? shape.edge.height : shape.edge.width) * pose.scale
         let length = max(frame.width, frame.height) * Self.previewShare
         let corner = CGRect(x: frame.minX + across + inset, y: frame.minY + along + inset, width: length, height: length)
-        place(bar, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 8 + Self.barSize.height / 2))
-        place(badge, size: Self.barSize, middle: CGPoint(x: middle.x, y: frame.maxY + 6 + Self.barSize.height / 2))
+        place(bar, size: Self.barSize, middle: CGPoint(x: barMiddle, y: frame.maxY + 8 + Self.barSize.height / 2))
+        place(badge, size: Self.barSize, middle: CGPoint(x: barMiddle, y: frame.maxY + 6 + Self.barSize.height / 2))
         place(preview, size: corner.size, middle: CGPoint(x: corner.midX, y: corner.midY))
         let width = min(frame.width - 2 * inset, UpdateNotice.size.width), height = UpdateNotice.size.height
         let drop = pose.turn.rounded() == 0 ? PhoneMessage.top * pose.scale : inset
         place(news, size: CGSize(width: width, height: height), middle: CGPoint(x: middle.x, y: frame.maxY - drop - height / 2))
-        place(notice, size: Self.noticeSize, middle: CGPoint(x: middle.x, y: frame.minY - 9 - Self.noticeSize.height / 2))
+        place(notice, size: Self.noticeSize, middle: CGPoint(x: Self.keep(middle.x, wide: Self.noticeSize.width, in: area), y: frame.minY - 9 - Self.noticeSize.height / 2))
         CATransaction.commit()
         isApplying = false
+    }
+
+    private static func keep(_ x: CGFloat, wide width: CGFloat, in area: CGRect) -> CGFloat {
+        min(max(x, area.minX + width / 2), area.maxX - width / 2)
     }
 
     private func inside(_ point: CGPoint) -> CGPoint {
@@ -527,6 +542,8 @@ extension PhoneStage: NSMenuItemValidation {
             return screen.state == .live
         case #selector(checkForUpdates):
             return !update.isBusy && guide.step == nil
+        case #selector(toggleOnTop):
+            item.state = staysOnTop ? .on : .off
         case #selector(toggleUpdates):
             item.state = update.isOn ? .on : .off
         case #selector(chooseLanguage):

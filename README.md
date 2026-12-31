@@ -32,6 +32,7 @@
 - **Quick buttons:** Home Screen, App Switcher, and Lock Screen.
 - **Sound:** your iPhone plays through your Mac, and one click mutes it.
 - **Screenshots and recordings:** they're saved in the Pictures/iMirror folder. You can drag the thumbnail straight into another app.
+- **Always on top:** the pin in the bar above the window keeps iMirror above your other apps, including full-screen ones.
 - **Menu bar:** the icon shows the connection status and opens iMirror with one click.
 - **Updates:** when a new version appears on GitHub, iMirror tells you in its window and with a dot on the menu bar icon. One click installs it.
 - **Guide:** it walks you through the first launch step by step. You can come back to it in **iMirror → Setup Guide**.
@@ -73,6 +74,7 @@ To remove iMirror, quit it and move it from the Applications folder to the Trash
 | <kbd>⌘</kbd> <kbd>S</kbd> | Take a screenshot |
 | <kbd>⌘</kbd> <kbd>R</kbd> | Start and stop recording |
 | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>M</kbd> | Mute the sound |
+| <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>T</kbd> | Keep the window on top |
 | <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>0</kbd> | Larger window, smaller window, actual size |
 
 All other shortcuts with <kbd>⌘</kbd>, such as copy and paste, go to your iPhone.

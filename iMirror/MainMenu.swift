@@ -52,7 +52,9 @@ enum MainMenu {
                 bigger,
                 alsoBigger,
                 item(tr("Pomniejsz"), #selector(PhoneStage.makeSmaller), "-", for: stage),
-                item(tr("Wielkość rzeczywista"), #selector(PhoneStage.showRealSize), "0", for: stage)
+                item(tr("Wielkość rzeczywista"), #selector(PhoneStage.showRealSize), "0", for: stage),
+                .separator(),
+                item(tr("Zawsze na wierzchu"), #selector(PhoneStage.toggleOnTop), "t", [.command, .option], for: stage)
             ]),
             window
         ]
