@@ -35,6 +35,7 @@
 - **Zawsze na wierzchu:** pinezka w pasku nad oknem sprawia, że iMirror zostaje nad innymi aplikacjami, także tymi na pełnym ekranie.
 - **Górny pasek:** ikona pokazuje stan połączenia i otwiera iMirror jednym kliknięciem.
 - **Aktualizacje:** gdy na GitHubie pojawi się nowa wersja, iMirror sam pokaże to w oknie i kropką na ikonie w górnym pasku. Jedno kliknięcie ją instaluje.
+- **Zgłaszanie problemów:** gdy coś nie działa, wybierz **iMirror → Zgłoś problem…** i napisz, co się stało. Jeśli iMirror nagle się zamknie, przy następnym otwarciu sam zaproponuje wysłanie raportu.
 - **Przewodnik:** przy pierwszym uruchomieniu prowadzi krok po kroku. Wrócisz do niego w menu **iMirror → Przewodnik**.
 - **Po polsku i po angielsku:** iMirror sam wybiera język, a zmienisz go w menu **iMirror → Język**.
 
@@ -60,6 +61,8 @@ Aplikacja nie ma płatnego certyfikatu Apple, więc macOS zablokuje pierwsze uru
 3. Przy iMirror kliknij **Open Anyway** (Otwórz mimo to) i potwierdź.
 
 Nowsze wersje iMirror instaluje potem sam, już bez tych kroków.
+
+Jeśli iMirror w ogóle się nie otwiera, opisz to w [formularzu zgłoszeń](https://docs.google.com/forms/d/e/1FAIpQLSeMpExHRF-gbm-YInRFCDkGMUng2Mb6WXTYOBHf1WoCVi3D0g/viewform).
 
 Żeby usunąć iMirror, zakończ go i przenieś z folderu Aplikacje do Kosza. Na iPhonie wyłącz AssistiveTouch i usuń dwa skróty, jeśli je zrobiłeś.
 
@@ -122,7 +125,12 @@ Kopia przez **Duplicate** ma wyłączoną automatyzację, dlatego drugi skrót l
 
 Obraz i dźwięk z iPhone'a zostają na Macu. iMirror zapisuje tylko te zrzuty i nagrania, które sam zrobisz.
 
-Z internetem łączy się wyłącznie po to, żeby sprawdzić na GitHubie, czy jest nowa wersja, i ją pobrać. Robi to przy otwarciu i mniej więcej co 15 minut, gdy działa. Automatyczne sprawdzanie wyłączysz w menu **iMirror → Sprawdzaj aktualizacje automatycznie**.
+Z internetem łączy się tylko w dwóch sprawach:
+
+- **Aktualizacje:** sprawdza na GitHubie, czy jest nowa wersja, i ją pobiera. Robi to przy otwarciu i mniej więcej co 15 minut, gdy działa. Automatyczne sprawdzanie wyłączysz w menu **iMirror → Sprawdzaj aktualizacje automatycznie**.
+- **Zgłoszenia:** wysyła zgłoszenie przez Formularze Google, ale dopiero gdy klikniesz **Wyślij**. Trafia ono tylko do autora iMirror.
+
+W zgłoszeniu jest Twój opis, e-mail, jeśli go podasz, i dane techniczne: wersje iMirror i macOS, model Maca, stan połączenia, ostatnie zdarzenia i raport o nagłym zamknięciu. Nie ma w nich obrazu, nazwy ani adresu iPhone'a. Zobaczysz je przed wysłaniem i możesz ich nie dołączać. Ostatnie zdarzenia iMirror zapisuje na Macu w pliku `~/Library/Caches/pl.michal.iMirror/journal.txt`.
 
 ## Jak to działa
 

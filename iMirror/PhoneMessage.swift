@@ -7,6 +7,7 @@ struct PhoneMessage: View {
     @ObservedObject var starter: MirrorStarter
     @ObservedObject var book: PhoneBook
     @ObservedObject var update: AppUpdate
+    @ObservedObject var reporter: Reporter
     @State private var content = Content(.none)
 
     static let top: CGFloat = 72
@@ -14,7 +15,8 @@ struct PhoneMessage: View {
     var body: some View {
         GeometryReader { place in
             let scale = min(place.size.width / PhoneShape.page.width, place.size.height / PhoneShape.page.height)
-            let size = max(12, 14.5 * scale), top = Self.top * scale + (update.isShown ? UpdateNotice.size.height : 0)
+            let size = max(12, 14.5 * scale), hasNotice = update.isShown || reporter.isShown
+            let top = Self.top * scale + (hasNotice ? NoticeCard.size.height : 0)
             VStack(spacing: 0) {
                 Spacer(minLength: book.phone == nil ? 0 : top + size * 3)
                 ViewThatFits(in: .vertical) {
@@ -35,7 +37,7 @@ struct PhoneMessage: View {
                 if let phone = book.phone {
                     name(of: phone, size: size)
                         .padding(.top, top)
-                        .animation(.spring(duration: 0.45, bounce: 0.25), value: update.isShown)
+                        .animation(.spring(duration: 0.45, bounce: 0.25), value: hasNotice)
                         .transition(.opacity)
                 }
             }
@@ -76,6 +78,13 @@ struct PhoneMessage: View {
             if let action = content.action {
                 button(action, size: max(12, 15 * scale))
                     .padding(.top, max(14, 22 * scale))
+            }
+            if content.isProblem {
+                Button(tr("Zgłoś problem")) { stage.report(nil) }
+                    .buttonStyle(.press)
+                    .font(.system(size: max(12, 13.5 * scale), weight: .medium))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .padding(.top, max(12, 16 * scale))
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -169,6 +178,7 @@ private extension PhoneMessage {
         let detail: String
         var action: Action?
         var isWaiting = false
+        var isProblem = false
 
         private static let mac = Host.current().localizedName
         private static var macName: String { mac.map { tr("„\($0)”") } ?? tr("tego Maca") }
@@ -223,6 +233,7 @@ private extension PhoneMessage {
                 title = tr("Nie udało się połączyć")
                 detail = tr("Odblokuj iPhone'a i\u{00A0}sprawdź, czy ma włączony AssistiveTouch. Możesz też włączyć \(Self.names.mirroring) w\u{00A0}\(Self.names.controls) albo podłączyć kabel.")
                 action = canStart ? .start : nil
+                isProblem = true
             case .none where canStart:
                 symbol = "iphone.gen3"
                 title = tr("iPhone jest w\u{00A0}pobliżu")
@@ -267,6 +278,7 @@ private extension PhoneMessage {
                 symbol = "exclamationmark.triangle"
                 title = tr("Nie widać ekranu")
                 detail = reason
+                isProblem = true
             }
         }
     }

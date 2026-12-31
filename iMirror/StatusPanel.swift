@@ -10,6 +10,7 @@ struct StatusPanel: View {
     @ObservedObject var book: PhoneBook
     @ObservedObject var update: AppUpdate
     let open: () -> Void
+    let report: () -> Void
     @State private var startsAtLogin = LoginItem.isOn
 
     var body: some View {
@@ -51,14 +52,15 @@ struct StatusPanel: View {
             if screen.state == .live { tools }
             Divider()
             if starter.isLearned { choice(tr("Łącz z iPhone'em po otwarciu"), isOn: $starter.isOn) }
+            choice(tr("Uruchamiaj przy logowaniu"), isOn: $startsAtLogin)
             HStack {
-                choice(tr("Uruchamiaj przy logowaniu"), isOn: $startsAtLogin)
+                Button(tr("Zgłoś problem")) { report() }
                 Spacer()
                 Button(tr("Zakończ")) { NSApp.terminate(nil) }
-                    .buttonStyle(.press)
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(.secondary)
             }
+            .buttonStyle(.press)
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(.secondary)
         }
         .padding(16)
         .frame(width: 280)

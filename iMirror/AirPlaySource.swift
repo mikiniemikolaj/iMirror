@@ -112,6 +112,7 @@ final class AirPlaySource: NSObject, PictureSource {
         let current = attempt
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.patience) { [weak self] in
             guard let self, current == attempt, status == .starting else { return }
+            Journal.shared.note("AirPlay: no picture for \(Self.patience) s")
             attempt += 1
             isStarting = false
             stop()
@@ -129,6 +130,7 @@ final class AirPlaySource: NSObject, PictureSource {
                 try await stream.startCapture()
             } catch {
                 guard current == attempt else { return }
+                Journal.shared.note("AirPlay", error)
                 stop()
                 change(to: .failed(error.localizedDescription))
             }
@@ -188,6 +190,7 @@ extension AirPlaySource: SCStreamOutput, SCStreamDelegate {
     func stream(_ stream: SCStream, didStopWithError error: any Error) {
         DispatchQueue.main.async { [self] in
             guard stream === self.stream else { return }
+            Journal.shared.note("AirPlay ended", error)
             self.stream = nil
             window = nil
             change(to: .none)

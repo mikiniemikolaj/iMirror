@@ -39,13 +39,19 @@ final class PhoneLink: NSObject {
         change(to: .connecting)
         if phone.isConnected() {
             open(Self.controlPort)
-        } else if phone.openConnection(self) != kIOReturnSuccess {
-            close()
+        } else {
+            let result = phone.openConnection(self)
+            if result != kIOReturnSuccess { fail("connection", result) }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.patience) { [weak self, attempt] in
             guard let self, attempt == self.attempt, status == .connecting else { return }
-            close()
+            fail("no answer")
         }
+    }
+
+    private func fail(_ part: String, _ result: IOReturn = kIOReturnTimeout) {
+        Journal.shared.note("Bluetooth, \(part): 0x\(String(UInt32(bitPattern: result), radix: 16))")
+        close()
     }
 
     func close() {
@@ -75,7 +81,7 @@ final class PhoneLink: NSObject {
 
     @objc func connectionComplete(_ device: IOBluetoothDevice, status result: IOReturn) {
         guard status == .connecting, control == nil, device == phone else { return }
-        guard result == kIOReturnSuccess, phone?.isConnected() == true else { return close() }
+        guard result == kIOReturnSuccess, phone?.isConnected() == true else { return fail("connected", result) }
         open(Self.controlPort)
     }
 
@@ -83,7 +89,7 @@ final class PhoneLink: NSObject {
         var channel: IOBluetoothL2CAPChannel?
         let result = phone?.openL2CAPChannelAsync(&channel, withPSM: port, delegate: self)
         if port == Self.controlPort { control = channel } else { reports = channel }
-        if result != kIOReturnSuccess { close() }
+        if let result, result != kIOReturnSuccess { fail("channel \(port)", result) }
     }
 
     private func change(to newStatus: Status) {
@@ -108,7 +114,7 @@ final class PhoneLink: NSObject {
 extension PhoneLink: IOBluetoothL2CAPChannelDelegate {
     func l2capChannelOpenComplete(_ channel: IOBluetoothL2CAPChannel!, status result: IOReturn) {
         guard status == .connecting else { return }
-        guard result == kIOReturnSuccess else { return close() }
+        guard result == kIOReturnSuccess else { return fail("channel \(channel.psm)", result) }
         if channel === control {
             open(Self.reportPort)
         } else if channel === reports {
@@ -120,7 +126,7 @@ extension PhoneLink: IOBluetoothL2CAPChannelDelegate {
 
     func l2capChannelClosed(_ channel: IOBluetoothL2CAPChannel!) {
         guard channel === control || channel === reports else { return }
-        close()
+        fail("channel \(channel.psm) closed", kIOReturnSuccess)
     }
 
     func l2capChannelData(_ channel: IOBluetoothL2CAPChannel!, data: UnsafeMutableRawPointer!, length: Int) {

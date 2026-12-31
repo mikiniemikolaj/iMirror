@@ -35,6 +35,7 @@
 - **Always on top:** the pin in the bar above the window keeps iMirror above your other apps, including full-screen ones.
 - **Menu bar:** the icon shows the connection status and opens iMirror with one click.
 - **Updates:** when a new version appears on GitHub, iMirror tells you in its window and with a dot on the menu bar icon. One click installs it.
+- **Problem reports:** when something doesn't work, choose **iMirror → Report a Problem…** and describe what happened. If iMirror quits unexpectedly, it offers to send a report the next time you open it.
 - **Guide:** it walks you through the first launch step by step. You can come back to it in **iMirror → Setup Guide**.
 - **English and Polish:** iMirror picks the language by itself, and you can change it in **iMirror → Language**.
 
@@ -60,6 +61,8 @@ The app doesn't have a paid Apple certificate, so macOS blocks the first launch.
 3. Click **Open Anyway** next to iMirror and confirm.
 
 After that, iMirror installs newer versions by itself, without these steps.
+
+If iMirror doesn't open at all, describe the problem in the [report form](https://docs.google.com/forms/d/e/1FAIpQLSeMpExHRF-gbm-YInRFCDkGMUng2Mb6WXTYOBHf1WoCVi3D0g/viewform).
 
 To remove iMirror, quit it and move it from the Applications folder to the Trash. On your iPhone, turn off AssistiveTouch and delete the two shortcuts if you made them.
 
@@ -122,7 +125,12 @@ A copy made with **Duplicate** has its automation turned off, so it's better to 
 
 Your iPhone's picture and sound stay on your Mac. iMirror saves only the screenshots and recordings that you make.
 
-It uses the internet only to check GitHub for a new version and to download it. It does this when you open it and about every 15 minutes while it's running. You can turn off the automatic checks in **iMirror → Check for Updates Automatically**.
+It uses the internet for only two things:
+
+- **Updates:** it checks GitHub for a new version and downloads it. It does this when you open it and about every 15 minutes while it's running. You can turn off the automatic checks in **iMirror → Check for Updates Automatically**.
+- **Problem reports:** it sends a report through Google Forms, but only when you click **Send**. The report goes only to the author of iMirror.
+
+A report has your description, your email if you add it, and technical details: the versions of iMirror and macOS, your Mac's model, the connection status, recent events, and the crash report if there was one. They don't include your iPhone's picture, name, or address. You can see them before sending, and you can leave them out. iMirror keeps the recent events on your Mac in `~/Library/Caches/pl.michal.iMirror/journal.txt`.
 
 ## How it works
 

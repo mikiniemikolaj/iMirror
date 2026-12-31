@@ -17,6 +17,9 @@ final class StatusIcon: NSObject {
         let panel = StatusPanel(screen: screen, remote: remote, stage: stage, sound: sound, shots: shots, starter: starter, book: book, update: update) { [weak popover] in
             popover?.performClose(nil)
             open()
+        } report: { [weak popover, weak stage] in
+            popover?.performClose(nil)
+            stage?.report(nil)
         }
         popover.contentViewController = NSHostingController(rootView: Translated(content: panel))
         popover.behavior = .transient

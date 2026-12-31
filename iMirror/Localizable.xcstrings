@@ -51,6 +51,16 @@
         }
       }
     },
+    "Bez obrazu, nazwy i adresu iPhone'a." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No picture, name or address of your iPhone."
+          }
+        }
+      }
+    },
     "Bez odpowiedzi" : {
       "localizations" : {
         "en" : {
@@ -211,6 +221,16 @@
         }
       }
     },
+    "Dołącz dane techniczne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include technical details"
+          }
+        }
+      }
+    },
     "Drugi skrót zrób tak samo, ale z **%@** i **%@**" : {
       "localizations" : {
         "en" : {
@@ -247,6 +267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This lets your iPhone follow the mouse."
+          }
+        }
+      }
+    },
+    "Dziękuję, wysłane" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you, it’s sent"
           }
         }
       }
@@ -461,12 +491,32 @@
         }
       }
     },
+    "Możesz wysłać raport" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can send a report"
+          }
+        }
+      }
+    },
     "Na iPhonie otwórz %@, stuknij %@ i wybierz %@. Możesz też podłączyć go kablem." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "On your iPhone, open %@, tap %@, and choose %@. You can also plug it in."
+          }
+        }
+      }
+    },
+    "Na przykład: klikam Połącz i nic się nie dzieje." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: I click Connect and nothing happens."
           }
         }
       }
@@ -617,6 +667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t check"
+          }
+        }
+      }
+    },
+    "Nie udało się wysłać. Sprawdź internet i ponów albo wyślij z przeglądarki." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t send the report. Check your internet and try again, or send it from your browser."
           }
         }
       }
@@ -787,6 +847,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The AirPlay window is off to the side, so macOS isn’t sending its picture."
+          }
+        }
+      }
+    },
+    "Opis problemu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem description"
+          }
+        }
+      }
+    },
+    "Opisz, co się stało. Zgłoszenie trafi do autora iMirror przez Formularze Google." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe what happened. The report goes to the author of iMirror through Google Forms."
           }
         }
       }
@@ -977,6 +1057,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows the list of your iPhones"
+          }
+        }
+      }
+    },
+    "Pokaż" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
           }
         }
       }
@@ -1431,6 +1521,36 @@
         }
       }
     },
+    "Twój e-mail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email"
+          }
+        }
+      }
+    },
+    "Twój e-mail, jeśli chcesz odpowiedzi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email, if you’d like a reply"
+          }
+        }
+      }
+    },
+    "Ukryj" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
     "Ukryj iMirror" : {
       "localizations" : {
         "en" : {
@@ -1701,6 +1821,26 @@
         }
       }
     },
+    "Wyślij" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "Wyślij z przeglądarki" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send from Browser"
+          }
+        }
+      }
+    },
     "W pobliżu, czeka na obraz" : {
       "localizations" : {
         "en" : {
@@ -1961,6 +2101,46 @@
         }
       }
     },
+    "Zgłoszenie jest już u autora iMirror." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The author of iMirror has your report."
+          }
+        }
+      }
+    },
+    "Zgłoszenie jest już u autora iMirror. Może odpisać na podany e-mail." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The author of iMirror has your report and can reply to your email."
+          }
+        }
+      }
+    },
+    "Zgłoś problem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem"
+          }
+        }
+      }
+    },
+    "Zgłoś problem…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem…"
+          }
+        }
+      }
+    },
     "Zmień" : {
       "localizations" : {
         "en" : {
@@ -1997,6 +2177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Find the %@ Button"
+          }
+        }
+      }
+    },
+    "Zobacz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
           }
         }
       }
@@ -2061,6 +2251,16 @@
         }
       }
     },
+    "iMirror nagle się zamknął. Raport o tym jest w danych technicznych, a Ty możesz dopisać, co się wtedy działo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror quit unexpectedly. The crash report is in the technical details, and you can add what was happening."
+          }
+        }
+      }
+    },
     "iMirror połączy się z tym, którego wskażesz." : {
       "localizations" : {
         "en" : {
@@ -2077,6 +2277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iMirror acts as a mouse and keyboard for your iPhone. Click %@ when macOS asks."
+          }
+        }
+      }
+    },
+    "iMirror się zamknął" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror crashed"
           }
         }
       }

@@ -128,6 +128,7 @@ final class AppUpdate: ObservableObject {
                 try installer.reopen(quietly: !isWindowOpen())
                 NSApp.perform(#selector(NSApplication.terminate), with: nil, afterDelay: 0)
             } catch {
+                Journal.shared.note("update", error)
                 state = .failed(error as? Problem ?? (error is URLError ? .offline : .locked))
             }
         }

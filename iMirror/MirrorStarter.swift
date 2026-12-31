@@ -114,7 +114,9 @@ final class MirrorStarter: ObservableObject {
             var isFound = false, tries = 0, misses = 0
             while !isFound, tries < Self.tries, misses < Self.paces.count {
                 tries += 1
-                guard try await open(places, at: tries > 1 ? Self.paces[1] : 1) else { continue }
+                let isOnTime = try await open(places, at: tries > 1 ? Self.paces[1] : 1)
+                Journal.shared.note("try \(tries): on time \(isOnTime), other receivers \(receivers.company), picture \(hasPicture)")
+                guard isOnTime else { continue }
                 misses += 1
                 guard hasPicture || receivers.company == .none else {
                     try await ask()
@@ -144,7 +146,9 @@ final class MirrorStarter: ObservableObject {
             for pace in Self.paces + Self.paces.suffix(1) where button == nil && searches < Self.paces.count {
                 try await goHome(at: pace)
                 house = glance
-                guard let opening = try await change(by: Self.opened, { self.remote.openControls(at: pace) }) else { continue }
+                let time = try await change(by: Self.opened) { self.remote.openControls(at: pace) }
+                Journal.shared.note("learning: controls \(time.map { "opened after \($0.formatted(.number.precision(.fractionLength(1)))) s" } ?? "did not open")")
+                guard let opening = time else { continue }
                 page = 0
                 for _ in 1..<Self.pages {
                     guard try await turn(isForward: false) else { break }
@@ -157,6 +161,7 @@ final class MirrorStarter: ObservableObject {
                 searches += 1
             }
             guard let button else {
+                Journal.shared.note("learning: no button on \(page + 1) pages")
                 try await closeControls()
                 return .unseen
             }
@@ -165,6 +170,7 @@ final class MirrorStarter: ObservableObject {
             if first != nil { try await pause(Self.opening) }
             let last = first == nil ? nil : try await find(2) { Self.row(in: $0, besides: known) }
             try await closeControls()
+            Journal.shared.note("learning: button on page \(page + 1), list \(first != nil), name \(last != nil)")
             guard let first, let last else { return .unseen }
             let isAbove = last.place.y < button.place.y - Self.above, height = screen.shape.screen.height
             let rows = isAbove ? Self.aboveButton.map { button.place.y + $0 / height } : Self.belowName.map { last.place.y + $0 / height }

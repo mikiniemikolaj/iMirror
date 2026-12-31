@@ -70,7 +70,9 @@ final class CableSource: NSObject, PictureSource {
         attempt += 1
         let current = attempt
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.patience) { [weak self] in
-            if let self, current == attempt, status == .starting { leave() }
+            guard let self, current == attempt, status == .starting else { return }
+            Journal.shared.note("cable: no picture for \(Self.patience) s")
+            leave()
         }
         sessionQueue.async { [self] in
             do {
@@ -83,6 +85,7 @@ final class CableSource: NSObject, PictureSource {
                 session.commitConfiguration()
                 session.startRunning()
             } catch {
+                Journal.shared.note("cable", error)
                 DispatchQueue.main.async { [self] in
                     device = nil
                     change(to: .failed(error.localizedDescription))
@@ -138,6 +141,7 @@ final class CableSource: NSObject, PictureSource {
     }
 
     @objc private func sessionFailed(_ notification: Notification) {
+        if let error = notification.userInfo?[AVCaptureSessionErrorKey] as? Error { Journal.shared.note("cable ended", error) }
         DispatchQueue.main.async { [self] in leave() }
     }
 

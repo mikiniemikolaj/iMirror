@@ -9,11 +9,12 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     private let sound = PhoneSound()
     private let book = PhoneBook()
     private let update = AppUpdate()
+    private let reporter = Reporter()
     private lazy var shots = PhoneShots(screen: screen)
     private lazy var starter = MirrorStarter(screen: screen, remote: remote, book: book)
     private lazy var guide = PhoneGuide(screen: screen, remote: remote, starter: starter, book: book)
     private lazy var stage = PhoneStage(
-        screen: screen, remote: remote, sound: sound, shots: shots, guide: guide, starter: starter, book: book, update: update
+        screen: screen, remote: remote, sound: sound, shots: shots, guide: guide, starter: starter, book: book, update: update, reporter: reporter
     )
     private var icon: StatusIcon?
     private var links: Set<AnyCancellable> = []
@@ -26,6 +27,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        watchProblems()
         AppLanguage.shared.changes.sink { [stage] in NSApp.mainMenu = MainMenu.make(for: stage) }.store(in: &links)
         remote.watch(screen)
         screen.$state.sink { [sound, shots] state in
@@ -61,13 +63,48 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        Journal.shared.note(Reporter.farewell)
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard stage.isOpen || !reporter.isOpen else { return true }
         open()
         return false
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    private func watchProblems() {
+        let journal = Journal.shared
+        journal.follow("picture", screen.$state)
+        journal.follow("cable", screen.$isWired)
+        journal.follow("window open", stage.$isOpen)
+        journal.follow("control", remote.$state)
+        journal.follow("touches ignored", remote.$isIgnored)
+        journal.follow("starting", starter.$state)
+        journal.follow("guide", guide.$step.map { $0.map { "\($0)" } ?? "closed" })
+        journal.follow("update", update.$state)
+        reporter.facts = { [weak self] in self?.facts() ?? [] }
+        reporter.secrets = { [book] in book.phones.flatMap { [$0.name, $0.title, $0.window, $0.cable] }.compactMap { $0 } }
+        reporter.$isOpen.dropFirst().sink { [weak self] in self?.settle(isReporting: $0) }.store(in: &links)
+        reporter.start()
+    }
+
+    private func facts() -> [String] {
+        [
+            "picture: \(screen.state), cable: \(screen.isWired), \(Int(screen.size.width))x\(Int(screen.size.height))",
+            "control: \(remote.state), touches ignored: \(remote.isIgnored), away: \(remote.isAway)",
+            "starting: \(starter.state), learned: \(starter.isLearned), on: \(starter.isOn)",
+            "guide: \(guide.step.map { "\($0)" } ?? "closed")",
+            "phones: \(book.phones.count), chosen: \(book.phone.map { "\($0.model.rawValue), seen \($0.seen ?? "never")" } ?? "none")",
+            "window: open \(stage.isOpen), on top \(stage.staysOnTop)",
+            "AirPlay window: \(AirPlayReceiver.hasWindow), full screen: \(AirPlayReceiver.isFullScreen)",
+            "sound: muted \(sound.isMuted), refused \(sound.isDenied)",
+            "update: \(update.state)"
+        ]
     }
 
     private func watchPhones() {
@@ -143,6 +180,10 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
 
     private func rest() {
         leavePhone()
-        NSApp.setActivationPolicy(.accessory)
+        settle(isReporting: reporter.isOpen)
+    }
+
+    private func settle(isReporting: Bool) {
+        NSApp.setActivationPolicy(stage.isOpen || isReporting ? .regular : .accessory)
     }
 }

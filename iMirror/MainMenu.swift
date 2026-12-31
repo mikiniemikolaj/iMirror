@@ -26,6 +26,7 @@ enum MainMenu {
                 item(tr("Sprawdzaj aktualizacje automatycznie"), #selector(PhoneStage.toggleUpdates), for: stage),
                 .separator(),
                 item(tr("Przewodnik"), #selector(PhoneStage.showGuide), for: stage),
+                item(tr("Zgłoś problem…"), #selector(PhoneStage.report), for: stage),
                 starting,
                 submenu(tr("Język"), [item(tr("Automatycznie"), #selector(PhoneStage.chooseLanguage), for: stage), .separator()] + languages),
                 .separator(),
