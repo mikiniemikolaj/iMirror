@@ -83,6 +83,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				pl,
+				en,
 				Base,
 			);
 			mainGroup = 1A2C3E000000000000000002;
@@ -164,6 +165,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_LANGUAGE = en;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -171,9 +173,9 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = iMirror;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "iMirror przedstawia się iPhone'owi jako mysz i klawiatura, żeby można było nim sterować z Maca.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "macOS traktuje ekran podłączonego iPhone'a jak aparat. iMirror zapisuje tylko zrzuty i nagrania, które sam zrobisz, i niczego nie wysyła.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To dźwięk z iPhone'a, nie mikrofon Maca. iMirror zapisuje go tylko w nagraniach, które sam zrobisz, i niczego nie wysyła.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "iMirror acts as a mouse and keyboard for your iPhone, so you can control it from your Mac.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "macOS treats the screen of a connected iPhone as a camera. iMirror saves only the screenshots and recordings you make, and it doesn’t send anything.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This is your iPhone’s sound, not your Mac’s microphone. iMirror saves it only in the recordings you make, and it doesn’t send anything.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -197,6 +199,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_LANGUAGE = en;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -204,9 +207,9 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = iMirror;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "iMirror przedstawia się iPhone'owi jako mysz i klawiatura, żeby można było nim sterować z Maca.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "macOS traktuje ekran podłączonego iPhone'a jak aparat. iMirror zapisuje tylko zrzuty i nagrania, które sam zrobisz, i niczego nie wysyła.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "To dźwięk z iPhone'a, nie mikrofon Maca. iMirror zapisuje go tylko w nagraniach, które sam zrobisz, i niczego nie wysyła.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "iMirror acts as a mouse and keyboard for your iPhone, so you can control it from your Mac.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "macOS treats the screen of a connected iPhone as a camera. iMirror saves only the screenshots and recordings you make, and it doesn’t send anything.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This is your iPhone’s sound, not your Mac’s microphone. iMirror saves it only in the recordings you make, and it doesn’t send anything.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

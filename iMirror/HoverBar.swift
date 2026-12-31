@@ -8,24 +8,24 @@ struct HoverBar: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            WindowButton(symbol: "xmark", label: "Zamknij", color: Color(red: 1, green: 0.37, blue: 0.34), action: stage.close)
-            WindowButton(symbol: "minus", label: "Minimalizuj", color: Color(red: 1, green: 0.74, blue: 0.18), action: stage.minimize)
+            WindowButton(symbol: "xmark", label: tr("Zamknij"), color: Color(red: 1, green: 0.37, blue: 0.34), action: stage.close)
+            WindowButton(symbol: "minus", label: tr("Minimalizuj"), color: Color(red: 1, green: 0.74, blue: 0.18), action: stage.minimize)
             line
-            IconButton(symbol: "iphone.gen3", label: "Twoje iPhone'y") { stage.isListShown ? stage.hidePhones() : stage.showPhones() }
+            IconButton(symbol: "iphone.gen3", label: tr("Twoje iPhone'y")) { stage.isListShown ? stage.hidePhones() : stage.showPhones() }
             line
             ForEach(PhoneButton.allCases, id: \.self) { button in
                 IconButton(symbol: button.symbol, label: button.title) { stage.push(button) }
             }
             IconButton(
                 symbol: sound.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
-                label: sound.isMuted ? "Włącz dźwięk" : "Wycisz dźwięk",
+                label: sound.isMuted ? tr("Włącz dźwięk") : tr("Wycisz dźwięk"),
                 action: sound.toggle
             )
             line
-            IconButton(symbol: "camera.fill", label: "Zrób zrzut ekranu", action: shots.takePicture)
+            IconButton(symbol: "camera.fill", label: tr("Zrób zrzut ekranu"), action: shots.takePicture)
             IconButton(
                 symbol: shots.started == nil ? "record.circle" : "stop.circle.fill",
-                label: shots.started == nil ? "Nagrywaj ekran" : "Zakończ nagrywanie",
+                label: shots.started == nil ? tr("Nagrywaj ekran") : tr("Zakończ nagrywanie"),
                 color: shots.started == nil ? .primary : .red,
                 action: shots.toggleMovie
             )

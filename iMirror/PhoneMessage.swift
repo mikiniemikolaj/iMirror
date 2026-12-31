@@ -100,8 +100,8 @@ struct PhoneMessage: View {
         }
         .buttonStyle(.press)
         .frame(maxWidth: size * 18)
-        .accessibilityLabel("Wybrany iPhone: \(phone.label)")
-        .accessibilityHint("Pokazuje listę Twoich iPhone'ów")
+        .accessibilityLabel(tr("Wybrany iPhone: \(phone.label)"))
+        .accessibilityHint(tr("Pokazuje listę Twoich iPhone'ów"))
     }
 
     private func symbol(size: CGFloat) -> some View {
@@ -144,11 +144,11 @@ private extension PhoneMessage {
 
         var title: String {
             switch self {
-            case .settings: "Otwórz ustawienia"
-            case .bringBack: "Wróć do iPhone'a"
-            case .start: "Połącz"
-            case .choose: "Wybierz"
-            case .add: "Dodaj iPhone'a"
+            case .settings: tr("Otwórz ustawienia")
+            case .bringBack: tr("Wróć do iPhone'a")
+            case .start: tr("Połącz")
+            case .choose: tr("Wybierz")
+            case .add: tr("Dodaj iPhone'a")
             }
         }
     }
@@ -170,7 +170,8 @@ private extension PhoneMessage {
         var action: Action?
         var isWaiting = false
 
-        private static let macName = Host.current().localizedName.map { "„\($0)”" } ?? "tego Maca"
+        private static let mac = Host.current().localizedName
+        private static var macName: String { mac.map { tr("„\($0)”") } ?? tr("tego Maca") }
         private static var names: SettingNames { .phone }
 
         init(_ state: PictureStatus, start: MirrorStarter.State = .idle, control: PhoneRemote.State = .off, isLearned: Bool = false, choice: Choice = .made) {
@@ -178,93 +179,93 @@ private extension PhoneMessage {
             switch state {
             case .none where choice == .empty:
                 symbol = "plus"
-                title = "Dodaj swojego iPhone'a"
-                detail = "Wystarczy raz sparować go z\u{00A0}tym Makiem, a\u{00A0}iMirror go zapamięta."
+                title = tr("Dodaj swojego iPhone'a")
+                detail = tr("Wystarczy raz sparować go z\u{00A0}tym Makiem, a\u{00A0}iMirror go zapamięta.")
                 action = .add
             case .none where choice == .open:
                 symbol = "iphone.gen3"
-                title = "Wybierz iPhone'a"
-                detail = "iMirror połączy się z\u{00A0}tym, którego wskażesz."
+                title = tr("Wybierz iPhone'a")
+                detail = tr("iMirror połączy się z\u{00A0}tym, którego wskażesz.")
                 action = .choose
             case .none where start == .starting:
                 symbol = "iphone.gen3.radiowaves.left.and.right"
-                title = "Łączę się z iPhone'em"
-                detail = "Włączam \(Self.names.mirroring). Przez kilka sekund nie dotykaj iPhone'a."
+                title = tr("Łączę się z iPhone'em")
+                detail = tr("Włączam \(Self.names.mirroring). Przez kilka sekund nie dotykaj iPhone'a.")
                 isWaiting = true
             case .none where start == .choosing(.others):
                 symbol = "hand.tap"
-                title = "Wybierz Maca na iPhonie"
-                detail = "Stuknij na liście \(Self.macName). W\u{00A0}pobliżu jest też inny odbiornik AirPlay, więc iMirror nie wybiera sam."
+                title = tr("Wybierz Maca na iPhonie")
+                detail = tr("Stuknij na liście \(Self.macName). W\u{00A0}pobliżu jest też inny odbiornik AirPlay, więc iMirror nie wybiera sam.")
                 isWaiting = true
             case .none where start == .choosing(.unknown):
                 symbol = "hand.tap"
-                title = "Wybierz Maca na iPhonie"
-                detail = "Stuknij na liście \(Self.macName). Bez zgody na sieć lokalną iMirror nie wie, czy w\u{00A0}pobliżu nie ma telewizora."
+                title = tr("Wybierz Maca na iPhonie")
+                detail = tr("Stuknij na liście \(Self.macName). Bez zgody na sieć lokalną iMirror nie wie, czy w\u{00A0}pobliżu nie ma telewizora.")
                 action = .settings(.localNetwork)
                 isWaiting = true
             case .none where problem == .bluetoothOff:
                 symbol = "cursorarrow.slash"
-                title = "Włącz Bluetooth na Macu"
-                detail = "Bez niego iMirror nie steruje iPhone'em i\u{00A0}nie włącza obrazu sam."
+                title = tr("Włącz Bluetooth na Macu")
+                detail = tr("Bez niego iMirror nie steruje iPhone'em i\u{00A0}nie włącza obrazu sam.")
                 action = .settings(.bluetooth)
             case .none where problem == .bluetoothDenied:
                 symbol = "cursorarrow.slash"
-                title = "Brak zgody na Bluetooth"
-                detail = "Włącz iMirror w\u{00A0}ustawieniach prywatności. Bez tego nie steruje iPhone'em."
+                title = tr("Brak zgody na Bluetooth")
+                detail = tr("Włącz iMirror w\u{00A0}ustawieniach prywatności. Bez tego nie steruje iPhone'em.")
                 action = .settings(.bluetoothAccess)
             case .none where problem == .notPaired:
                 symbol = "iphone.gen3.slash"
-                title = "Sparuj iPhone'a jeszcze raz"
-                detail = "Nie ma go już na liście urządzeń Bluetooth tego Maca. Sparuj go w\u{00A0}ustawieniach."
+                title = tr("Sparuj iPhone'a jeszcze raz")
+                detail = tr("Nie ma go już na liście urządzeń Bluetooth tego Maca. Sparuj go w\u{00A0}ustawieniach.")
                 action = .settings(.bluetooth)
             case .none where start == .failed:
                 symbol = "iphone.gen3.slash"
-                title = "Nie udało się połączyć"
-                detail = "Odblokuj iPhone'a i\u{00A0}sprawdź, czy ma włączony AssistiveTouch. Możesz też włączyć \(Self.names.mirroring) w\u{00A0}\(Self.names.controls) albo podłączyć kabel."
+                title = tr("Nie udało się połączyć")
+                detail = tr("Odblokuj iPhone'a i\u{00A0}sprawdź, czy ma włączony AssistiveTouch. Możesz też włączyć \(Self.names.mirroring) w\u{00A0}\(Self.names.controls) albo podłączyć kabel.")
                 action = canStart ? .start : nil
             case .none where canStart:
                 symbol = "iphone.gen3"
-                title = "iPhone jest w\u{00A0}pobliżu"
-                detail = "Odblokuj go i\u{00A0}kliknij Połącz, a\u{00A0}iMirror włączy obraz."
+                title = tr("iPhone jest w\u{00A0}pobliżu")
+                detail = tr("Odblokuj go i\u{00A0}kliknij Połącz, a\u{00A0}iMirror włączy obraz.")
                 action = .start
             case .none where !AirPlayReceiver.hasWindow:
                 symbol = "cable.connector"
-                title = "Podłącz iPhone'a"
-                detail = "Podłącz go kablem i\u{00A0}odblokuj. Obraz bez kabla działa od macOS 27.3."
+                title = tr("Podłącz iPhone'a")
+                detail = tr("Podłącz go kablem i\u{00A0}odblokuj. Obraz bez kabla działa od macOS 27.3.")
                 isWaiting = true
             case .none:
                 symbol = "rectangle.on.rectangle"
-                title = "Pokaż ekran iPhone'a"
-                detail = "Na iPhonie otwórz \(Self.names.controls), stuknij \(Self.names.mirroring) i\u{00A0}wybierz \(Self.macName). Możesz też podłączyć go kablem."
+                title = tr("Pokaż ekran iPhone'a")
+                detail = tr("Na iPhonie otwórz \(Self.names.controls), stuknij \(Self.names.mirroring) i\u{00A0}wybierz \(Self.macName). Możesz też podłączyć go kablem.")
                 isWaiting = true
             case .asking(.recording), .blocked(.recording):
                 symbol = "rectangle.dashed.badge.record"
-                title = "Zgoda na obraz"
-                detail = "iMirror bierze obraz z\u{00A0}okna AirPlay. Włącz go w\u{00A0}ustawieniach nagrywania ekranu i\u{00A0}otwórz ponownie."
+                title = tr("Zgoda na obraz")
+                detail = tr("iMirror bierze obraz z\u{00A0}okna AirPlay. Włącz go w\u{00A0}ustawieniach nagrywania ekranu i\u{00A0}otwórz ponownie.")
                 action = .settings(.recording)
             case .asking:
                 symbol = "camera"
-                title = "Zgoda na aparat"
-                detail = "Kliknij \(SettingNames.mac.allow) w\u{00A0}okienku o\u{00A0}dostępie do aparatu. macOS traktuje ekran iPhone'a jak aparat."
+                title = tr("Zgoda na aparat")
+                detail = tr("Kliknij \(SettingNames.mac.allow) w\u{00A0}okienku o\u{00A0}dostępie do aparatu. macOS traktuje ekran iPhone'a jak aparat.")
                 isWaiting = true
             case .blocked:
                 symbol = "camera"
-                title = "Brak zgody na aparat"
-                detail = "Włącz iMirror w\u{00A0}ustawieniach prywatności. Bez tego macOS nie pokaże ekranu iPhone'a po kablu."
+                title = tr("Brak zgody na aparat")
+                detail = tr("Włącz iMirror w\u{00A0}ustawieniach prywatności. Bez tego macOS nie pokaże ekranu iPhone'a po kablu.")
                 action = .settings(.camera)
             case .starting, .live:
                 symbol = "iphone"
-                title = "Łączę się"
-                detail = "Za chwilę pojawi się ekran iPhone'a."
+                title = tr("Łączę się")
+                detail = tr("Za chwilę pojawi się ekran iPhone'a.")
                 isWaiting = true
             case .paused:
                 symbol = "pause.fill"
-                title = "Obraz wstrzymany"
-                detail = "Okno AirPlay jest teraz z\u{00A0}boku, więc macOS nie wysyła z\u{00A0}niego obrazu."
+                title = tr("Obraz wstrzymany")
+                detail = tr("Okno AirPlay jest teraz z\u{00A0}boku, więc macOS nie wysyła z\u{00A0}niego obrazu.")
                 action = .bringBack
             case .failed(let reason):
                 symbol = "exclamationmark.triangle"
-                title = "Nie widać ekranu"
+                title = tr("Nie widać ekranu")
                 detail = reason
             }
         }

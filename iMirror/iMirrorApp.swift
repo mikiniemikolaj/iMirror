@@ -26,7 +26,7 @@ final class iMirrorApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.mainMenu = MainMenu.make(for: stage)
+        AppLanguage.shared.changes.sink { [stage] in NSApp.mainMenu = MainMenu.make(for: stage) }.store(in: &links)
         remote.watch(screen)
         screen.$state.sink { [sound, shots] state in
             sound.look()

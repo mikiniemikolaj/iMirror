@@ -41,6 +41,7 @@ struct PhoneCard: View {
                     Text(detail)
                         .font(.system(size: 13 * scale))
                         .foregroundStyle(.white.opacity(0.62))
+                        .minimumScaleFactor(0.7)
                 }
             }
             .lineLimit(1)
@@ -53,11 +54,11 @@ struct PhoneCard: View {
         .contentShape(.rect)
         .onTapGesture { if !isEditing { choose() } }
         .accessibilityElement(children: .contain)
-        .accessibilityAction(named: "Połącz", choose)
+        .accessibilityAction(named: tr("Połącz"), choose)
     }
 
     private var field: some View {
-        TextField("Nazwa", text: $title)
+        TextField(tr("Nazwa"), text: $title)
             .textFieldStyle(.plain)
             .font(.system(size: 17 * scale, weight: .semibold))
             .focused($isTyping)
@@ -68,18 +69,18 @@ struct PhoneCard: View {
 
     private var more: some View {
         Menu {
-            Button("Zmień nazwę") {
+            Button(tr("Zmień nazwę")) {
                 title = phone.label
                 isEditing = true
                 isTyping = true
             }
-            Picker("Model", selection: Binding { phone.pickedModel } set: { pick($0) }) {
-                Text(phone.seenModel.map { "Rozpoznany sam: \($0.name)" } ?? "Rozpoznaj sam").tag(PhoneModel?.none)
+            Picker(tr("Model"), selection: Binding { phone.pickedModel } set: { pick($0) }) {
+                Text(phone.seenModel.map { tr("Rozpoznany sam: \($0.name)") } ?? tr("Rozpoznaj sam")).tag(PhoneModel?.none)
                 Divider()
                 ForEach(PhoneModel.allCases, id: \.self) { Text($0.name).tag(PhoneModel?.some($0)) }
             }
             .pickerStyle(.menu)
-            Button("Usuń z iMirror", role: .destructive) { isLeaving = true }
+            Button(tr("Usuń z iMirror"), role: .destructive) { isLeaving = true }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 14 * scale, weight: .bold))
@@ -91,17 +92,17 @@ struct PhoneCard: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel("Więcej")
+        .accessibilityLabel(tr("Więcej"))
     }
 
     private var farewell: some View {
         HStack(spacing: 10 * scale) {
-            Text("Usunąć „\(phone.label)” z\u{00A0}iMirror?")
+            Text(tr("Usunąć „\(phone.label)” z\u{00A0}iMirror?"))
                 .font(.system(size: 14.5 * scale, weight: .semibold))
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            answer("Usuń", color: .red, action: remove)
-            answer("Zostaw", color: .white.opacity(0.18)) { isLeaving = false }
+            answer(tr("Usuń"), color: .red, action: remove)
+            answer(tr("Zostaw"), color: .white.opacity(0.18)) { isLeaving = false }
         }
         .padding(.horizontal, 16 * scale)
     }
@@ -140,7 +141,7 @@ struct NewPhoneCard: View {
                 VStack(alignment: .leading, spacing: 3 * scale) {
                     Text(phone.name)
                         .font(.system(size: 16 * scale, weight: .semibold))
-                    Text("Sparowany z\u{00A0}tym Makiem")
+                    Text(tr("Sparowany z\u{00A0}tym Makiem"))
                         .font(.system(size: 12.5 * scale))
                         .foregroundStyle(.white.opacity(0.62))
                 }
@@ -160,6 +161,6 @@ struct NewPhoneCard: View {
         }
         .buttonStyle(.press)
         .onHover { isHovered = $0 }
-        .accessibilityLabel("Dodaj: \(phone.name)")
+        .accessibilityLabel(tr("Dodaj: \(phone.name)"))
     }
 }

@@ -43,7 +43,7 @@ struct GuideView: View {
                 middle(of: page, step: step, scale: scale, hasSymbol: true)
                 middle(of: page, step: step, scale: scale, hasSymbol: false)
                 ScrollView { middle(of: page, step: step, scale: scale, hasSymbol: false) }
-                    .scrollIndicators(.hidden)
+                    .scrollIndicators(.never)
             }
             .layoutPriority(1)
             Spacer(minLength: 14 * scale)
@@ -55,14 +55,14 @@ struct GuideView: View {
                     .padding(.bottom, 10 * scale)
             }
             if let action = page.action, !guide.isDone(step) {
-                GlassButton(title: starter.state == .learning ? "Szukam przycisku…" : action, scale: scale, action: step == .pairing ? guide.pairAnother : guide.learn)
+                GlassButton(title: starter.state == .learning ? tr("Szukam przycisku…") : action, scale: scale, action: step == .pairing ? guide.pairAnother : guide.learn)
                     .disabled(step == .starting && (starter.isBusy || screen.state != .live || remote.state != .ready))
                     .padding(.bottom, 10 * scale)
             }
             if !guide.isAdding, guide.choices.isEmpty {
-                GlassButton(title: guide.isDone(step) && page.isOptional ? "Dalej" : page.next, isMain: !page.isOptional || guide.isDone(step), scale: scale, action: guide.next)
+                GlassButton(title: guide.isDone(step) && page.isOptional ? tr("Dalej") : page.next, isMain: !page.isOptional || guide.isDone(step), scale: scale, action: guide.next)
             }
-            GlassLink(title: step == .welcome ? "Pomiń przewodnik" : guide.isAdding ? "Anuluj" : "Wstecz", scale: scale, action: step == .welcome || guide.isAdding ? guide.end : guide.back)
+            GlassLink(title: step == .welcome ? tr("Pomiń przewodnik") : guide.isAdding ? tr("Anuluj") : tr("Wstecz"), scale: scale, action: step == .welcome || guide.isAdding ? guide.end : guide.back)
                 .opacity(step == .ready ? 0 : 1)
                 .padding(.top, 14 * scale)
                 .padding(.bottom, 40 * scale)
@@ -91,8 +91,10 @@ struct GuideView: View {
             if !page.steps.isEmpty {
                 list(page.steps, scale: scale)
                     .padding(.top, 22 * scale)
-                GlassLink(title: guide.names.isPolish ? "Mam iPhone'a po angielsku" : "Mam iPhone'a po polsku", scale: scale, action: guide.switchNames)
-                    .padding(.top, 13 * scale)
+                if guide.canSwitchNames {
+                    GlassLink(title: guide.names.isPolish ? tr("Mam iPhone'a po angielsku") : tr("Mam iPhone'a po polsku"), scale: scale, action: guide.switchNames)
+                        .padding(.top, 13 * scale)
+                }
             }
             if !guide.choices.isEmpty { choices(scale: scale).padding(.top, 22 * scale) }
         }
@@ -101,11 +103,11 @@ struct GuideView: View {
 
     private func detail(of page: GuidePage, step: PhoneGuide.Step) -> String {
         guard step == .starting else { return page.detail }
-        if guide.isDone(step) { return "Od teraz wystarczy odblokować iPhone'a i\u{00A0}otworzyć iMirror, a\u{00A0}obraz włączy się sam." }
-        if screen.state != .live || remote.state != .ready { return "Najpierw włącz obraz z\u{00A0}iPhone'a, a\u{00A0}potem wróć do tego kroku." }
+        if guide.isDone(step) { return tr("Od teraz wystarczy odblokować iPhone'a i\u{00A0}otworzyć iMirror, a\u{00A0}obraz włączy się sam.") }
+        if screen.state != .live || remote.state != .ready { return tr("Najpierw włącz obraz z\u{00A0}iPhone'a, a\u{00A0}potem wróć do tego kroku.") }
         return switch starter.state {
-        case .ignored: "iPhone nie reaguje na mysz. Włącz na nim AssistiveTouch: \(guide.names.settings), \(guide.names.accessibility), \(guide.names.touch), a\u{00A0}potem spróbuj\u{00A0}ponownie."
-        case .unseen: "Nie widzę przycisku \(guide.names.mirroring). Dodaj go na pierwszej stronie \(guide.names.controls) i\u{00A0}spróbuj\u{00A0}ponownie."
+        case .ignored: tr("iPhone nie reaguje na mysz. Włącz na nim AssistiveTouch: \(guide.names.settings), \(guide.names.accessibility), \(guide.names.touch), a\u{00A0}potem spróbuj\u{00A0}ponownie.")
+        case .unseen: tr("Nie widzę przycisku \(guide.names.mirroring). Dodaj go na pierwszej stronie \(guide.names.controls) i\u{00A0}spróbuj\u{00A0}ponownie.")
         default: page.detail
         }
     }
@@ -114,7 +116,7 @@ struct GuideView: View {
         VStack(alignment: .leading, spacing: 12 * scale) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, text in
                 HStack(alignment: .firstTextBaseline, spacing: 11 * scale) {
-                    Text("\(index + 1)")
+                    Text(verbatim: "\(index + 1)")
                         .font(.system(size: 12.5 * scale, weight: .bold, design: .rounded))
                         .frame(width: 23 * scale, height: 23 * scale)
                         .background(.white.opacity(0.16), in: .circle)

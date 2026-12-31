@@ -54,6 +54,7 @@ final class PhoneGuide: ObservableObject {
     }
 
     var needsBluetooth: Bool { step != .welcome }
+    var canSwitchNames: Bool { names.isPolish || AppLanguage.shared.current == .polish || AppLanguage.shared.knowsPolish }
 
     func begin(at step: Step = .welcome) {
         isAdding = false

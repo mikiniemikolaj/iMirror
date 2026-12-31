@@ -58,7 +58,7 @@ private extension RemoteNotice {
         var isActive: Bool { settings != nil || opensGuide }
 
         init?(_ sound: PhoneSound, _ shots: PhoneShots) {
-            guard let text = sound.isDenied ? "Zezwól na nagrywanie dźwięku" : shots.problem else { return nil }
+            guard let text = sound.isDenied ? tr("Zezwól na nagrywanie dźwięku") : shots.problem else { return nil }
             self.text = text
             settings = sound.isDenied ? .recording : nil
             symbol = "exclamationmark.triangle.fill"
@@ -68,26 +68,26 @@ private extension RemoteNotice {
             switch state {
             case .ready where isIgnored:
                 symbol = "cursorarrow.slash"
-                text = "Włącz AssistiveTouch na iPhonie"
+                text = tr("Włącz AssistiveTouch na iPhonie")
                 opensGuide = true
             case .askingForBluetooth:
                 symbol = "hand.raised"
-                text = "Kliknij \(SettingNames.mac.allow) w okienku o Bluetooth"
+                text = tr("Kliknij \(SettingNames.mac.allow) w okienku o Bluetooth")
             case .bluetoothDenied:
                 symbol = "exclamationmark.triangle.fill"
-                text = "Brak zgody na Bluetooth"
+                text = tr("Brak zgody na Bluetooth")
                 settings = .bluetoothAccess
             case .bluetoothOff:
                 symbol = "exclamationmark.triangle.fill"
-                text = "Włącz Bluetooth na Macu"
+                text = tr("Włącz Bluetooth na Macu")
                 settings = .bluetooth
             case .notPaired:
                 symbol = "exclamationmark.triangle.fill"
-                text = "Sparuj iPhone'a z tym Makiem"
+                text = tr("Sparuj iPhone'a z tym Makiem")
                 settings = .bluetooth
             case .off, .connecting, .ready:
                 symbol = "cursorarrow.rays"
-                text = "Łączę sterowanie…"
+                text = tr("Łączę sterowanie…")
             }
         }
     }

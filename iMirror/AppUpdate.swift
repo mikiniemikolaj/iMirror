@@ -44,6 +44,7 @@ final class AppUpdate: ObservableObject {
 
     private static let choice = "checksForUpdates"
     private static let lastVersion = "lastVersion"
+    private static let onlyPolish = ["1.0", "1.0.1"]
     private static let hiddenVersion = "hiddenVersion"
     private static let hiddenAt = "hiddenAt"
     private static let pause = Duration.seconds(15 * 60)
@@ -178,7 +179,8 @@ final class AppUpdate: ObservableObject {
         let last = UserDefaults.standard.string(forKey: Self.lastVersion)
         guard last != version else { return }
         UserDefaults.standard.set(version, forKey: Self.lastVersion)
-        guard last != nil else { return }
+        guard let last else { return }
+        if Self.onlyPolish.contains(last) { AppLanguage.shared.keepPolish() }
         state = .installed
         show(briefly: true)
     }

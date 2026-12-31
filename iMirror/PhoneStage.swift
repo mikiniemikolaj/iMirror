@@ -175,6 +175,7 @@ final class PhoneStage: NSObject, ObservableObject {
     }
 
     @objc func toggleUpdates(_ sender: Any?) { update.isOn.toggle() }
+    @objc func chooseLanguage(_ item: NSMenuItem) { AppLanguage.shared.choice = item.representedObject as? Language }
 
     func close() { window.performClose(nil) }
     func vanish() { window.orderOut(nil) }
@@ -194,7 +195,7 @@ final class PhoneStage: NSObject, ObservableObject {
     }
 
     private func host(_ view: some View) -> NSView {
-        let host = StageHost(rootView: AnyView(view))
+        let host = StageHost(rootView: AnyView(Translated(content: view)))
         host.sizingOptions = []
         return host
     }
@@ -522,12 +523,14 @@ extension PhoneStage: NSMenuItemValidation {
         case #selector(toggleSound):
             item.state = sound.isMuted ? .on : .off
         case #selector(toggleMovie):
-            item.title = shots.started == nil ? "Nagrywaj ekran" : "Zakończ nagrywanie"
+            item.title = shots.started == nil ? tr("Nagrywaj ekran") : tr("Zakończ nagrywanie")
             return screen.state == .live
         case #selector(checkForUpdates):
             return !update.isBusy && guide.step == nil
         case #selector(toggleUpdates):
             item.state = update.isOn ? .on : .off
+        case #selector(chooseLanguage):
+            item.state = item.representedObject as? Language == AppLanguage.shared.choice ? .on : .off
         case #selector(takePicture):
             return screen.state == .live
         default:

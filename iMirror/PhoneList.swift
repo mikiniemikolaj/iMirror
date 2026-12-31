@@ -11,10 +11,10 @@ struct PhoneList: View {
     var body: some View {
         GlassPage(isShown: stage.isListShown, shape: screen.shape) { scale in
             VStack(spacing: 0) {
-                Text("Twoje iPhone'y")
+                Text(tr("Twoje iPhone'y"))
                     .font(.system(size: 27 * scale, weight: .bold, design: .rounded))
                     .padding(.top, 84 * scale)
-                Text(book.phones.isEmpty ? "Nie masz jeszcze zapisanego iPhone'a." : "Kliknij tego, z\u{00A0}którym chcesz się połączyć.")
+                Text(book.phones.isEmpty ? tr("Nie masz jeszcze zapisanego iPhone'a.") : tr("Kliknij tego, z\u{00A0}którym chcesz się połączyć."))
                     .font(.system(size: 15 * scale))
                     .foregroundStyle(.white.opacity(0.68))
                     .padding(.top, 7 * scale)
@@ -30,8 +30,8 @@ struct PhoneList: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollIndicators(.never)
                 }
-                GlassButton(title: "Dodaj iPhone'a", scale: scale) { stage.addPhone(nil) }
-                GlassLink(title: "Zamknij", scale: scale) { stage.hidePhones() }
+                GlassButton(title: tr("Dodaj iPhone'a"), scale: scale) { stage.addPhone(nil) }
+                GlassLink(title: tr("Zamknij"), scale: scale) { stage.hidePhones() }
                     .padding(.top, 14 * scale)
                     .padding(.bottom, 40 * scale)
             }
@@ -54,7 +54,7 @@ struct PhoneList: View {
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
             if !book.others.isEmpty {
-                Text("Możesz też dodać")
+                Text(tr("Możesz też dodać"))
                     .font(.system(size: 13 * scale, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.55))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -70,22 +70,22 @@ struct PhoneList: View {
 
     private var state: (detail: String, light: Color?) {
         switch (screen.state, remote.state) {
-        case (.live, .ready): ("Połączony", .green)
-        case (.live, _): ("Widać ekran, sterowanie się łączy", .orange)
-        case (_, .ready): ("W\u{00A0}pobliżu, czeka na obraz", .green)
-        case (_, .notPaired): ("Sparuj go z\u{00A0}tym Makiem", .red)
-        case (_, .bluetoothOff): ("Bluetooth na Macu jest wyłączony", .red)
-        case (_, .bluetoothDenied), (_, .askingForBluetooth): ("Brak zgody na Bluetooth", .red)
-        case (_, .connecting): (remote.isAway ? "Poza zasięgiem" : "Łączę się…", .orange)
-        case (_, .off): ("Wybrany", nil)
+        case (.live, .ready): (tr("Połączony"), .green)
+        case (.live, _): (tr("Widać ekran, sterowanie się łączy"), .orange)
+        case (_, .ready): (tr("W\u{00A0}pobliżu, czeka na obraz"), .green)
+        case (_, .notPaired): (tr("Sparuj go z\u{00A0}tym Makiem"), .red)
+        case (_, .bluetoothOff): (tr("Bluetooth na Macu jest wyłączony"), .red)
+        case (_, .bluetoothDenied), (_, .askingForBluetooth): (tr("Brak zgody na Bluetooth"), .red)
+        case (_, .connecting): (remote.isAway ? tr("Poza zasięgiem") : tr("Łączę się…"), .orange)
+        case (_, .off): (tr("Wybrany"), nil)
         }
     }
 
     private func past(of phone: Phone) -> (detail: String, light: Color?) {
-        if screen.guests.contains(where: { $0.cable == phone.cable }) { return ("Podłączony kablem", .blue) }
-        guard let date = phone.usedAt else { return ("Jeszcze niepołączony", nil) }
-        let style = Date.RelativeFormatStyle(presentation: .named, locale: Locale(identifier: "pl"))
-        return (-date.timeIntervalSinceNow < 60 ? "Ostatnio przed chwilą" : "Ostatnio \(date.formatted(style))", nil)
+        if screen.guests.contains(where: { $0.cable == phone.cable }) { return (tr("Podłączony kablem"), .blue) }
+        guard let date = phone.usedAt else { return (tr("Jeszcze niepołączony"), nil) }
+        let style = Date.RelativeFormatStyle(presentation: .named, locale: AppLanguage.shared.current.locale)
+        return (-date.timeIntervalSinceNow < 60 ? tr("Ostatnio przed chwilą") : tr("Ostatnio \(date.formatted(style))"), nil)
     }
 
     private func look() async {

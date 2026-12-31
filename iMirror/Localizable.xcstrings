@@ -1,0 +1,2216 @@
+{
+  "sourceLanguage" : "pl",
+  "strings" : {
+    "%@, jest nowa wersja %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, version %@ is available"
+          }
+        }
+      }
+    },
+    "Aktualizuj" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        }
+      }
+    },
+    "Anuluj" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Automatycznie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "Bez niego iMirror nie steruje iPhone'em i nie włącza obrazu sam." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without it, iMirror can’t control your iPhone or show its screen by itself."
+          }
+        }
+      }
+    },
+    "Bez odpowiedzi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No response"
+          }
+        }
+      }
+    },
+    "Bluetooth na Macu jest wyłączony" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth is off on this Mac"
+          }
+        }
+      }
+    },
+    "Bluetooth wyłączony" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth is off"
+          }
+        }
+      }
+    },
+    "Brak zgody" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permission"
+          }
+        }
+      }
+    },
+    "Brak zgody na Bluetooth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Bluetooth permission"
+          }
+        }
+      }
+    },
+    "Brak zgody na aparat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No camera permission"
+          }
+        }
+      }
+    },
+    "Błąd" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        }
+      }
+    },
+    "Błąd instalacji" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install failed"
+          }
+        }
+      }
+    },
+    "Błąd pobierania" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download failed"
+          }
+        }
+      }
+    },
+    "Czekam na obraz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the screen"
+          }
+        }
+      }
+    },
+    "Dalej" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "Dodaj akcję **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add **%@**"
+          }
+        }
+      }
+    },
+    "Dodaj iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add iPhone"
+          }
+        }
+      }
+    },
+    "Dodaj iPhone'a…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add iPhone…"
+          }
+        }
+      }
+    },
+    "Dodaj swojego iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your iPhone"
+          }
+        }
+      }
+    },
+    "Dodaj: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add: %@"
+          }
+        }
+      }
+    },
+    "Drugi skrót zrób tak samo, ale z **%@** i **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a second one the same way, but with **%@** and **%@**"
+          }
+        }
+      }
+    },
+    "Dwa skróty na iPhonie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two iPhone shortcuts"
+          }
+        }
+      }
+    },
+    "Dzięki nim AssistiveTouch włącza się tylko na czas połączenia z iMirror." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They keep AssistiveTouch on only while iMirror is connected."
+          }
+        }
+      }
+    },
+    "Dzięki temu iPhone zacznie słuchać myszy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This lets your iPhone follow the mouse."
+          }
+        }
+      }
+    },
+    "Ekran początkowy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Screen"
+          }
+        }
+      }
+    },
+    "Gdy Mac zapyta o aparat, kliknij **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your Mac asks about the camera, click **%@**"
+          }
+        }
+      }
+    },
+    "Gdy skończysz nagrywać" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you stop recording"
+          }
+        }
+      }
+    },
+    "Gotowe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        }
+      }
+    },
+    "Instaluję, zaraz wracam…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing, back in a moment…"
+          }
+        }
+      }
+    },
+    "Jeszcze niepołączony" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected yet"
+          }
+        }
+      }
+    },
+    "Jeśli Mac pokaże kod, wpisz go na iPhonie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your Mac shows a code, enter it on your iPhone"
+          }
+        }
+      }
+    },
+    "Język" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Klikaj, przewijaj i pisz tak, jakby iPhone był częścią Maca." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click, scroll, and type as if your iPhone were part of your Mac."
+          }
+        }
+      }
+    },
+    "Kliknij %@ w okienku o Bluetooth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click %@ in the Bluetooth prompt"
+          }
+        }
+      }
+    },
+    "Kliknij %@ w okienku o dostępie do aparatu. macOS traktuje ekran iPhone'a jak aparat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click %@ in the camera access prompt. macOS treats your iPhone’s screen as a camera."
+          }
+        }
+      }
+    },
+    "Kliknij tego, z którym chcesz się połączyć." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the one you want to connect to."
+          }
+        }
+      }
+    },
+    "Kliknij, żeby otworzyć nagranie, albo przeciągnij je do innej aplikacji" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to open the recording, or drag it into another app"
+          }
+        }
+      }
+    },
+    "Kliknij, żeby otworzyć zrzut, albo przeciągnij go do innej aplikacji" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to open the screenshot, or drag it into another app"
+          }
+        }
+      }
+    },
+    "Kopiuj" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "Mam iPhone'a po angielsku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My iPhone is in English"
+          }
+        }
+      }
+    },
+    "Mam iPhone'a po polsku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My iPhone is in Polish"
+          }
+        }
+      }
+    },
+    "Masz najnowszą wersję" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re up to date"
+          }
+        }
+      }
+    },
+    "Minimalizuj" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimize"
+          }
+        }
+      }
+    },
+    "Model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        }
+      }
+    },
+    "Możesz też dodać" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also add"
+          }
+        }
+      }
+    },
+    "Na iPhonie otwórz %@, stuknij %@ i wybierz %@. Możesz też podłączyć go kablem." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your iPhone, open %@, tap %@, and choose %@. You can also plug it in."
+          }
+        }
+      }
+    },
+    "Na tym Macu ekran iPhone'a widać po kablu. Bez kabla działa to od macOS 27.3." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac, your iPhone’s screen shows up over a cable. Without a cable, you need macOS 27.3 or later."
+          }
+        }
+      }
+    },
+    "Na żywo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live"
+          }
+        }
+      }
+    },
+    "Nagranie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        }
+      }
+    },
+    "Nagrywaj ekran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Screen"
+          }
+        }
+      }
+    },
+    "Najpierw otwórz na Macu ustawienia Bluetooth i zostaw je na wierzchu. Potem weź iPhone'a:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First open Bluetooth settings on your Mac and leave them open. Then pick up your iPhone:"
+          }
+        }
+      }
+    },
+    "Najpierw włącz obraz z iPhone'a, a potem wróć do tego kroku." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show your iPhone’s screen first, then come back to this step."
+          }
+        }
+      }
+    },
+    "Nazwa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "Nic nie zmieniłem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing changed"
+          }
+        }
+      }
+    },
+    "Nie ma Maca na liście?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac Not on the List?"
+          }
+        }
+      }
+    },
+    "Nie ma go już na liście urządzeń Bluetooth tego Maca. Sparuj go w ustawieniach." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s no longer in this Mac’s list of Bluetooth devices. Pair it in Settings."
+          }
+        }
+      }
+    },
+    "Nie masz jeszcze zapisanego iPhone'a." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don’t have any saved iPhones yet."
+          }
+        }
+      }
+    },
+    "Nie sparowano" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not paired"
+          }
+        }
+      }
+    },
+    "Nie udało się połączyć" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t connect"
+          }
+        }
+      }
+    },
+    "Nie udało się sprawdzić" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check"
+          }
+        }
+      }
+    },
+    "Nie udało się zacząć nagrania." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t start recording."
+          }
+        }
+      }
+    },
+    "Nie udało się zapisać nagrania." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save the recording."
+          }
+        }
+      }
+    },
+    "Nie udało się zapisać zrzutu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save the screenshot."
+          }
+        }
+      }
+    },
+    "Nie udało się zrobić zrzutu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t take the screenshot."
+          }
+        }
+      }
+    },
+    "Nie widać ekranu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t see the screen"
+          }
+        }
+      }
+    },
+    "Nie widzę przycisku %@. Dodaj go na pierwszej stronie %@ i spróbuj ponownie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t see the %@ button. Add it to the first page of %@ and try again."
+          }
+        }
+      }
+    },
+    "Nowa wersja" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New version"
+          }
+        }
+      }
+    },
+    "Obraz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen"
+          }
+        }
+      }
+    },
+    "Obraz i sterowanie działają" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen and control are working"
+          }
+        }
+      }
+    },
+    "Obraz wstrzymany" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen paused"
+          }
+        }
+      }
+    },
+    "Obraz z iPhone'a przychodzi przez AirPlay. Włącz iMirror w ustawieniach nagrywania ekranu. Obraz zostaje na Macu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone’s screen arrives over AirPlay. Turn on iMirror in the screen recording settings. The picture stays on your Mac."
+          }
+        }
+      }
+    },
+    "Od teraz wystarczy odblokować iPhone'a i otworzyć iMirror, a obraz włączy się sam." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From now on, just unlock your iPhone and open iMirror. Your screen shows up by itself."
+          }
+        }
+      }
+    },
+    "Odblokuj go i kliknij Połącz, a iMirror włączy obraz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock it and click Connect, and iMirror will show its screen."
+          }
+        }
+      }
+    },
+    "Odblokuj iPhone'a i włącz %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your iPhone and turn on %@"
+          }
+        }
+      }
+    },
+    "Odblokuj iPhone'a i sprawdź, czy ma włączony AssistiveTouch. Możesz też włączyć %@ w %@ albo podłączyć kabel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your iPhone and check that AssistiveTouch is on. You can also turn on %@ in %@ or plug in a cable."
+          }
+        }
+      }
+    },
+    "Okno" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window"
+          }
+        }
+      }
+    },
+    "Okno AirPlay jest teraz z boku, więc macOS nie wysyła z niego obrazu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AirPlay window is off to the side, so macOS isn’t sending its picture."
+          }
+        }
+      }
+    },
+    "Ostatnio %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last used %@"
+          }
+        }
+      }
+    },
+    "Ostatnio przed chwilą" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last used just now"
+          }
+        }
+      }
+    },
+    "Otwórz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Otwórz **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open **%@**"
+          }
+        }
+      }
+    },
+    "Otwórz **%@**, stuknij **+**, a potem **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open **%@**, tap **+**, then **%@**"
+          }
+        }
+      }
+    },
+    "Otwórz iMirror" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open iMirror"
+          }
+        }
+      }
+    },
+    "Otwórz iMirror, żeby się połączyć" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open iMirror to connect"
+          }
+        }
+      }
+    },
+    "Otwórz ustawienia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "Otwórz ustawienia Maca" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings"
+          }
+        }
+      }
+    },
+    "Plik z obcym podpisem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown signature"
+          }
+        }
+      }
+    },
+    "Pobieram nową wersję…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the update…"
+          }
+        }
+      }
+    },
+    "Pobierz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        }
+      }
+    },
+    "Podłącz go kablem i odblokuj. Obraz bez kabla działa od macOS 27.3." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect it with a cable and unlock it. Without a cable, you need macOS 27.3 or later."
+          }
+        }
+      }
+    },
+    "Podłącz iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plug in your iPhone"
+          }
+        }
+      }
+    },
+    "Podłącz iPhone'a kablem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect your iPhone with a cable"
+          }
+        }
+      }
+    },
+    "Podłącz iPhone'a kablem i odblokuj go" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect your iPhone with a cable and unlock it"
+          }
+        }
+      }
+    },
+    "Podłącz iPhone'a kablem i odblokuj go" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect your iPhone with a cable and unlock it"
+          }
+        }
+      }
+    },
+    "Podłączony kablem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected by cable"
+          }
+        }
+      }
+    },
+    "Pokazuje listę Twoich iPhone'ów" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the list of your iPhones"
+          }
+        }
+      }
+    },
+    "Pokaż ekran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show your screen"
+          }
+        }
+      }
+    },
+    "Pokaż ekran iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show your iPhone’s screen"
+          }
+        }
+      }
+    },
+    "Pokaż iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show iPhone"
+          }
+        }
+      }
+    },
+    "Pokaż w Finderze" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Pokaż wszystkie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show All"
+          }
+        }
+      }
+    },
+    "Pomiń" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "Pomiń przewodnik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip Guide"
+          }
+        }
+      }
+    },
+    "Pomniejsz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller"
+          }
+        }
+      }
+    },
+    "Ponów" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        }
+      }
+    },
+    "Potrzebny nowszy macOS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a newer macOS"
+          }
+        }
+      }
+    },
+    "Powiększ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger"
+          }
+        }
+      }
+    },
+    "Poza zasięgiem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of range"
+          }
+        }
+      }
+    },
+    "Połącz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        }
+      }
+    },
+    "Połączmy je raz, a potem wystarczy otworzyć iMirror. Na iPhonie niczego nie instalujesz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect them once, and from then on just open iMirror. There’s nothing to install on your iPhone."
+          }
+        }
+      }
+    },
+    "Połączony" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        }
+      }
+    },
+    "Przenieś do Kosza" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        }
+      }
+    },
+    "Przewodnik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Guide"
+          }
+        }
+      }
+    },
+    "Przełącznik aplikacji" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Switcher"
+          }
+        }
+      }
+    },
+    "Rozpoznaj sam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detect Automatically"
+          }
+        }
+      }
+    },
+    "Rozpoznany sam: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detected: %@"
+          }
+        }
+      }
+    },
+    "Samodzielne łączenie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic connection"
+          }
+        }
+      }
+    },
+    "Sparowany z tym Makiem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paired with this Mac"
+          }
+        }
+      }
+    },
+    "Sparuj go z tym Makiem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair it with this Mac"
+          }
+        }
+      }
+    },
+    "Sparuj iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair your iPhone"
+          }
+        }
+      }
+    },
+    "Sparuj iPhone'a jeszcze raz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair your iPhone again"
+          }
+        }
+      }
+    },
+    "Sparuj iPhone'a z tym Makiem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair your iPhone with this Mac"
+          }
+        }
+      }
+    },
+    "Sparuj innego iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair Another iPhone"
+          }
+        }
+      }
+    },
+    "Sprawdzaj aktualizacje automatycznie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates Automatically"
+          }
+        }
+      }
+    },
+    "Sprawdzam aktualizacje…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking for updates…"
+          }
+        }
+      }
+    },
+    "Sprawdź aktualizacje…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        }
+      }
+    },
+    "Sprawdź internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your internet"
+          }
+        }
+      }
+    },
+    "Sterowanie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control"
+          }
+        }
+      }
+    },
+    "Sterowanie jeszcze się łączy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control is still connecting"
+          }
+        }
+      }
+    },
+    "Stuknij **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **%@**"
+          }
+        }
+      }
+    },
+    "Stuknij **%@** i potwierdź na Macu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **%@** and confirm on your Mac"
+          }
+        }
+      }
+    },
+    "Stuknij **%@** i wpisz kod" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **%@** and enter your passcode"
+          }
+        }
+      }
+    },
+    "Stuknij **%@** i wybierz **Bluetooth**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **%@**, then **Bluetooth**"
+          }
+        }
+      }
+    },
+    "Stuknij **Bluetooth**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **Bluetooth**"
+          }
+        }
+      }
+    },
+    "Stuknij na liście %@. Bez zgody na sieć lokalną iMirror nie wie, czy w pobliżu nie ma telewizora." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap %@ in the list. Without local network access, iMirror can’t tell if there’s a TV nearby."
+          }
+        }
+      }
+    },
+    "Stuknij na liście %@. W pobliżu jest też inny odbiornik AirPlay, więc iMirror nie wybiera sam." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap %@ in the list. There’s another AirPlay receiver nearby, so iMirror leaves the choice to you."
+          }
+        }
+      }
+    },
+    "Szukam przycisku…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for the Button…"
+          }
+        }
+      }
+    },
+    "Tak włączysz obraz bez kabla. Możesz też po prostu podłączyć iPhone'a kablem." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This shows your screen without a cable. You can also just plug in your iPhone."
+          }
+        }
+      }
+    },
+    "Te iPhone'y są już sparowane z tym Makiem." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These iPhones are already paired with this Mac."
+          }
+        }
+      }
+    },
+    "Twoje iPhone'y" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhones"
+          }
+        }
+      }
+    },
+    "Ukryj iMirror" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide iMirror"
+          }
+        }
+      }
+    },
+    "Ukryj inne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Others"
+          }
+        }
+      }
+    },
+    "Uruchamiaj przy logowaniu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at login"
+          }
+        }
+      }
+    },
+    "Usunąć „%@” z iMirror?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@” from iMirror?"
+          }
+        }
+      }
+    },
+    "Usuń" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "Usuń z iMirror" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from iMirror"
+          }
+        }
+      }
+    },
+    "Uszkodzony plik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damaged file"
+          }
+        }
+      }
+    },
+    "Wersja %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
+    "Widać ekran iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing your iPhone"
+          }
+        }
+      }
+    },
+    "Widać ekran, sterowanie się łączy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting control…"
+          }
+        }
+      }
+    },
+    "Widok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "Wielkość rzeczywista" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual Size"
+          }
+        }
+      }
+    },
+    "Więcej" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "Wróć do iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to iPhone"
+          }
+        }
+      }
+    },
+    "Wstecz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "Wstrzymany" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
+    "Wybierz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        }
+      }
+    },
+    "Wybierz **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose **%@**"
+          }
+        }
+      }
+    },
+    "Wybierz Maca na iPhonie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your Mac on your iPhone"
+          }
+        }
+      }
+    },
+    "Wybierz albo dodaj iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose or add an iPhone"
+          }
+        }
+      }
+    },
+    "Wybierz iPhone'a" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your iPhone"
+          }
+        }
+      }
+    },
+    "Wybrany" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected"
+          }
+        }
+      }
+    },
+    "Wybrany iPhone: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected iPhone: %@"
+          }
+        }
+      }
+    },
+    "Wycisz dźwięk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute"
+          }
+        }
+      }
+    },
+    "Wystarczy raz sparować go z tym Makiem, a iMirror go zapamięta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair it with this Mac once, and iMirror will remember it."
+          }
+        }
+      }
+    },
+    "Wyłączone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "Wyłączony" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "W pobliżu, czeka na obraz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearby, no screen yet"
+          }
+        }
+      }
+    },
+    "W ustawieniach Maca włącz „%@” i wybierz „%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your Mac’s settings, turn on “%@” and choose “%@”."
+          }
+        }
+      }
+    },
+    "Włącz %@ na iPhonie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on %@ on your iPhone"
+          }
+        }
+      }
+    },
+    "Włącz **AssistiveTouch**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on **AssistiveTouch**"
+          }
+        }
+      }
+    },
+    "Włącz AssistiveTouch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on AssistiveTouch"
+          }
+        }
+      }
+    },
+    "Włącz AssistiveTouch na iPhonie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on AssistiveTouch on your iPhone"
+          }
+        }
+      }
+    },
+    "Włącz Bluetooth na Macu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Bluetooth on your Mac"
+          }
+        }
+      }
+    },
+    "Włącz dźwięk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmute"
+          }
+        }
+      }
+    },
+    "Włącz iMirror w ustawieniach prywatności. Bez tego macOS nie pokaże ekranu iPhone'a po kablu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on iMirror in the privacy settings. Without that, macOS won’t show your iPhone’s screen over a cable."
+          }
+        }
+      }
+    },
+    "Włącz iMirror w ustawieniach prywatności. Bez tego nie steruje iPhone'em." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on iMirror in the privacy settings. Without that, it can’t control your iPhone."
+          }
+        }
+      }
+    },
+    "Włączam %@. Przez kilka sekund nie dotykaj iPhone'a." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning on %@. Don’t touch your iPhone for a few seconds."
+          }
+        }
+      }
+    },
+    "Za chwilę pojawi się ekran iPhone'a." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone’s screen will appear in a moment."
+          }
+        }
+      }
+    },
+    "Zablokuj ekran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Screen"
+          }
+        }
+      }
+    },
+    "Zaczynamy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "Zainstaluję nową wersję" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to install"
+          }
+        }
+      }
+    },
+    "Zakończ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit"
+          }
+        }
+      }
+    },
+    "Zakończ iMirror" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit iMirror"
+          }
+        }
+      }
+    },
+    "Zakończ nagrywanie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Recording"
+          }
+        }
+      }
+    },
+    "Zamiast **%@** wybierz **%@**" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change **%@** to **%@**"
+          }
+        }
+      }
+    },
+    "Zamknij" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Zamknij przewodnik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Guide"
+          }
+        }
+      }
+    },
+    "Zezwól na nagrywanie dźwięku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow audio recording"
+          }
+        }
+      }
+    },
+    "Zgoda na Bluetooth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Bluetooth"
+          }
+        }
+      }
+    },
+    "Zgoda na aparat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow the camera"
+          }
+        }
+      }
+    },
+    "Zgoda na obraz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow screen recording"
+          }
+        }
+      }
+    },
+    "Zmień" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        }
+      }
+    },
+    "Zmień nazwę" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "Znajdź przycisk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the Button"
+          }
+        }
+      }
+    },
+    "Znajdź przycisk %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the %@ Button"
+          }
+        }
+      }
+    },
+    "Zostaw" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
+    "Zrobione" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "Zrzut ekranu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot"
+          }
+        }
+      }
+    },
+    "Zrób zrzut ekranu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take Screenshot"
+          }
+        }
+      }
+    },
+    "iMirror bierze obraz z okna AirPlay. Włącz go w ustawieniach nagrywania ekranu i otwórz ponownie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror takes the picture from the AirPlay window. Turn on iMirror in the screen recording settings, then open it again."
+          }
+        }
+      }
+    },
+    "iMirror może sam włączać obraz po otwarciu. Musi tylko raz znaleźć przycisk %@ w %@. Zgoda na sieć lokalną pozwala mu odróżnić Maca od telewizora." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror can show your screen by itself every time you open it. It only needs to find the %@ button in %@ once. Local network access lets it tell your Mac from a TV."
+          }
+        }
+      }
+    },
+    "iMirror połączy się z tym, którego wskażesz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror will connect to the one you pick."
+          }
+        }
+      }
+    },
+    "iMirror przedstawia się iPhone'owi jako mysz i klawiatura. Kliknij %@, gdy macOS o to zapyta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror acts as a mouse and keyboard for your iPhone. Click %@ when macOS asks."
+          }
+        }
+      }
+    },
+    "iMirror zaktualizowany" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror updated"
+          }
+        }
+      }
+    },
+    "iMirror…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About iMirror"
+          }
+        }
+      }
+    },
+    "iPhone jest w pobliżu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone is nearby"
+          }
+        }
+      }
+    },
+    "iPhone na Macu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone on your Mac"
+          }
+        }
+      }
+    },
+    "iPhone nie reaguje na mysz. Włącz na nim AssistiveTouch: %@, %@, %@, a potem spróbuj ponownie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone isn’t responding to the mouse. Turn on AssistiveTouch in %@, %@, %@, then try again."
+          }
+        }
+      }
+    },
+    "iPhone niepołączony" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone not connected"
+          }
+        }
+      }
+    },
+    "iPhone połączony" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone connected"
+          }
+        }
+      }
+    },
+    "nazwę Maca" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your Mac’s name"
+          }
+        }
+      }
+    },
+    "tego Maca" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this Mac"
+          }
+        }
+      }
+    },
+    "yyyy-MM-dd 'o' HH.mm.ss" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yyyy-MM-dd 'at' HH.mm.ss"
+          }
+        }
+      }
+    },
+    "Łącz z iPhone'em po otwarciu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect when iMirror opens"
+          }
+        }
+      }
+    },
+    "Łączę się" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting"
+          }
+        }
+      }
+    },
+    "Łączę się z iPhone'em" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to your iPhone"
+          }
+        }
+      }
+    },
+    "Łączę się…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting…"
+          }
+        }
+      }
+    },
+    "Łączę sterowanie…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting control…"
+          }
+        }
+      }
+    },
+    "„%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

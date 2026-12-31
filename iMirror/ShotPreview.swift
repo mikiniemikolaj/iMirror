@@ -37,14 +37,14 @@ struct ShotPreview: View {
             .onTapGesture { open(shot) }
             .onDrag { NSItemProvider(contentsOf: shot.place) ?? NSItemProvider() }
             .contextMenu {
-                Button("Otwórz") { open(shot) }
-                Button("Pokaż w Finderze") { NSWorkspace.shared.activateFileViewerSelecting([shot.place]) }
-                Button("Kopiuj") { copy(shot) }
+                Button(tr("Otwórz")) { open(shot) }
+                Button(tr("Pokaż w Finderze")) { NSWorkspace.shared.activateFileViewerSelecting([shot.place]) }
+                Button(tr("Kopiuj")) { copy(shot) }
                 Divider()
-                Button("Przenieś do Kosza", role: .destructive) { shots.remove(shot) }
+                Button(tr("Przenieś do Kosza"), role: .destructive) { shots.remove(shot) }
             }
-            .help(shot.isMovie ? "Kliknij, żeby otworzyć nagranie, albo przeciągnij je do innej aplikacji" : "Kliknij, żeby otworzyć zrzut, albo przeciągnij go do innej aplikacji")
-            .accessibilityLabel(shot.isMovie ? "Nagranie" : "Zrzut ekranu")
+            .help(shot.isMovie ? tr("Kliknij, żeby otworzyć nagranie, albo przeciągnij je do innej aplikacji") : tr("Kliknij, żeby otworzyć zrzut, albo przeciągnij go do innej aplikacji"))
+            .accessibilityLabel(shot.isMovie ? tr("Nagranie") : tr("Zrzut ekranu"))
     }
 
     private func open(_ shot: PhoneShots.Shot) {

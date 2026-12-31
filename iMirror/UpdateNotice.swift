@@ -69,7 +69,7 @@ struct UpdateNotice: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.press)
-                .accessibilityLabel("Zamknij")
+                .accessibilityLabel(tr("Zamknij"))
             }
         }
         .foregroundStyle(.white)
@@ -94,10 +94,10 @@ struct UpdateNotice: View {
     private var detail: String? {
         switch update.state {
         case .available: update.release.map { "iMirror \(update.version) → \($0.version)" }
-        case .current, .installed, .idle: "Wersja \(update.version)"
-        case .waiting: "Gdy skończysz nagrywać"
-        case .failed(.search), .failed(.offline): "Sprawdź internet"
-        case .failed: "Nic nie zmieniłem"
+        case .current, .installed, .idle: tr("Wersja \(update.version)")
+        case .waiting: tr("Gdy skończysz nagrywać")
+        case .failed(.search), .failed(.offline): tr("Sprawdź internet")
+        case .failed: tr("Nic nie zmieniłem")
         case .checking, .loading, .installing: nil
         }
     }
@@ -114,19 +114,19 @@ extension AppUpdate.State {
 
     var title: String {
         switch self {
-        case .checking: "Sprawdzam aktualizacje…"
-        case .available: "Nowa wersja"
-        case .loading: "Pobieram nową wersję…"
-        case .waiting: "Zainstaluję nową wersję"
-        case .installing: "Instaluję, zaraz wracam…"
-        case .installed: "iMirror zaktualizowany"
-        case .current, .idle: "Masz najnowszą wersję"
-        case .failed(.search): "Nie udało się sprawdzić"
-        case .failed(.offline): "Błąd pobierania"
-        case .failed(.damaged): "Uszkodzony plik"
-        case .failed(.foreign): "Plik z obcym podpisem"
-        case .failed(.needsNewerSystem): "Potrzebny nowszy macOS"
-        case .failed(.locked): "Błąd instalacji"
+        case .checking: tr("Sprawdzam aktualizacje…")
+        case .available: tr("Nowa wersja")
+        case .loading: tr("Pobieram nową wersję…")
+        case .waiting: tr("Zainstaluję nową wersję")
+        case .installing: tr("Instaluję, zaraz wracam…")
+        case .installed: tr("iMirror zaktualizowany")
+        case .current, .idle: tr("Masz najnowszą wersję")
+        case .failed(.search): tr("Nie udało się sprawdzić")
+        case .failed(.offline): tr("Błąd pobierania")
+        case .failed(.damaged): tr("Uszkodzony plik")
+        case .failed(.foreign): tr("Plik z obcym podpisem")
+        case .failed(.needsNewerSystem): tr("Potrzebny nowszy macOS")
+        case .failed(.locked): tr("Błąd instalacji")
         }
     }
 }
@@ -134,9 +134,9 @@ extension AppUpdate.State {
 extension AppUpdate.Action {
     var title: String {
         switch self {
-        case .install: "Aktualizuj"
-        case .again: "Ponów"
-        case .page: "Pobierz"
+        case .install: tr("Aktualizuj")
+        case .again: tr("Ponów")
+        case .page: tr("Pobierz")
         }
     }
 }

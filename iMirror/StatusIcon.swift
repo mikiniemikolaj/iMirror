@@ -18,12 +18,12 @@ final class StatusIcon: NSObject {
             popover?.performClose(nil)
             open()
         }
-        popover.contentViewController = NSHostingController(rootView: panel)
+        popover.contentViewController = NSHostingController(rootView: Translated(content: panel))
         popover.behavior = .transient
         item.button?.target = self
         item.button?.action = #selector(toggle)
-        let summary = screen.$state.combineLatest(remote.$state, remote.$isIgnored)
-            .map { StatusSummary(picture: $0, control: $1, isIgnored: $2) }
+        let summary = screen.$state.combineLatest(remote.$state, remote.$isIgnored, AppLanguage.shared.changes)
+            .map { picture, control, isIgnored, _ in StatusSummary(picture: picture, control: control, isIgnored: isIgnored) }
             .removeDuplicates()
         summary.combineLatest(update.$release.map { $0?.version }.removeDuplicates())
             .sink { [weak self] in self?.show($0, news: $1) }
@@ -32,7 +32,7 @@ final class StatusIcon: NSObject {
 
     private func show(_ summary: StatusSummary, news: AppVersion?) {
         guard let symbol = NSImage(systemSymbolName: summary.symbol, accessibilityDescription: nil) else { return }
-        let image = news == nil ? symbol : Self.dotted(symbol), hint = news.map { "\(summary.title), jest nowa wersja \($0)" } ?? summary.title
+        let image = news == nil ? symbol : Self.dotted(symbol), hint = news.map { tr("\(summary.title), jest nowa wersja \($0.description)") } ?? summary.title
         image.isTemplate = true
         image.accessibilityDescription = hint
         item.button?.image = image

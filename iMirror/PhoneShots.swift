@@ -34,12 +34,13 @@ final class PhoneShots: ObservableObject {
         guard screen.state == .live else { return }
         onPicture?()
         withFullFrame { [self] frame in
-            guard let image = image(of: frame) else { return report("Nie udało się zrobić zrzutu.") }
+            guard let image = image(of: frame) else { return report(tr("Nie udało się zrobić zrzutu.")) }
+            let name = Self.name
             queue.async { [self] in
-                let place = Self.place(for: "png")
+                let place = Self.place(for: "png", named: name)
                 let isSaved = Self.save(image, at: place)
                 DispatchQueue.main.async { [self] in
-                    isSaved ? show(Shot(place: place, image: picture(image), isMovie: false)) : report("Nie udało się zapisać zrzutu.")
+                    isSaved ? show(Shot(place: place, image: picture(image), isMovie: false)) : report(tr("Nie udało się zapisać zrzutu."))
                 }
             }
         }
@@ -61,7 +62,7 @@ final class PhoneShots: ObservableObject {
             movie.finish { [self] isSaved in
                 DispatchQueue.main.async { [self] in
                     screen.isRecorded = started != nil
-                    guard isSaved, let image else { return report("Nie udało się zapisać nagrania.") }
+                    guard isSaved, let image else { return report(tr("Nie udało się zapisać nagrania.")) }
                     show(Shot(place: movie.place, image: picture(image), isMovie: true))
                 }
             }
@@ -91,13 +92,14 @@ final class PhoneShots: ObservableObject {
         withFullFrame { [self] frame in
             guard started != nil, let pixels = CMSampleBufferGetImageBuffer(frame) else { return }
             let size = CGSize(width: CVPixelBufferGetWidth(pixels), height: CVPixelBufferGetHeight(pixels))
+            let name = Self.name
             queue.async { [self] in
-                movie = try? MovieFile(at: Self.place(for: "mp4"), size: size)
+                movie = try? MovieFile(at: Self.place(for: "mp4", named: name), size: size)
                 movie?.begin(with: frame)
                 guard movie == nil else { return }
                 DispatchQueue.main.async { [self] in
                     endMovie()
-                    report("Nie udało się zacząć nagrania.")
+                    report(tr("Nie udało się zacząć nagrania."))
                 }
             }
             watches = [
@@ -174,13 +176,16 @@ final class PhoneShots: ObservableObject {
         return CGImageDestinationFinalize(file)
     }
 
-    private static func place(for kind: String) -> URL {
-        let folder = URL.picturesDirectory.appending(path: "iMirror", directoryHint: .isDirectory)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    private static var name: String {
         let clock = DateFormatter()
         clock.locale = Locale(identifier: "en_US_POSIX")
-        clock.dateFormat = "yyyy-MM-dd 'o' HH.mm.ss"
-        let name = "iPhone " + clock.string(from: Date())
+        clock.dateFormat = tr("yyyy-MM-dd 'o' HH.mm.ss")
+        return "iPhone " + clock.string(from: Date())
+    }
+
+    private static func place(for kind: String, named name: String) -> URL {
+        let folder = URL.picturesDirectory.appending(path: "iMirror", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let places = sequence(first: 1) { $0 + 1 }.lazy.map { folder.appending(path: ($0 == 1 ? name : "\(name) \($0)") + "." + kind) }
         return places.first { !FileManager.default.fileExists(atPath: $0.path) } ?? folder.appending(path: name + "." + kind)
     }

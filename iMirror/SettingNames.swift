@@ -1,7 +1,7 @@
 import Foundation
 
 struct SettingNames: Equatable {
-    static let mac = SettingNames(isPolish: Locale.preferredLanguages.first?.hasPrefix("pl") == true)
+    static let mac = SettingNames(isPolish: AppLanguage.shared.system.first?.hasPrefix("pl") == true)
     static var phone: SettingNames {
         get { SettingNames(isPolish: UserDefaults.standard.object(forKey: memory) as? Bool ?? mac.isPolish) }
         set { UserDefaults.standard.set(newValue.isPolish, forKey: memory) }

@@ -3,50 +3,56 @@ import AppKit
 @MainActor
 enum MainMenu {
     static func make(for stage: PhoneStage) -> NSMenu {
-        let bigger = item("Powiększ", #selector(PhoneStage.makeBigger), "+", for: stage)
-        let alsoBigger = item("Powiększ", #selector(PhoneStage.makeBigger), "=", for: stage)
+        let bigger = item(tr("Powiększ"), #selector(PhoneStage.makeBigger), "+", for: stage)
+        let alsoBigger = item(tr("Powiększ"), #selector(PhoneStage.makeBigger), "=", for: stage)
         alsoBigger.isHidden = true
         alsoBigger.allowsKeyEquivalentWhenHidden = true
-        let starting = item("Znajdź przycisk \(SettingNames.phone.mirroring)", #selector(PhoneStage.findMirroring), for: stage)
+        let starting = item(tr("Znajdź przycisk \(SettingNames.phone.mirroring)"), #selector(PhoneStage.findMirroring), for: stage)
         starting.isHidden = !AirPlayReceiver.hasWindow
-        let window = submenu("Okno", [
-            item("Minimalizuj", #selector(NSWindow.performMiniaturize), "m"),
-            item("Zamknij", #selector(NSWindow.performClose), "w")
+        let languages = Language.allCases.map { language in
+            let item = item(language.name, #selector(PhoneStage.chooseLanguage), for: stage)
+            item.representedObject = language
+            return item
+        }
+        let window = submenu(tr("Okno"), [
+            item(tr("Minimalizuj"), #selector(NSWindow.performMiniaturize), "m"),
+            item(tr("Zamknij"), #selector(NSWindow.performClose), "w")
         ])
         let menu = NSMenu()
         menu.items = [
             submenu("iMirror", [
-                item("iMirror…", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
-                item("Sprawdź aktualizacje…", #selector(PhoneStage.checkForUpdates), for: stage),
-                item("Sprawdzaj aktualizacje automatycznie", #selector(PhoneStage.toggleUpdates), for: stage),
+                item(tr("iMirror…"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+                item(tr("Sprawdź aktualizacje…"), #selector(PhoneStage.checkForUpdates), for: stage),
+                item(tr("Sprawdzaj aktualizacje automatycznie"), #selector(PhoneStage.toggleUpdates), for: stage),
                 .separator(),
-                item("Przewodnik", #selector(PhoneStage.showGuide), for: stage),
+                item(tr("Przewodnik"), #selector(PhoneStage.showGuide), for: stage),
                 starting,
+                submenu(tr("Język"), [item(tr("Automatycznie"), #selector(PhoneStage.chooseLanguage), for: stage), .separator()] + languages),
                 .separator(),
-                item("Ukryj iMirror", #selector(NSApplication.hide), "h"),
-                item("Ukryj inne", #selector(NSApplication.hideOtherApplications), "h", [.command, .option]),
-                item("Pokaż wszystkie", #selector(NSApplication.unhideAllApplications)),
+                item(tr("Ukryj iMirror"), #selector(NSApplication.hide), "h"),
+                item(tr("Ukryj inne"), #selector(NSApplication.hideOtherApplications), "h", [.command, .option]),
+                item(tr("Pokaż wszystkie"), #selector(NSApplication.unhideAllApplications)),
                 .separator(),
-                item("Zakończ iMirror", #selector(NSApplication.terminate), "q")
+                item(tr("Zakończ iMirror"), #selector(NSApplication.terminate), "q")
             ]),
             submenu("iPhone", [
-                item("Twoje iPhone'y", #selector(PhoneStage.showPhones), "3", for: stage),
-                item("Dodaj iPhone'a…", #selector(PhoneStage.addPhone), for: stage),
+                item(tr("Twoje iPhone'y"), #selector(PhoneStage.showPhones), "3", for: stage),
+                item(tr("Dodaj iPhone'a…"), #selector(PhoneStage.addPhone), for: stage),
                 .separator(),
                 item(PhoneButton.home.title, #selector(PhoneStage.goHome), PhoneButton.home.key, for: stage),
                 item(PhoneButton.apps.title, #selector(PhoneStage.showApps), PhoneButton.apps.key, for: stage),
                 item(PhoneButton.lock.title, #selector(PhoneStage.lockPhone), PhoneButton.lock.key, for: stage),
                 .separator(),
-                item("Zrób zrzut ekranu", #selector(PhoneStage.takePicture), "s", for: stage),
-                item("Nagrywaj ekran", #selector(PhoneStage.toggleMovie), "r", for: stage),
+                item(tr("Zrób zrzut ekranu"), #selector(PhoneStage.takePicture), "s", for: stage),
+                item(tr("Nagrywaj ekran"), #selector(PhoneStage.toggleMovie), "r", for: stage),
                 .separator(),
-                item("Wycisz dźwięk", #selector(PhoneStage.toggleSound), "m", [.command, .shift], for: stage)
+                item(tr("Wycisz dźwięk"), #selector(PhoneStage.toggleSound), "m", [.command, .shift], for: stage)
             ]),
-            submenu("Widok", [
+            submenu(tr("Widok"), [
                 bigger,
                 alsoBigger,
-                item("Pomniejsz", #selector(PhoneStage.makeSmaller), "-", for: stage),
-                item("Wielkość rzeczywista", #selector(PhoneStage.showRealSize), "0", for: stage)
+                item(tr("Pomniejsz"), #selector(PhoneStage.makeSmaller), "-", for: stage),
+                item(tr("Wielkość rzeczywista"), #selector(PhoneStage.showRealSize), "0", for: stage)
             ]),
             window
         ]

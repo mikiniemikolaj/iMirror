@@ -31,15 +31,15 @@ struct StatusPanel: View {
             }
             VStack(spacing: 7) {
                 if let phone = book.phone { choice(of: phone) }
-                row("Obraz", summary.picture)
-                row("Sterowanie", summary.control)
+                row(tr("Obraz"), summary.picture)
+                row(tr("Sterowanie"), summary.control)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background(.primary.opacity(0.05), in: .rect(cornerRadius: 12, style: .continuous))
             if update.release != nil { news }
             Button(action: open) {
-                Text(stage.isOpen ? "Pokaż iPhone'a" : "Otwórz iMirror")
+                Text(stage.isOpen ? tr("Pokaż iPhone'a") : tr("Otwórz iMirror"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -50,11 +50,11 @@ struct StatusPanel: View {
             .buttonStyle(.press)
             if screen.state == .live { tools }
             Divider()
-            if starter.isLearned { choice("Łącz z iPhone'em po otwarciu", isOn: $starter.isOn) }
+            if starter.isLearned { choice(tr("Łącz z iPhone'em po otwarciu"), isOn: $starter.isOn) }
             HStack {
-                choice("Uruchamiaj przy logowaniu", isOn: $startsAtLogin)
+                choice(tr("Uruchamiaj przy logowaniu"), isOn: $startsAtLogin)
                 Spacer()
-                Button("Zakończ") { NSApp.terminate(nil) }
+                Button(tr("Zakończ")) { NSApp.terminate(nil) }
                     .buttonStyle(.press)
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(.secondary)
@@ -107,18 +107,18 @@ struct StatusPanel: View {
                     .disabled(remote.state != .ready)
                 Spacer()
             }
-            IconButton(symbol: "camera.fill", label: "Zrób zrzut ekranu", action: shots.takePicture)
+            IconButton(symbol: "camera.fill", label: tr("Zrób zrzut ekranu"), action: shots.takePicture)
             Spacer()
             IconButton(
                 symbol: shots.started == nil ? "record.circle" : "stop.circle.fill",
-                label: shots.started == nil ? "Nagrywaj ekran" : "Zakończ nagrywanie",
+                label: shots.started == nil ? tr("Nagrywaj ekran") : tr("Zakończ nagrywanie"),
                 color: shots.started == nil ? .primary : .red,
                 action: shots.toggleMovie
             )
             Spacer()
             IconButton(
                 symbol: sound.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
-                label: sound.isMuted ? "Włącz dźwięk" : "Wycisz dźwięk",
+                label: sound.isMuted ? tr("Włącz dźwięk") : tr("Wycisz dźwięk"),
                 action: sound.toggle
             )
         }
@@ -140,7 +140,7 @@ struct StatusPanel: View {
                 Text(phone.label)
                     .fontWeight(.medium)
                 Spacer()
-                Text("Zmień")
+                Text(tr("Zmień"))
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .bold))
             }
@@ -150,7 +150,7 @@ struct StatusPanel: View {
         }
         .buttonStyle(.press)
         .font(.system(size: 12))
-        .help("Wybierz albo dodaj iPhone'a")
+        .help(tr("Wybierz albo dodaj iPhone'a"))
     }
 
     private func row(_ name: String, _ part: StatusSummary.Part) -> some View {

@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>iMirror potrzebuje tej zgody, żeby wyciszać dźwięk z iPhone'a. Niczego nie nagrywa ani nie wysyła.</string>
+	<string>iMirror needs this to mute your iPhone’s sound. It doesn’t record or send anything.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_airplay._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>iMirror sprawdza, czy w pobliżu jest telewizor albo inny odbiornik AirPlay, żeby nie włączyć na nim ekranu Twojego iPhone'a. Niczego do niego nie wysyła.</string>
+	<string>iMirror checks whether there’s a TV or another AirPlay receiver nearby, so your iPhone’s screen doesn’t end up on it. It doesn’t send anything to it.</string>
 </dict>
 </plist>

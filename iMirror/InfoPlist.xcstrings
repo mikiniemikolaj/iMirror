@@ -1,0 +1,91 @@
+{
+  "sourceLanguage" : "pl",
+  "strings" : {
+    "NSAudioCaptureUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror needs this to mute your iPhone’s sound. It doesn’t record or send anything."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror potrzebuje tej zgody, żeby wyciszać dźwięk z iPhone'a. Niczego nie nagrywa ani nie wysyła."
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror acts as a mouse and keyboard for your iPhone, so you can control it from your Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror przedstawia się iPhone'owi jako mysz i klawiatura, żeby można było nim sterować z Maca."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS treats the screen of a connected iPhone as a camera. iMirror saves only the screenshots and recordings you make, and it doesn’t send anything."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS traktuje ekran podłączonego iPhone'a jak aparat. iMirror zapisuje tylko zrzuty i nagrania, które sam zrobisz, i niczego nie wysyła."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror checks whether there’s a TV or another AirPlay receiver nearby, so your iPhone’s screen doesn’t end up on it. It doesn’t send anything to it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iMirror sprawdza, czy w pobliżu jest telewizor albo inny odbiornik AirPlay, żeby nie włączyć na nim ekranu Twojego iPhone'a. Niczego do niego nie wysyła."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your iPhone’s sound, not your Mac’s microphone. iMirror saves it only in the recordings you make, and it doesn’t send anything."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To dźwięk z iPhone'a, nie mikrofon Maca. iMirror zapisuje go tylko w nagraniach, które sam zrobisz, i niczego nie wysyła."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -5,9 +5,9 @@ enum PhoneButton: CaseIterable {
 
     var title: String {
         switch self {
-        case .home: "Ekran początkowy"
-        case .apps: "Przełącznik aplikacji"
-        case .lock: "Zablokuj ekran"
+        case .home: tr("Ekran początkowy")
+        case .apps: tr("Przełącznik aplikacji")
+        case .lock: tr("Zablokuj ekran")
         }
     }
 
